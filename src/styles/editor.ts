@@ -95,6 +95,8 @@ export const editorStyles = stylex.create({
     backgroundColor: colors.surface,
     color: colors.text,
     cursor: 'pointer',
+    minHeight: 44,
+    boxSizing: 'border-box',
   },
   pageTabActive: {
     backgroundColor: colors.accent,

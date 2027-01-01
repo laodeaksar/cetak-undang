@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BantuanRouteImport } from './routes/bantuan'
 import { Route as ProyekIdRouteImport } from './routes/proyek.$id'
 import { Route as USlugRouteImport } from './routes/u.$slug'
 import { Route as ProyekIdDataRouteImport } from './routes/proyek.$id_.data'
@@ -24,6 +25,11 @@ import { Route as ProyekIdDigitalPratinjauRouteImport } from './routes/proyek.$i
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BantuanRoute = BantuanRouteImport.update({
+  id: '/bantuan',
+  path: '/bantuan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProyekIdRoute = ProyekIdRouteImport.update({
@@ -80,6 +86,7 @@ const ProyekIdDigitalPratinjauRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bantuan': typeof BantuanRoute
   '/proyek/$id': typeof ProyekIdRoute
   '/u/$slug': typeof USlugRoute
   '/proyek/$id/data': typeof ProyekIdDataRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bantuan': typeof BantuanRoute
   '/proyek/$id': typeof ProyekIdRoute
   '/u/$slug': typeof USlugRoute
   '/proyek/$id/data': typeof ProyekIdDataRoute
@@ -107,6 +115,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bantuan': typeof BantuanRoute
   '/proyek/$id': typeof ProyekIdRoute
   '/u/$slug': typeof USlugRoute
   '/proyek/$id_/data': typeof ProyekIdDataRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/bantuan'
     | '/proyek/$id'
     | '/u/$slug'
     | '/proyek/$id/data'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/bantuan'
     | '/proyek/$id'
     | '/u/$slug'
     | '/proyek/$id/data'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/bantuan'
     | '/proyek/$id'
     | '/u/$slug'
     | '/proyek/$id_/data'
@@ -162,6 +174,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BantuanRoute: typeof BantuanRoute
   ProyekIdRoute: typeof ProyekIdRoute
   USlugRoute: typeof USlugRoute
   ProyekIdDataRoute: typeof ProyekIdDataRoute
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bantuan': {
+      id: '/bantuan'
+      path: '/bantuan'
+      fullPath: '/bantuan'
+      preLoaderRoute: typeof BantuanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/proyek/$id': {
@@ -258,6 +278,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BantuanRoute: BantuanRoute,
   ProyekIdRoute: ProyekIdRoute,
   USlugRoute: USlugRoute,
   ProyekIdDataRoute: ProyekIdDataRoute,

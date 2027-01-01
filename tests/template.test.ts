@@ -40,10 +40,10 @@ async function allText(projectId: string) {
 }
 
 describe('galeri template', () => {
-  it('minimal 2 template per jenis acara, masing-masing 3 halaman', () => {
+  it('minimal 4 template per jenis acara, masing-masing 3 halaman', () => {
     for (const eventType of ['pernikahan', 'khitanan', 'aqiqah'] as const) {
       const list = TEMPLATES.filter((item) => item.eventType === eventType);
-      expect(list.length).toBeGreaterThanOrEqual(2);
+      expect(list.length).toBeGreaterThanOrEqual(4);
       for (const template of list) {
         expect(template.pages.map((page) => page.name)).toEqual(['Sampul', 'Isi', 'Penutup']);
       }
@@ -52,13 +52,90 @@ describe('galeri template', () => {
 
   it('filter jenis, gaya, dan warna', () => {
     expect(filterTemplates({ eventType: 'pernikahan', style: 'semua', colorName: 'semua' }))
-      .toHaveLength(3);
+      .toHaveLength(4);
     expect(filterTemplates({ eventType: 'semua', style: 'islami', colorName: 'semua' })
-      .map((item) => item.id)).toEqual(['kubah-emas', 'bintang-biru']);
+      .map((item) => item.id)).toEqual(['kubah-emas', 'bintang-biru', 'kubah-biru']);
     expect(filterTemplates({ eventType: 'aqiqah', style: 'floral', colorName: 'Hijau' })
       .map((item) => item.id)).toEqual(['daun-sage']);
-    expect(filterTemplates({ eventType: 'khitanan', style: 'adat', colorName: 'semua' }))
-      .toHaveLength(0);
+    expect(filterTemplates({ eventType: 'khitanan', style: 'adat', colorName: 'semua' })
+      .map((item) => item.id)).toEqual(['songket-hijau']);
+  });
+
+  it('semua template: elemen di dalam halaman acuan dan kontras teks cukup', () => {
+    const luminance = (hex: string) => {
+      const channels = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
+      const linear = channels.map((value) =>
+        value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+      );
+      return 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!;
+    };
+    const contrast = (a: string, b: string) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (hi! + 0.05) / (lo! + 0.05);
+    };
+    for (const template of TEMPLATES) {
+      for (const page of template.pages) {
+        for (const element of page.elements) {
+          expect(element.xMm, `${template.id} ${page.name}`).toBeGreaterThanOrEqual(0);
+          expect(element.yMm, `${template.id} ${page.name}`).toBeGreaterThanOrEqual(0);
+          expect(element.xMm + element.widthMm, `${template.id} ${page.name}`)
+            .toBeLessThanOrEqual(template.baseWidthMm);
+          expect(element.yMm + element.heightMm, `${template.id} ${page.name}`)
+            .toBeLessThanOrEqual(template.baseHeightMm);
+          if (element.kind === 'teks' && element.props.color) {
+            expect(
+              contrast(element.props.color, page.backgroundColor),
+              `${template.id} ${page.name} ${element.props.color}`,
+            ).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+      }
+    }
+  });
+
+  it('semua template terisi otomatis penuh dari data acara contoh', async () => {
+    const filled = {
+      pernikahan: {
+        ...defaultEventData('pernikahan'),
+        groomNickname: 'Andi', brideNickname: 'Sari',
+        groomFullName: 'Andi Saputra', brideFullName: 'Sari Wulandari',
+        groomFather: 'Bapak Ahmad', groomMother: 'Ibu Fatimah',
+        brideFather: 'Bapak Budi', brideMother: 'Ibu Ratna',
+        akadDate: '2027-02-14', akadTime: '08:00', akadPlace: 'Masjid Al-Ikhlas',
+        resepsiDate: '2027-02-14', resepsiTime: '11:00', resepsiPlace: 'Gedung Serbaguna',
+        address: 'Jalan Melati 12',
+      },
+      khitanan: {
+        ...defaultEventData('khitanan'),
+        childName: 'Rafi Pratama', fatherName: 'Bapak Dedi', motherName: 'Ibu Maya',
+        eventDate: '2027-03-07', eventTime: '10:00', eventPlace: 'Rumah Keluarga',
+        address: 'Jalan Kenanga 3',
+      },
+      aqiqah: {
+        ...defaultEventData('aqiqah'),
+        babyName: 'Nayla Zahra', fatherName: 'Bapak Dedi', motherName: 'Ibu Maya',
+        birthDate: '2027-02-20', showBirthDate: true,
+        eventDate: '2027-03-07', eventTime: '10:00', eventPlace: 'Rumah Keluarga',
+        address: 'Jalan Kenanga 3',
+      },
+    } as const;
+    for (const template of TEMPLATES) {
+      const project = await createProject(database, {
+        name: `Contoh ${template.id}`,
+        eventType: template.eventType,
+        paper: PAPER_PRESETS[0]!,
+      });
+      await updateEventData(database, project.id, filled[template.eventType]);
+      await applyTemplate(database, project.id, template.id);
+      const texts = (await allText(project.id)).map(({ props }) => props.text ?? '');
+      // Tidak ada penanda kurung siku yang tertinggal, kecuali [Nama Tamu]
+      // yang memang diisi per tamu saat label dicetak.
+      const leftovers = texts.filter(
+        (text) => text.includes('[') && text !== '[Nama Tamu]',
+      );
+      expect(leftovers, template.id).toEqual([]);
+      expect(texts.some((text) => text.length > 0), template.id).toBe(true);
+    }
   });
 });
 

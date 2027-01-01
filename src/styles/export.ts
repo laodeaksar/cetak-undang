@@ -86,7 +86,8 @@ export const exportStyles = stylex.create({
     display: 'flex',
     alignItems: 'center',
     gap: 8,
-    minHeight: 32,
+    minHeight: 44,
+    cursor: 'pointer',
   },
   actions: {
     display: 'flex',
