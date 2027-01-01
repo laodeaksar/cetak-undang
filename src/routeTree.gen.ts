@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProyekIdRouteImport } from './routes/proyek.$id'
 import { Route as ProyekIdDataRouteImport } from './routes/proyek.$id_.data'
+import { Route as ProyekIdEditorRouteImport } from './routes/proyek.$id_.editor'
 import { Route as ProyekIdLabelRouteImport } from './routes/proyek.$id_.label'
 import { Route as ProyekIdTamuRouteImport } from './routes/proyek.$id_.tamu'
 import { Route as ProyekIdTemplateRouteImport } from './routes/proyek.$id_.template'
@@ -29,6 +30,11 @@ const ProyekIdRoute = ProyekIdRouteImport.update({
 const ProyekIdDataRoute = ProyekIdDataRouteImport.update({
   id: '/proyek/$id_/data',
   path: '/proyek/$id/data',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProyekIdEditorRoute = ProyekIdEditorRouteImport.update({
+  id: '/proyek/$id_/editor',
+  path: '/proyek/$id/editor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProyekIdLabelRoute = ProyekIdLabelRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/proyek/$id': typeof ProyekIdRoute
   '/proyek/$id/data': typeof ProyekIdDataRoute
+  '/proyek/$id/editor': typeof ProyekIdEditorRoute
   '/proyek/$id/label': typeof ProyekIdLabelRoute
   '/proyek/$id/tamu': typeof ProyekIdTamuRoute
   '/proyek/$id/template': typeof ProyekIdTemplateRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/proyek/$id': typeof ProyekIdRoute
   '/proyek/$id/data': typeof ProyekIdDataRoute
+  '/proyek/$id/editor': typeof ProyekIdEditorRoute
   '/proyek/$id/label': typeof ProyekIdLabelRoute
   '/proyek/$id/tamu': typeof ProyekIdTamuRoute
   '/proyek/$id/template': typeof ProyekIdTemplateRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/proyek/$id': typeof ProyekIdRoute
   '/proyek/$id_/data': typeof ProyekIdDataRoute
+  '/proyek/$id_/editor': typeof ProyekIdEditorRoute
   '/proyek/$id_/label': typeof ProyekIdLabelRoute
   '/proyek/$id_/tamu': typeof ProyekIdTamuRoute
   '/proyek/$id_/template': typeof ProyekIdTemplateRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/proyek/$id'
     | '/proyek/$id/data'
+    | '/proyek/$id/editor'
     | '/proyek/$id/label'
     | '/proyek/$id/tamu'
     | '/proyek/$id/template'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/proyek/$id'
     | '/proyek/$id/data'
+    | '/proyek/$id/editor'
     | '/proyek/$id/label'
     | '/proyek/$id/tamu'
     | '/proyek/$id/template'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/proyek/$id'
     | '/proyek/$id_/data'
+    | '/proyek/$id_/editor'
     | '/proyek/$id_/label'
     | '/proyek/$id_/tamu'
     | '/proyek/$id_/template'
@@ -103,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProyekIdRoute: typeof ProyekIdRoute
   ProyekIdDataRoute: typeof ProyekIdDataRoute
+  ProyekIdEditorRoute: typeof ProyekIdEditorRoute
   ProyekIdLabelRoute: typeof ProyekIdLabelRoute
   ProyekIdTamuRoute: typeof ProyekIdTamuRoute
   ProyekIdTemplateRoute: typeof ProyekIdTemplateRoute
@@ -129,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/proyek/$id/data'
       fullPath: '/proyek/$id/data'
       preLoaderRoute: typeof ProyekIdDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/proyek/$id_/editor': {
+      id: '/proyek/$id_/editor'
+      path: '/proyek/$id/editor'
+      fullPath: '/proyek/$id/editor'
+      preLoaderRoute: typeof ProyekIdEditorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/proyek/$id_/label': {
@@ -159,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProyekIdRoute: ProyekIdRoute,
   ProyekIdDataRoute: ProyekIdDataRoute,
+  ProyekIdEditorRoute: ProyekIdEditorRoute,
   ProyekIdLabelRoute: ProyekIdLabelRoute,
   ProyekIdTamuRoute: ProyekIdTamuRoute,
   ProyekIdTemplateRoute: ProyekIdTemplateRoute,
