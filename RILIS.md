@@ -5,9 +5,14 @@ atas keputusan pemilik; tidak ada yang otomatis ter-deploy dari repo ini.
 
 ## Keadaan sekarang
 
-Aplikasi siap rilis: Tahap 1–7 dan font script selesai, CI memeriksa
-typecheck, test, dan build pada setiap push/PR ke `main`. Yang belum ada:
-proyek Supabase, deploy Cloudflare, dan uji perangkat/cetak nyata.
+Sudah ter-deploy 1 Januari 2027 atas keputusan pemilik:
+https://cetak-undang.laodeaksarr.workers.dev (Cloudflare Worker
+`cetak-undang`) dengan proyek Supabase `cetak-undang` region
+ap-northeast-1; migrasi undangan digital sudah dijalankan dan alur
+terbit/RSVP/ucapan/cabut terbukti lewat uji API. Yang masih menunggu:
+berkas CI ditambahkan manual oleh pemilik, uji perangkat HP, dan cetak
+nyata. Langkah di bawah adalah catatan cara rilis awal itu dilakukan dan
+cara mengulanginya.
 
 ## 1. Membuat proyek Supabase (untuk undangan digital)
 
