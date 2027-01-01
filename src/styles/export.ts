@@ -53,7 +53,7 @@ export const exportStyles = stylex.create({
       default: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))',
       '@media (max-width: 560px)': '1fr',
     },
-    gap: 14,
+    gap: 16,
     marginBottom: 14,
   },
   checkList: {
@@ -71,7 +71,7 @@ export const exportStyles = stylex.create({
   actions: {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 8,
     alignItems: 'center',
     marginTop: 6,
   },
@@ -80,7 +80,7 @@ export const exportStyles = stylex.create({
     paddingStart: 20,
     display: 'flex',
     flexDirection: 'column',
-    gap: 6,
+    gap: 8,
   },
   okText: {
     color: colors.muted,

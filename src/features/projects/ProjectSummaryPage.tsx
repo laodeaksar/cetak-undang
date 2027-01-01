@@ -76,7 +76,7 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
         <p>Memuat proyek…</p>
       ) : project === null ? (
         <EmptyState
-          title="Proyek tidak ditemukan."
+          title="Proyek tidak ditemukan"
           description="Proyek ini mungkin sudah dihapus, atau data browser ini berbeda dari tempat proyek dibuat."
         />
       ) : (
@@ -140,57 +140,36 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
               </Badge>
             </dd>
           </dl>
-          <div {...stylex.props(styles.toolbar)}>
-            <LinkButton variant="primary"
-              to="/proyek/$id/template"
-              params={{ id: project.id }}
-              
-            >
-              Galeri Template
-            </LinkButton>
-            <LinkButton
-              to="/proyek/$id/editor"
-              params={{ id: project.id }}
-              
-            >
-              Editor Desain
-            </LinkButton>
-            <LinkButton
-              to="/proyek/$id/data"
-              params={{ id: project.id }}
-              
-            >
-              Data Acara
-            </LinkButton>
-            <LinkButton
-              to="/proyek/$id/tamu"
-              params={{ id: project.id }}
-              
-            >
-              Daftar Tamu
-            </LinkButton>
-            <LinkButton
-              to="/proyek/$id/label"
-              params={{ id: project.id }}
-              
-            >
-              Cetak Label Tamu
-            </LinkButton>
-            <LinkButton
-              to="/proyek/$id/ekspor"
-              params={{ id: project.id }}
-              
-            >
-              Ekspor Undangan
-            </LinkButton>
-            <LinkButton
-              to="/proyek/$id/digital"
-              params={{ id: project.id }}
-              
-            >
-              Undangan Digital
-            </LinkButton>
-          </div>
+          <ol {...stylex.props(styles.stepList)} aria-label="Langkah pengerjaan proyek">
+            <li {...stylex.props(styles.stepItem)}>
+              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">1</span>
+              <LinkButton variant="primary" to="/proyek/$id/template" params={{ id: project.id }}>Galeri Template</LinkButton>
+            </li>
+            <li {...stylex.props(styles.stepItem)}>
+              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">2</span>
+              <LinkButton to="/proyek/$id/data" params={{ id: project.id }}>Data Acara</LinkButton>
+            </li>
+            <li {...stylex.props(styles.stepItem)}>
+              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">3</span>
+              <LinkButton to="/proyek/$id/editor" params={{ id: project.id }}>Editor Desain</LinkButton>
+            </li>
+            <li {...stylex.props(styles.stepItem)}>
+              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">4</span>
+              <LinkButton to="/proyek/$id/tamu" params={{ id: project.id }}>Daftar Tamu</LinkButton>
+            </li>
+            <li {...stylex.props(styles.stepItem)}>
+              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">5</span>
+              <LinkButton to="/proyek/$id/label" params={{ id: project.id }}>Cetak Label Tamu</LinkButton>
+            </li>
+            <li {...stylex.props(styles.stepItem)}>
+              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">6</span>
+              <LinkButton to="/proyek/$id/ekspor" params={{ id: project.id }}>Ekspor Undangan</LinkButton>
+            </li>
+            <li {...stylex.props(styles.stepItem)}>
+              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">7</span>
+              <LinkButton to="/proyek/$id/digital" params={{ id: project.id }}>Undangan Digital</LinkButton>
+            </li>
+          </ol>
           <p>
             Undangan digital: atur galeri, amplop, musik, RSVP, dan ucapan, pratinjau
             seperti tamu tanpa login, lalu terbitkan sesudah masuk akun penerbit.
@@ -199,7 +178,7 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
           <h2 {...stylex.props(templateStyles.formSectionTitle)}>Pratinjau Halaman Undangan</h2>
           {!design || design.pages.length === 0 ? (
             <EmptyState
-              title="Belum ada halaman desain."
+              title="Belum ada halaman desain"
               description="Pilih template dulu, lalu isi data acara agar teksnya terisi otomatis."
             />
           ) : (

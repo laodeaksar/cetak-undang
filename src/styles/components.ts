@@ -30,10 +30,11 @@ export const componentStyles = stylex.create({
   buttonDanger: { color: colors.danger, borderColor: colors.danger },
   buttonSmall: { paddingTop: 10, paddingBottom: 10, paddingStart: 12, paddingEnd: 12, fontSize: 14 },
   buttonFull: { width: '100%' },
+  buttonDisabled: { opacity: 0.55, cursor: 'default' },
   backLink: {
     color: colors.accent, display: 'inline-flex', alignItems: 'center', minHeight: 44, ...focus,
   },
-  field: { display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 },
+  field: { display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 },
   fieldCompact: { marginBottom: 0 },
   fieldLabel: { fontWeight: 600, fontSize: 14 },
   fieldHelper: { color: colors.muted, fontSize: 14, margin: 0 },
@@ -50,8 +51,8 @@ export const componentStyles = stylex.create({
     backgroundColor: colors.surface, ...border(colors.border), borderRadius: 14,
     padding: 20, marginTop: 16, minWidth: 0,
   },
-  cardHeader: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
-  cardTitle: { fontSize: 18, margin: 0 },
+  cardHeader: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  cardTitle: { fontSize: 18, fontWeight: 600, margin: 0 },
   cardActions: { display: 'flex', flexWrap: 'wrap', gap: 8, marginStart: 'auto' },
   modalBackdrop: {
     position: 'fixed', top: 0, end: 0, bottom: 0, start: 0,
@@ -59,13 +60,13 @@ export const componentStyles = stylex.create({
     justifyContent: 'center', padding: 16, zIndex: 20,
   },
   modal: {
-    backgroundColor: colors.surface, borderRadius: 16, padding: 20, width: '100%',
+    backgroundColor: colors.surface, borderRadius: 14, padding: 20, width: '100%',
     maxWidth: 480, maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box',
   },
   modalLg: { maxWidth: 780 },
-  modalTitle: { marginTop: 0, fontSize: 20 },
+  modalTitle: { marginTop: 0, fontSize: 20, fontWeight: 600 },
   modalFooter: {
-    display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'flex-end', marginTop: 18,
+    display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end', marginTop: 18,
   },
   badge: {
     display: 'inline-flex', alignItems: 'center', borderRadius: 999,
@@ -74,7 +75,7 @@ export const componentStyles = stylex.create({
     backgroundColor: colors.bg, color: colors.muted, whiteSpace: 'nowrap',
   },
   badgeWarning: { backgroundColor: colors.warningBg, borderColor: colors.warningBorder, color: '#7a5510' },
-  badgeSuccess: { backgroundColor: '#e6f2e4', borderColor: '#a9cfa4', color: '#2e5b2a' },
+  badgeSuccess: { backgroundColor: colors.successBg, borderColor: colors.successBorder, color: colors.successText },
   badgeDanger: { backgroundColor: '#fbe9e7', borderColor: '#e5a49e', color: colors.danger },
   emptyState: {
     backgroundColor: colors.surface, borderWidth: 1, borderStyle: 'dashed',
@@ -82,12 +83,12 @@ export const componentStyles = stylex.create({
     paddingTop: 32, paddingBottom: 32, paddingStart: 20, paddingEnd: 20,
     textAlign: 'center', color: colors.muted,
   },
-  emptyTitle: { color: colors.text, fontSize: 18, marginTop: 0 },
-  emptyAction: { display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', marginTop: 14 },
+  emptyTitle: { color: colors.text, fontSize: 18, fontWeight: 600, marginTop: 0 },
+  emptyAction: { display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 14 },
   pageHeader: {
     display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginBottom: 8,
   },
-  pageTitle: { fontSize: { default: 28, '@media (max-width: 560px)': 24 }, margin: 0 },
+  pageTitle: { fontSize: { default: 28, '@media (max-width: 560px)': 24 }, fontWeight: 600, margin: 0 },
   pageDescription: { color: colors.muted, margin: 0, width: '100%' },
   pageActions: { display: 'flex', flexWrap: 'wrap', gap: 8, marginStart: 'auto', alignItems: 'center' },
   alert: {
@@ -97,4 +98,19 @@ export const componentStyles = stylex.create({
   alertError: { color: colors.danger },
   alertWarning: { backgroundColor: colors.warningBg, ...border(colors.warningBorder) },
   alertInfo: { backgroundColor: colors.surface, ...border(colors.border) },
+  alertSuccess: { backgroundColor: colors.successBg, ...border(colors.successBorder), color: colors.successText },
+  // Kotak centang 20px (audit unslop A); baris labelnya tetap >=44px.
+  checkbox: {
+    width: 20, height: 20, flexShrink: 0, margin: 0,
+    accentColor: colors.accent, cursor: 'pointer',
+  },
+  checkRow: {
+    display: 'flex', alignItems: 'center', gap: 8, minHeight: 44,
+    cursor: 'pointer', fontSize: 15,
+  },
+  uploadRow: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  uploadName: { color: colors.muted, fontSize: 14, overflowWrap: 'anywhere' },
+  hiddenFileInput: { display: 'none' },
+  wordmark: { display: 'inline-flex', alignItems: 'center', gap: 8 },
+  emptyMark: { display: 'flex', justifyContent: 'center', marginBottom: 8 },
 });

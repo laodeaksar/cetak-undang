@@ -49,6 +49,9 @@ export interface EmptyStateProps {
 export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
     <div {...stylex.props(componentStyles.emptyState)}>
+      <div {...stylex.props(componentStyles.emptyMark)}>
+        <FlowerMark size={28} />
+      </div>
       <h2 {...stylex.props(componentStyles.emptyTitle)}>{title}</h2>
       {description ? <p>{description}</p> : null}
       {action ? <div {...stylex.props(componentStyles.emptyAction)}>{action}</div> : null}
@@ -83,7 +86,7 @@ function BackLinkBase({ children, ...rest }: AnchorHTMLAttributes<HTMLAnchorElem
 /** Tautan kembali; props to/params tetap terketik. */
 export const BackLink = createLink(BackLinkBase);
 
-export type AlertVariant = 'error' | 'warning' | 'info';
+export type AlertVariant = 'error' | 'warning' | 'info' | 'success';
 
 export function Alert({ variant = 'info', children }: { variant?: AlertVariant; children: ReactNode }) {
   return (
@@ -94,9 +97,47 @@ export function Alert({ variant = 'info', children }: { variant?: AlertVariant; 
         variant === 'error' && componentStyles.alertError,
         variant === 'warning' && componentStyles.alertWarning,
         variant === 'info' && componentStyles.alertInfo,
+        variant === 'success' && componentStyles.alertSuccess,
       )}
     >
       {children}
     </div>
+  );
+}
+
+/**
+ * Tanda khas CetakUndang (audit unslop E): ornamen bunga geometris
+ * buatan sendiri, sama seperti ornamen template. Satu detail saja,
+ * dipakai di wordmark dan keadaan kosong.
+ */
+export function FlowerMark({ size = 24 }: { size?: number }) {
+  const petals = [0, 45, 90, 135, 180, 225, 270, 315];
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      {petals.map((angle) => (
+        <ellipse
+          key={angle}
+          cx="24"
+          cy="13"
+          rx="5.5"
+          ry="10"
+          fill="none"
+          stroke="#7c4a2d"
+          strokeWidth="1.8"
+          transform={`rotate(${angle} 24 24)`}
+        />
+      ))}
+      <circle cx="24" cy="24" r="3.2" fill="#7c4a2d" />
+    </svg>
+  );
+}
+
+/** Wordmark aplikasi: bunga kecil di samping nama. */
+export function Wordmark({ children }: { children: ReactNode }) {
+  return (
+    <span {...stylex.props(componentStyles.wordmark)}>
+      <FlowerMark size={26} />
+      <span>{children}</span>
+    </span>
   );
 }

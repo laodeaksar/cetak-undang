@@ -5,12 +5,15 @@ import {
   Badge,
   Button,
   Card,
+  CheckboxField,
   EmptyState,
   Modal,
   PageHeader,
   SelectField,
   TextAreaField,
   TextField,
+  UploadField,
+  Wordmark,
 } from '@/components';
 
 describe('komponen bersama', () => {
@@ -71,6 +74,7 @@ describe('komponen bersama', () => {
     );
     expect(renderToString(<Alert variant="error">Gagal</Alert>)).toContain('role="alert"');
     expect(renderToString(<Alert variant="warning">Perhatian</Alert>)).toContain('Perhatian');
+    expect(renderToString(<Alert variant="success">Berhasil</Alert>)).toContain('Berhasil');
     const empty = renderToString(
       <EmptyState title="Belum ada tamu." description="Tambahkan dulu." />,
     );
@@ -80,5 +84,23 @@ describe('komponen bersama', () => {
     const header = renderToString(<PageHeader title="Daftar Tamu" description="Proyek A" />);
     expect(header).toContain('<h1');
     expect(header).toContain('Daftar Tamu');
+  });
+
+  it('UploadField memakai tombol Bahasa Indonesia, bukan input file bawaan terlihat', () => {
+    const html = renderToString(
+      <UploadField label="Foto galeri" buttonLabel="Pilih Foto" accept="image/*" onFiles={() => {}} />,
+    );
+    expect(html).toContain('Pilih Foto');
+    expect(html).toContain('type="file"');
+    expect(html).not.toContain('Choose Files');
+  });
+
+  it('CheckboxField dan Wordmark menampilkan label dan nama', () => {
+    const check = renderToString(
+      <CheckboxField label="Bleed 3 mm" checked onChange={() => {}} />,
+    );
+    expect(check).toContain('Bleed 3 mm');
+    expect(check).toContain('type="checkbox"');
+    expect(renderToString(<Wordmark>CetakUndang</Wordmark>)).toContain('CetakUndang');
   });
 });

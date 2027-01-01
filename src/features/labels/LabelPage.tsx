@@ -204,7 +204,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
   if (project === null) {
     return (
       <main {...stylex.props(styles.page)}>
-        <EmptyState title="Proyek tidak ditemukan." />
+        <EmptyState title="Proyek tidak ditemukan" />
       </main>
     );
   }
@@ -319,7 +319,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
 
       {guests.length === 0 ? (
         <EmptyState
-          title="Belum ada tamu."
+          title="Belum ada tamu"
           description="Tambahkan atau impor daftar tamu dulu, lalu kembali ke halaman ini."
           action={
             <LinkButton variant="primary" to="/proyek/$id/tamu" params={{ id: projectId }}>

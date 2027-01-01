@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
+import { componentStyles } from '@/styles/components';
 import { useEffect, useMemo, useState } from 'react';
 import type { Project, ProjectAsset } from '@/domain/project';
 import type { ElementProps } from '@/domain/template';
@@ -314,7 +315,7 @@ export function ExportPage({ projectId }: { projectId: string }) {
         <p>Memuat proyek…</p>
       ) : project === null || !paper ? (
         <EmptyState
-          title="Proyek tidak ditemukan."
+          title="Proyek tidak ditemukan"
           description="Proyek ini mungkin sudah dihapus, atau data browser ini berbeda."
         />
       ) : (
@@ -335,11 +336,11 @@ export function ExportPage({ projectId }: { projectId: string }) {
             }
           />
           {error ? <Alert variant="error">{error}</Alert> : null}
-          {message ? <Alert variant="warning">{message}</Alert> : null}
+          {message ? <Alert variant="success">{message}</Alert> : null}
 
           {pagesData.length === 0 ? (
             <EmptyState
-              title="Belum ada halaman desain."
+              title="Belum ada halaman desain"
               description="Pilih template dan isi data acara dulu, baru ekspor dari sini."
               action={
                 <LinkButton variant="primary" to="/proyek/$id/template" params={{ id: project.id }}>
@@ -371,6 +372,7 @@ export function ExportPage({ projectId }: { projectId: string }) {
                         <label {...stylex.props(exportStyles.checkRow)}>
                           <input
                             type="checkbox"
+                        {...stylex.props(componentStyles.checkbox)}
                             checked={selectedIndexes.includes(index)}
                             onChange={(event) => togglePage(index, event.target.checked)}
                           />
@@ -416,6 +418,7 @@ export function ExportPage({ projectId }: { projectId: string }) {
                   <label {...stylex.props(exportStyles.checkRow)}>
                     <input
                       type="checkbox"
+                        {...stylex.props(componentStyles.checkbox)}
                       checked={bleed}
                       onChange={(event) => setBleed(event.target.checked)}
                     />
@@ -424,6 +427,7 @@ export function ExportPage({ projectId }: { projectId: string }) {
                   <label {...stylex.props(exportStyles.checkRow)}>
                     <input
                       type="checkbox"
+                        {...stylex.props(componentStyles.checkbox)}
                       checked={cropMarks}
                       onChange={(event) => setCropMarks(event.target.checked)}
                     />

@@ -13,7 +13,7 @@ export const styles = stylex.create({
     backgroundColor: colors.bg,
     color: colors.text,
     lineHeight: 1.5,
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
+    fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
   },
   page: {
     maxWidth: 1080,
@@ -31,7 +31,7 @@ export const styles = stylex.create({
   toolbar: {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 8,
     alignItems: 'center',
     marginTop: 16,
     marginBottom: 16,
@@ -60,11 +60,11 @@ export const styles = stylex.create({
   reminder: {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 8,
     alignItems: 'center',
     backgroundColor: colors.warningBg,
     ...border(colors.warningBorder),
-    borderRadius: 12,
+    borderRadius: 10,
     paddingTop: 12,
     paddingBottom: 12,
     paddingStart: 16,
@@ -73,10 +73,29 @@ export const styles = stylex.create({
     marginBottom: 16,
   },
   reminderText: { margin: 0, flexGrow: 1, flexShrink: 1, flexBasis: 260 },
+  successNotice: {
+    display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center',
+    backgroundColor: colors.successBg, ...border(colors.successBorder),
+    color: colors.successText, borderRadius: 10,
+    paddingTop: 12, paddingBottom: 12, paddingStart: 16, paddingEnd: 16,
+    marginTop: 16, marginBottom: 16,
+  },
+  // Alur langkah ringkasan proyek (audit unslop D).
+  stepList: {
+    display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center',
+    listStyle: 'none', margin: 0, marginTop: 16, marginBottom: 16, padding: 0,
+  },
+  stepItem: { display: 'flex', alignItems: 'center', gap: 8 },
+  stepNumber: {
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+    width: 24, height: 24, borderRadius: 999, flexShrink: 0,
+    backgroundColor: colors.bg, ...border(colors.border),
+    color: colors.muted, fontSize: 13, fontWeight: 600,
+  },
   projectGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))',
-    gap: 14,
+    gap: 16,
   },
   projectCard: {
     backgroundColor: colors.surface,
@@ -85,10 +104,10 @@ export const styles = stylex.create({
     padding: 16,
     display: 'flex',
     flexDirection: 'column',
-    gap: 6,
+    gap: 8,
     minWidth: 0,
   },
-  projectName: { fontSize: 18, margin: 0, overflowWrap: 'anywhere' },
+  projectName: { fontSize: 18, fontWeight: 600, margin: 0, overflowWrap: 'anywhere' },
   meta: { color: colors.muted, fontSize: 14, margin: 0 },
   cardActions: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 },
   emptyState: {
@@ -107,11 +126,11 @@ export const styles = stylex.create({
   field: {
     display: 'flex',
     flexDirection: 'column',
-    gap: 6,
+    gap: 8,
     marginBottom: 14,
   },
   fieldLabel: { fontWeight: 600, fontSize: 14 },
-  dialogRow: { display: 'flex', gap: 10, flexWrap: 'wrap' },
+  dialogRow: { display: 'flex', gap: 8, flexWrap: 'wrap' },
   dialogRowField: { flexGrow: 1, flexShrink: 1, flexBasis: 140 },
   summaryList: {
     display: 'grid',

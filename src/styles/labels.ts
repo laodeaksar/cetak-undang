@@ -11,7 +11,7 @@ export const labelStyles = stylex.create({
   navRow: {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 8,
     alignItems: 'center',
     marginTop: 16,
     marginBottom: 16,
@@ -38,9 +38,9 @@ export const labelStyles = stylex.create({
     },
     gap: 12,
   },
-  field: { display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 },
+  field: { display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 },
   fieldLabel: { fontWeight: 600, fontSize: 14 },
-  checkboxRow: { display: 'flex', gap: 8, alignItems: 'center', fontSize: 15 },
+  checkboxRow: { display: 'flex', gap: 8, alignItems: 'center', fontSize: 15, minHeight: 44, cursor: 'pointer' },
   previewWrap: {
     overflowX: 'auto',
     paddingTop: 8,
@@ -82,7 +82,7 @@ export const labelStyles = stylex.create({
   sheetNav: {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 8,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 10,
@@ -105,8 +105,9 @@ export const labelStyles = stylex.create({
   },
   hint: { color: colors.muted, fontSize: 14, marginTop: 8, marginBottom: 0 },
   success: {
-    backgroundColor: colors.warningBg,
-    ...border(colors.warningBorder),
+    backgroundColor: colors.successBg,
+    ...border(colors.successBorder),
+    color: colors.successText,
     borderRadius: 10,
     paddingTop: 10,
     paddingBottom: 10,
