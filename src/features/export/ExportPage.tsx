@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useMemo, useState } from 'react';
 import type { Project, ProjectAsset } from '@/domain/project';
@@ -24,6 +23,7 @@ import { getProjectDesign, type ProjectDesign } from '@/storage/design';
 import { getProjectAssets } from '@/storage/editor';
 import { styles } from '@/styles/shared';
 import { exportStyles } from '@/styles/export';
+import { Alert, BackLink, Button, Card, EmptyState, LinkButton, PageHeader, SelectField, TextField } from '@/components';
 
 function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
@@ -306,60 +306,50 @@ export function ExportPage({ projectId }: { projectId: string }) {
   return (
     <main {...stylex.props(styles.page)}>
       <p>
-        <Link to="/proyek/$id" params={{ id: projectId }} {...stylex.props(styles.link)}>
+        <BackLink to="/proyek/$id" params={{ id: projectId }} >
           ← Kembali ke ringkasan proyek
-        </Link>
+        </BackLink>
       </p>
       {!mounted || project === undefined ? (
         <p>Memuat proyek…</p>
       ) : project === null || !paper ? (
-        <div {...stylex.props(styles.emptyState)}>
-          <p>
-            <strong>Proyek tidak ditemukan.</strong>
-          </p>
-          <p>Proyek ini mungkin sudah dihapus, atau data browser ini berbeda.</p>
-        </div>
+        <EmptyState
+          title="Proyek tidak ditemukan."
+          description="Proyek ini mungkin sudah dihapus, atau data browser ini berbeda."
+        />
       ) : (
         <>
-          <div {...stylex.props(styles.appHeader)}>
-            <h1 {...stylex.props(styles.appTitle)}>Ekspor Undangan</h1>
-            <span {...stylex.props(styles.meta)}>
-              {project.name} · {paper.label} ({paper.widthMm} × {paper.heightMm} mm)
-            </span>
-            <span {...stylex.props(styles.spacer)} />
-            <Link
-              to="/proyek/$id/editor"
-              params={{ id: project.id }}
-              {...stylex.props(styles.button, styles.buttonSmall)}
-            >
-              Editor Desain
-            </Link>
-          </div>
-          <p {...stylex.props(styles.meta)}>
-            Font undangan Playfair Display, Inter, dan pilihan script Google Fonts (Great Vibes, Allura, Alex Brush, Dancing Script, Pinyon Script, Parisienne) tersemat di PDF,
-            jadi tampilannya sama di layar, PDF, dan hasil cetak.
-          </p>
-          {error ? <p {...stylex.props(styles.error)} role="alert">{error}</p> : null}
-          {message ? <p {...stylex.props(styles.warning)} role="status">{message}</p> : null}
+          <PageHeader
+            title="Ekspor Undangan"
+            description="Font undangan Playfair Display, Inter, dan pilihan script Google Fonts (Great Vibes, Allura, Alex Brush, Dancing Script, Pinyon Script, Parisienne) tersemat di PDF, jadi tampilannya sama di layar, PDF, dan hasil cetak."
+            actions={
+              <>
+                <span {...stylex.props(styles.meta)}>
+                  {project.name} · {paper.label} ({paper.widthMm} × {paper.heightMm} mm)
+                </span>
+                <span {...stylex.props(styles.spacer)} />
+                <LinkButton size="sm" to="/proyek/$id/editor" params={{ id: project.id }}>
+                  Editor Desain
+                </LinkButton>
+              </>
+            }
+          />
+          {error ? <Alert variant="error">{error}</Alert> : null}
+          {message ? <Alert variant="warning">{message}</Alert> : null}
 
           {pagesData.length === 0 ? (
-            <div {...stylex.props(styles.emptyState)}>
-              <p><strong>Belum ada halaman desain.</strong></p>
-              <p>Pilih template dan isi data acara dulu, baru ekspor dari sini.</p>
-              <div {...stylex.props(styles.toolbar)}>
-                <Link
-                  to="/proyek/$id/template"
-                  params={{ id: project.id }}
-                  {...stylex.props(styles.button, styles.buttonPrimary)}
-                >
+            <EmptyState
+              title="Belum ada halaman desain."
+              description="Pilih template dan isi data acara dulu, baru ekspor dari sini."
+              action={
+                <LinkButton variant="primary" to="/proyek/$id/template" params={{ id: project.id }}>
                   Galeri Template
-                </Link>
-              </div>
-            </div>
+                </LinkButton>
+              }
+            />
           ) : (
             <>
-              <section {...stylex.props(exportStyles.section)}>
-                <h2 {...stylex.props(exportStyles.sectionTitle)}>Pratinjau Halaman</h2>
+              <Card title="Pratinjau Halaman">
                 <p {...stylex.props(exportStyles.sectionText)}>
                   Gambar ini hasil render desain yang sama dengan yang akan diunduh.
                   Centang halaman yang mau diekspor.
@@ -390,16 +380,15 @@ export function ExportPage({ projectId }: { projectId: string }) {
                     </figure>
                   ))}
                 </div>
-              </section>
+              </Card>
 
-              <section {...stylex.props(exportStyles.section)}>
-                <h2 {...stylex.props(exportStyles.sectionTitle)}>Peringatan Sebelum Cetak</h2>
+              <Card title="Peringatan Sebelum Cetak">
                 {warnings.length === 0 ? (
                   <p {...stylex.props(exportStyles.okText)}>
                     Tidak ada peringatan. Teks berada di dalam area aman dan foto cukup tajam.
                   </p>
                 ) : (
-                  <div {...stylex.props(styles.warning)}>
+                  <Alert variant="warning">
                     <ul {...stylex.props(exportStyles.warningList)}>
                       {warnings.map((warning, index) => (
                         <li key={index}>
@@ -407,12 +396,11 @@ export function ExportPage({ projectId }: { projectId: string }) {
                         </li>
                       ))}
                     </ul>
-                  </div>
+                  </Alert>
                 )}
-              </section>
+              </Card>
 
-              <section {...stylex.props(exportStyles.section)}>
-                <h2 {...stylex.props(exportStyles.sectionTitle)}>PDF Siap Cetak</h2>
+              <Card title="PDF Siap Cetak">
                 <p {...stylex.props(exportStyles.sectionText)}>
                   Satu halaman PDF per halaman undangan, teks vektor dengan font
                   tersemat. Ukuran halaman PDF:{' '}
@@ -443,45 +431,41 @@ export function ExportPage({ projectId }: { projectId: string }) {
                   </label>
                 </div>
                 <div {...stylex.props(exportStyles.actions)}>
-                  <button
-                    type="button"
-                    {...stylex.props(styles.button, styles.buttonPrimary)}
+                  <Button variant="primary"
+                    
                     disabled={busy !== '' || selectedIndexes.length === 0}
                     onClick={handleDownloadPdf}
                   >
                     {busy === 'pdf' ? 'Membuat PDF…' : 'Unduh PDF Undangan'}
-                  </button>
+                  </Button>
                   {selectedIndexes.length === 0 ? (
                     <span {...stylex.props(styles.meta)}>Centang minimal satu halaman dulu.</span>
                   ) : null}
                 </div>
-              </section>
+              </Card>
 
-              <section {...stylex.props(exportStyles.section)}>
-                <h2 {...stylex.props(exportStyles.sectionTitle)}>PNG per Halaman (300 DPI)</h2>
+              <Card title="PNG per Halaman (300 DPI)">
                 <p {...stylex.props(exportStyles.sectionText)}>
                   Untuk dibagikan lewat WhatsApp atau dicetak sebagai gambar. Ukuran
                   gambar {pngSize ? `${pngSize.width} × ${pngSize.height} piksel` : '-'}.
                 </p>
                 <div {...stylex.props(exportStyles.actions)}>
                   {pagesData.map((pageData, index) => (
-                    <button
+                    <Button
                       key={pageData.name + index}
-                      type="button"
-                      {...stylex.props(styles.button)}
+                      
                       disabled={busy !== ''}
                       onClick={() => handleDownloadPng(index)}
                     >
                       {busy === `png-${index}`
                         ? 'Membuat PNG…'
                         : `Unduh PNG ${pageData.name}`}
-                    </button>
+                    </Button>
                   ))}
                 </div>
-              </section>
+              </Card>
 
-              <section {...stylex.props(exportStyles.section)}>
-                <h2 {...stylex.props(exportStyles.sectionTitle)}>Cetak Langsung dari Browser</h2>
+              <Card title="Cetak Langsung dari Browser">
                 <p {...stylex.props(exportStyles.sectionText)}>
                   Ukuran halaman cetak persis {paper.widthMm} × {paper.heightMm} mm.
                   Di dialog cetak, atur skala <strong>100%</strong> dan matikan
@@ -490,19 +474,17 @@ export function ExportPage({ projectId }: { projectId: string }) {
                   paling pasti pakai PDF.
                 </p>
                 <div {...stylex.props(exportStyles.actions)}>
-                  <button
-                    type="button"
-                    {...stylex.props(styles.button)}
+                  <Button
+                    
                     disabled={busy !== '' || selectedIndexes.length === 0}
                     onClick={handlePrint}
                   >
                     Cetak Langsung
-                  </button>
+                  </Button>
                 </div>
-              </section>
+              </Card>
 
-              <section {...stylex.props(exportStyles.section)}>
-                <h2 {...stylex.props(exportStyles.sectionTitle)}>Susun Hemat Kertas</h2>
+              <Card title="Susun Hemat Kertas">
                 <p {...stylex.props(exportStyles.sectionText)}>
                   Beberapa undangan dalam satu lembar besar dengan garis potong.
                   Tiap lembar berisi salinan halaman yang sama; halaman desain
@@ -514,13 +496,8 @@ export function ExportPage({ projectId }: { projectId: string }) {
                     : ''}
                 </p>
                 <div {...stylex.props(exportStyles.optionGrid)}>
-                  <div {...stylex.props(exportStyles.field)}>
-                    <label htmlFor="sheet-size" {...stylex.props(exportStyles.fieldLabel)}>
-                      Ukuran lembar
-                    </label>
-                    <select
-                      id="sheet-size"
-                      {...stylex.props(styles.input)}
+                  <SelectField compact label="Ukuran lembar" id="sheet-size"
+                      
                       value={sheetId}
                       onChange={(event) => {
                         setSheetId(event.target.value);
@@ -532,25 +509,20 @@ export function ExportPage({ projectId }: { projectId: string }) {
                           {item.label}
                         </option>
                       ))}
-                    </select>
-                  </div>
-                  <div {...stylex.props(exportStyles.field)}>
-                    <label htmlFor="sheet-copies" {...stylex.props(exportStyles.fieldLabel)}>
-                      Jumlah undangan per lembar (maksimal {layout?.capacity ?? 0})
-                    </label>
-                    <input
-                      id="sheet-copies"
-                      type="number"
-                      min={1}
-                      max={layout?.capacity ?? 1}
-                      {...stylex.props(styles.input)}
-                      value={effectiveCopies}
-                      onChange={(event) => {
-                        const value = Number(event.target.value);
-                        if (Number.isFinite(value) && value >= 1) setCopies(value);
-                      }}
-                    />
-                  </div>
+                    </SelectField>
+                  <TextField
+                    compact
+                    label={`Jumlah undangan per lembar (maksimal ${layout?.capacity ?? 0})`}
+                    id="sheet-copies"
+                    type="number"
+                    min={1}
+                    max={layout?.capacity ?? 1}
+                    value={effectiveCopies}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      if (Number.isFinite(value) && value >= 1) setCopies(value);
+                    }}
+                  />
                 </div>
                 {sheetPreview ? (
                   <figure {...stylex.props(exportStyles.previewFigure)}>
@@ -566,21 +538,20 @@ export function ExportPage({ projectId }: { projectId: string }) {
                   </figure>
                 ) : null}
                 <div {...stylex.props(exportStyles.actions)}>
-                  <button
-                    type="button"
-                    {...stylex.props(styles.button, styles.buttonPrimary)}
+                  <Button variant="primary"
+                    
                     disabled={busy !== '' || selectedIndexes.length === 0 || !layout || layout.capacity === 0}
                     onClick={handleDownloadImposition}
                   >
                     {busy === 'imposisi' ? 'Membuat PDF…' : 'Unduh PDF Susun Hemat Kertas'}
-                  </button>
+                  </Button>
                   {layout && layout.capacity === 0 ? (
                     <span {...stylex.props(styles.meta)}>
                       Undangan tidak muat di lembar ini. Pilih lembar yang lebih besar.
                     </span>
                   ) : null}
                 </div>
-              </section>
+              </Card>
             </>
           )}
 

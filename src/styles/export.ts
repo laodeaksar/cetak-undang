@@ -8,18 +8,6 @@ const border = (color: string) => ({
 });
 
 export const exportStyles = stylex.create({
-  section: {
-    backgroundColor: colors.surface,
-    ...border(colors.border),
-    borderRadius: 14,
-    padding: 20,
-    marginTop: 16,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    marginTop: 0,
-    marginBottom: 8,
-  },
   sectionText: {
     color: colors.muted,
     marginTop: 0,
@@ -67,15 +55,6 @@ export const exportStyles = stylex.create({
     },
     gap: 14,
     marginBottom: 14,
-  },
-  field: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 6,
-  },
-  fieldLabel: {
-    fontWeight: 600,
-    fontSize: 14,
   },
   checkList: {
     display: 'flex',

@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import * as stylex from '@stylexjs/stylex';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
@@ -27,6 +26,7 @@ import {
 } from '@/storage/guests';
 import { labelStyles } from '@/styles/labels';
 import { styles } from '@/styles/shared';
+import { Alert, BackLink, Badge, Button, Card, EmptyState, LinkButton, Modal, PageHeader, SelectField, TextAreaField, TextField } from '@/components';
 
 interface GuestForm {
   name: string;
@@ -94,47 +94,44 @@ export function GuestsPage({ projectId }: { projectId: string }) {
   return (
     <main {...stylex.props(styles.page)}>
       <p>
-        <Link to="/proyek/$id" params={{ id: projectId }} {...stylex.props(styles.link)}>
+        <BackLink to="/proyek/$id" params={{ id: projectId }} >
           ← Kembali ke ringkasan proyek
-        </Link>
+        </BackLink>
       </p>
       {!mounted || project === undefined || guests === undefined ? (
         <p>Memuat daftar tamu…</p>
       ) : project === null ? (
-        <div {...stylex.props(styles.emptyState)}>
-          <p>
-            <strong>Proyek tidak ditemukan.</strong>
-          </p>
-        </div>
+        <EmptyState title="Proyek tidak ditemukan." />
       ) : (
         <>
-          <div {...stylex.props(styles.appHeader)}>
-            <h1 {...stylex.props(styles.appTitle)}>Daftar Tamu</h1>
-            <span {...stylex.props(styles.spacer)} />
-            <span {...stylex.props(styles.saveStatus)} role="status">
-              {guests.length} tamu · {guests.filter((g) => g.printed).length} sudah
-              dicetak
-            </span>
-            <p {...stylex.props(styles.tagline)}>
-              Proyek {project.name}. Urutan daftar ini adalah urutan label dicetak.
-            </p>
-          </div>
+          <PageHeader
+            title="Daftar Tamu"
+            description={`Proyek ${project.name}. Urutan daftar ini adalah urutan label dicetak.`}
+            actions={
+              <>
+                <span {...stylex.props(styles.spacer)} />
+                <span {...stylex.props(styles.saveStatus)} role="status">
+                  {guests.length} tamu · {guests.filter((g) => g.printed).length} sudah
+                  dicetak
+                </span>
+              </>
+            }
+          />
 
           <div {...stylex.props(labelStyles.navRow)}>
-            <Link
+            <LinkButton variant="primary"
               to="/proyek/$id/label"
               params={{ id: projectId }}
-              {...stylex.props(styles.button, styles.buttonPrimary)}
+              
             >
               Cetak Label Tamu
-            </Link>
-            <button
-              type="button"
-              {...stylex.props(styles.button)}
+            </LinkButton>
+            <Button
+              
               onClick={() => setImportOpen(true)}
             >
               Impor Tamu
-            </button>
+            </Button>
           </div>
 
           {notice ? (
@@ -143,92 +140,47 @@ export function GuestsPage({ projectId }: { projectId: string }) {
             </div>
           ) : null}
           {duplicateNames.length > 0 ? (
-            <div {...stylex.props(styles.warning)} role="alert">
+            <Alert variant="warning">
               <strong>Ada nama ganda:</strong> {duplicateNames.join(', ')}. Periksa
               sebelum mencetak label agar tidak ada tamu yang menerima dua undangan.
-            </div>
+            </Alert>
           ) : null}
 
-          <section {...stylex.props(labelStyles.card)}>
-            <h2 {...stylex.props(labelStyles.cardTitle)}>
-              {editing ? `Ubah Tamu: ${editing.name}` : 'Tambah Tamu'}
-            </h2>
+          <Card title={editing ? `Ubah Tamu: ${editing.name}` : 'Tambah Tamu'}>
             <form onSubmit={handleSubmit}>
               <div {...stylex.props(labelStyles.formGrid)}>
-                <div {...stylex.props(labelStyles.field)}>
-                  <label htmlFor="guest-name" {...stylex.props(labelStyles.fieldLabel)}>
-                    Nama tamu
-                  </label>
-                  <input
-                    {...stylex.props(styles.input)}
-                    id="guest-name"
-                    type="text"
-                    value={form.name}
-                    onChange={(event) => setForm({ ...form, name: event.target.value })}
-                    placeholder="Contoh: Bapak Andi Saputra"
-                  />
-                </div>
-                <div {...stylex.props(labelStyles.field)}>
-                  <label htmlFor="guest-greeting" {...stylex.props(labelStyles.fieldLabel)}>
-                    Sapaan khusus (boleh kosong)
-                  </label>
-                  <input
-                    {...stylex.props(styles.input)}
-                    id="guest-greeting"
-                    type="text"
-                    value={form.greeting}
-                    onChange={(event) =>
+                <TextField compact label="Nama tamu" id="guest-name" type="text" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Contoh: Bapak Andi Saputra" />
+                <TextField compact label="Sapaan khusus (boleh kosong)" id="guest-greeting" type="text" value={form.greeting} onChange={(event) =>
                       setForm({ ...form, greeting: event.target.value })
-                    }
-                    placeholder="Kosong = Bapak/Ibu/Saudara/i"
-                  />
-                </div>
-                <div {...stylex.props(labelStyles.field)}>
-                  <label htmlFor="guest-address" {...stylex.props(labelStyles.fieldLabel)}>
-                    Alamat / keterangan (boleh kosong)
-                  </label>
-                  <input
-                    {...stylex.props(styles.input)}
-                    id="guest-address"
-                    type="text"
-                    value={form.address}
-                    onChange={(event) =>
+                    } placeholder="Kosong = Bapak/Ibu/Saudara/i" />
+                <TextField compact label="Alamat / keterangan (boleh kosong)" id="guest-address" type="text" value={form.address} onChange={(event) =>
                       setForm({ ...form, address: event.target.value })
-                    }
-                    placeholder="Kosong = di Tempat"
-                  />
-                </div>
+                    } placeholder="Kosong = di Tempat" />
               </div>
-              {error ? (
-                <p {...stylex.props(labelStyles.error)} role="alert">
-                  {error}
-                </p>
-              ) : null}
+              {error ? <Alert variant="error">{error}</Alert> : null}
               <div {...stylex.props(styles.toolbar)}>
-                <button
+                <Button variant="primary"
                   type="submit"
-                  {...stylex.props(styles.button, styles.buttonPrimary)}
+                  
                 >
                   {editing ? 'Simpan Perubahan' : 'Tambah Tamu'}
-                </button>
+                </Button>
                 {editing ? (
-                  <button
-                    type="button"
-                    {...stylex.props(styles.button)}
+                  <Button
+                    
                     onClick={() => {
                       setEditing(null);
                       setForm(EMPTY_FORM);
                     }}
                   >
                     Batal Ubah
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             </form>
-          </section>
+          </Card>
 
-          <section {...stylex.props(labelStyles.card)}>
-            <h2 {...stylex.props(labelStyles.cardTitle)}>Semua Tamu</h2>
+          <Card title="Semua Tamu">
             <div {...stylex.props(styles.toolbar)}>
               <input
                 {...stylex.props(styles.input, styles.search)}
@@ -240,15 +192,10 @@ export function GuestsPage({ projectId }: { projectId: string }) {
               />
             </div>
             {guests.length === 0 ? (
-              <div {...stylex.props(styles.emptyState)}>
-                <p>
-                  <strong>Belum ada tamu.</strong>
-                </p>
-                <p>
-                  Tambahkan satu per satu di atas, atau impor dari Excel, CSV, dan
-                  tempel daftar lewat tombol Impor Tamu.
-                </p>
-              </div>
+              <EmptyState
+                title="Belum ada tamu."
+                description="Tambahkan satu per satu di atas, atau impor dari Excel, CSV, dan tempel daftar lewat tombol Impor Tamu."
+              />
             ) : visibleGuests.length === 0 ? (
               <p>Tidak ada tamu yang cocok dengan pencarian.</p>
             ) : (
@@ -269,12 +216,10 @@ export function GuestsPage({ projectId }: { projectId: string }) {
                         name.toLocaleLowerCase('id') ===
                         guest.name.toLocaleLowerCase('id'),
                     ) ? (
-                      <span {...stylex.props(labelStyles.duplicateBadge)}>Nama ganda</span>
+                      <Badge variant="danger">Nama ganda</Badge>
                     ) : null}
                     {guest.printed ? (
-                      <span {...stylex.props(labelStyles.printedBadge)}>
-                        Sudah dicetak
-                      </span>
+                      <Badge variant="success">Sudah dicetak</Badge>
                     ) : null}
                     <label {...stylex.props(labelStyles.checkboxRow)}>
                       <input
@@ -286,9 +231,8 @@ export function GuestsPage({ projectId }: { projectId: string }) {
                       />
                       Dicetak
                     </label>
-                    <button
-                      type="button"
-                      {...stylex.props(styles.button, styles.buttonSmall)}
+                    <Button size="sm"
+                      
                       onClick={() => {
                         setEditing(guest);
                         setForm({
@@ -299,19 +243,18 @@ export function GuestsPage({ projectId }: { projectId: string }) {
                       }}
                     >
                       Ubah
-                    </button>
-                    <button
-                      type="button"
-                      {...stylex.props(styles.button, styles.buttonSmall, styles.buttonDanger)}
+                    </Button>
+                    <Button variant="danger" size="sm"
+                      
                       onClick={() => void handleDelete(guest)}
                     >
                       Hapus
-                    </button>
+                    </Button>
                   </div>
                 ))}
               </div>
             )}
-          </section>
+          </Card>
 
           {importOpen ? (
             <ImportGuestsDialog
@@ -392,48 +335,52 @@ function ImportGuestsDialog({
   }
 
   return (
-    <div {...stylex.props(styles.dialogBackdrop)} role="presentation">
-      <div
-        {...stylex.props(styles.dialog)}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Impor tamu"
-        style={{ maxWidth: 640 }}
-      >
-        <h2 {...stylex.props(styles.dialogTitle)}>Impor Tamu</h2>
-        <div {...stylex.props(styles.toolbar)}>
-          <button
-            type="button"
-            {...stylex.props(
-              styles.button,
-              mode === 'paste' ? styles.buttonPrimary : null,
-            )}
-            onClick={() => setMode('paste')}
+    <Modal
+      open
+      size="lg"
+      title="Impor Tamu"
+      onClose={onClose}
+      footer={
+        <>
+          <Button onClick={onClose}>Batal</Button>
+          <Button
+            variant="primary"
+            disabled={!preview || preview.guests.length === 0 || busy}
+            onClick={() => {
+              if (!preview) return;
+              setBusy(true);
+              void onImport(preview.guests).finally(() => setBusy(false));
+            }}
           >
+            {preview && preview.guests.length > 0
+              ? `Impor ${preview.guests.length} Tamu`
+              : 'Impor Tamu'}
+          </Button>
+        </>
+      }
+    >
+        <div {...stylex.props(styles.toolbar)}>
+          <Button variant={mode === 'paste' ? 'primary' : 'secondary'} onClick={() => setMode('paste')}>
             Tempel Daftar
-          </button>
-          <button
-            type="button"
-            {...stylex.props(styles.button, mode === 'file' ? styles.buttonPrimary : null)}
+          </Button>
+          <Button variant={mode === 'file' ? 'primary' : 'secondary'}
+            
             onClick={() => setMode('file')}
           >
             File Excel / CSV
-          </button>
+          </Button>
         </div>
 
         {mode === 'paste' ? (
-          <div {...stylex.props(labelStyles.field)}>
-            <label htmlFor="import-paste" {...stylex.props(labelStyles.fieldLabel)}>
-              Satu baris satu tamu. Alamat dipisah tanda |
-            </label>
-            <textarea
-              {...stylex.props(labelStyles.textarea)}
-              id="import-paste"
-              value={pasteText}
-              onChange={(event) => setPasteText(event.target.value)}
-              placeholder={'Bapak Andi Saputra | Jalan Melati 12\nIbu Sari Wulandari\nKeluarga Besar H. Ahmad'}
-            />
-          </div>
+          <TextAreaField
+            compact
+            label="Satu baris satu tamu. Alamat dipisah tanda |"
+            id="import-paste"
+            rows={6}
+            value={pasteText}
+            onChange={(event) => setPasteText(event.target.value)}
+            placeholder={'Bapak Andi Saputra | Jalan Melati 12\nIbu Sari Wulandari\nKeluarga Besar H. Ahmad'}
+          />
         ) : (
           <>
             <div {...stylex.props(labelStyles.field)}>
@@ -453,34 +400,16 @@ function ImportGuestsDialog({
             </div>
             {table ? (
               <div {...stylex.props(labelStyles.formGrid)}>
-                <div {...stylex.props(labelStyles.field)}>
-                  <label htmlFor="map-name" {...stylex.props(labelStyles.fieldLabel)}>
-                    Kolom nama tamu
-                  </label>
-                  <select
-                    {...stylex.props(labelStyles.select)}
-                    id="map-name"
-                    value={mapping.nameColumn}
-                    onChange={(event) =>
+                <SelectField compact label="Kolom nama tamu" id="map-name" value={mapping.nameColumn} onChange={(event) =>
                       setMapping({ ...mapping, nameColumn: Number(event.target.value) })
-                    }
-                  >
+                    }>
                     {table.headers.map((header, index) => (
                       <option key={index} value={index}>
                         {header}
                       </option>
                     ))}
-                  </select>
-                </div>
-                <div {...stylex.props(labelStyles.field)}>
-                  <label htmlFor="map-address" {...stylex.props(labelStyles.fieldLabel)}>
-                    Kolom alamat / keterangan
-                  </label>
-                  <select
-                    {...stylex.props(labelStyles.select)}
-                    id="map-address"
-                    value={mapping.addressColumn ?? -1}
-                    onChange={(event) =>
+                  </SelectField>
+                <SelectField compact label="Kolom alamat / keterangan" id="map-address" value={mapping.addressColumn ?? -1} onChange={(event) =>
                       setMapping({
                         ...mapping,
                         addressColumn:
@@ -488,25 +417,15 @@ function ImportGuestsDialog({
                             ? null
                             : Number(event.target.value),
                       })
-                    }
-                  >
+                    }>
                     <option value={-1}>Tidak ada</option>
                     {table.headers.map((header, index) => (
                       <option key={index} value={index}>
                         {header}
                       </option>
                     ))}
-                  </select>
-                </div>
-                <div {...stylex.props(labelStyles.field)}>
-                  <label htmlFor="map-greeting" {...stylex.props(labelStyles.fieldLabel)}>
-                    Kolom sapaan
-                  </label>
-                  <select
-                    {...stylex.props(labelStyles.select)}
-                    id="map-greeting"
-                    value={mapping.greetingColumn ?? -1}
-                    onChange={(event) =>
+                  </SelectField>
+                <SelectField compact label="Kolom sapaan" id="map-greeting" value={mapping.greetingColumn ?? -1} onChange={(event) =>
                       setMapping({
                         ...mapping,
                         greetingColumn:
@@ -514,26 +433,20 @@ function ImportGuestsDialog({
                             ? null
                             : Number(event.target.value),
                       })
-                    }
-                  >
+                    }>
                     <option value={-1}>Tidak ada</option>
                     {table.headers.map((header, index) => (
                       <option key={index} value={index}>
                         {header}
                       </option>
                     ))}
-                  </select>
-                </div>
+                  </SelectField>
               </div>
             ) : null}
           </>
         )}
 
-        {error ? (
-          <p {...stylex.props(labelStyles.error)} role="alert">
-            {error}
-          </p>
-        ) : null}
+        {error ? <Alert variant="error">{error}</Alert> : null}
 
         {preview ? (
           <div>
@@ -546,10 +459,10 @@ function ImportGuestsDialog({
               .
             </p>
             {preview.duplicateNames.length > 0 ? (
-              <div {...stylex.props(styles.warning)} role="alert">
+              <Alert variant="warning">
                 <strong>Nama ganda:</strong> {preview.duplicateNames.join(', ')}.
                 Nama ini sudah ada di daftar atau muncul dua kali di impor ini.
-              </div>
+              </Alert>
             ) : null}
             <div {...stylex.props(labelStyles.tableWrap)}>
               <table {...stylex.props(labelStyles.previewTable)}>
@@ -581,26 +494,6 @@ function ImportGuestsDialog({
           </div>
         ) : null}
 
-        <div {...stylex.props(styles.dialogActions)}>
-          <button type="button" {...stylex.props(styles.button)} onClick={onClose}>
-            Batal
-          </button>
-          <button
-            type="button"
-            {...stylex.props(styles.button, styles.buttonPrimary)}
-            disabled={!preview || preview.guests.length === 0 || busy}
-            onClick={() => {
-              if (!preview) return;
-              setBusy(true);
-              void onImport(preview.guests).finally(() => setBusy(false));
-            }}
-          >
-            {preview && preview.guests.length > 0
-              ? `Impor ${preview.guests.length} Tamu`
-              : 'Impor Tamu'}
-          </button>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

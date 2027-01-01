@@ -1,4 +1,4 @@
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import * as stylex from '@stylexjs/stylex';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
@@ -10,6 +10,7 @@ import { filterTemplates, templateColorNames } from '@/templates/templates';
 import { styles } from '@/styles/shared';
 import { templateStyles } from '@/styles/templates';
 import { PagePreview } from './PagePreview';
+import { Alert, BackLink, Badge, Button, EmptyState, Modal, PageHeader, SelectField } from '@/components';
 
 export function TemplateGalleryPage({ projectId }: { projectId: string }) {
   const navigate = useNavigate();
@@ -71,10 +72,10 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
   if (project === null) {
     return (
       <main {...stylex.props(styles.page)}>
-        <div {...stylex.props(styles.emptyState)}>
-          <p><strong>Proyek tidak ditemukan.</strong></p>
-          <p><Link to="/" {...stylex.props(styles.link)}>← Kembali ke daftar proyek</Link></p>
-        </div>
+        <EmptyState
+          title="Proyek tidak ditemukan."
+          action={<BackLink to="/">← Kembali ke daftar proyek</BackLink>}
+        />
       </main>
     );
   }
@@ -82,28 +83,26 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
   return (
     <main {...stylex.props(styles.page)}>
       <p>
-        <Link to="/proyek/$id" params={{ id: project.id }} {...stylex.props(styles.link)}>
+        <BackLink to="/proyek/$id" params={{ id: project.id }} >
           ← Kembali ke ringkasan proyek
-        </Link>
+        </BackLink>
       </p>
-      <div {...stylex.props(styles.appHeader)}>
-        <h1 {...stylex.props(styles.appTitle)}>Galeri Template</h1>
-        <span {...stylex.props(styles.spacer)} />
-        <span {...stylex.props(styles.saveStatus)}>
-          Proyek {project.name} · {eventTypeLabel(project.eventType)}
-        </span>
-      </div>
-      <p {...stylex.props(styles.tagline)}>
-        Pilih template untuk halaman sampul, isi, dan penutup. Teksnya terisi otomatis
-        dari formulir data acara; mengganti template tidak menghapus data acara dan daftar tamu.
-      </p>
+      <PageHeader
+        title="Galeri Template"
+        description="Pilih template untuk halaman sampul, isi, dan penutup. Teksnya terisi otomatis dari formulir data acara; mengganti template tidak menghapus data acara dan daftar tamu."
+        actions={
+          <>
+            <span {...stylex.props(styles.spacer)} />
+            <span {...stylex.props(styles.saveStatus)}>
+              Proyek {project.name} · {eventTypeLabel(project.eventType)}
+            </span>
+          </>
+        }
+      />
 
       <div {...stylex.props(templateStyles.filterBar)}>
         <div {...stylex.props(templateStyles.filterField)}>
-          <label htmlFor="filter-jenis" {...stylex.props(styles.fieldLabel)}>Jenis acara</label>
-          <select
-            id="filter-jenis"
-            {...stylex.props(templateStyles.select)}
+          <SelectField compact label="Jenis acara" id="filter-jenis"
             value={effectiveEventFilter}
             onChange={(event) => setEventFilter(event.target.value as EventType | 'semua')}
           >
@@ -114,13 +113,10 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
             <option value="pernikahan">Pernikahan</option>
             <option value="khitanan">Khitanan</option>
             <option value="aqiqah">Aqiqah</option>
-          </select>
+          </SelectField>
         </div>
         <div {...stylex.props(templateStyles.filterField)}>
-          <label htmlFor="filter-gaya" {...stylex.props(styles.fieldLabel)}>Gaya</label>
-          <select
-            id="filter-gaya"
-            {...stylex.props(templateStyles.select)}
+          <SelectField compact label="Gaya" id="filter-gaya"
             value={styleFilter}
             onChange={(event) => setStyleFilter(event.target.value)}
           >
@@ -128,13 +124,10 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
             {TEMPLATE_STYLES.map((item) => (
               <option key={item.value} value={item.value}>{item.label}</option>
             ))}
-          </select>
+          </SelectField>
         </div>
         <div {...stylex.props(templateStyles.filterField)}>
-          <label htmlFor="filter-warna" {...stylex.props(styles.fieldLabel)}>Warna dominan</label>
-          <select
-            id="filter-warna"
-            {...stylex.props(templateStyles.select)}
+          <SelectField compact label="Warna dominan" id="filter-warna"
             value={colorFilter}
             onChange={(event) => setColorFilter(event.target.value)}
           >
@@ -142,17 +135,17 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
             {templateColorNames().map((name) => (
               <option key={name} value={name}>{name}</option>
             ))}
-          </select>
+          </SelectField>
         </div>
       </div>
 
-      {error ? <p {...stylex.props(styles.error)} role="alert">{error}</p> : null}
+      {error ? <Alert variant="error">{error}</Alert> : null}
 
       {templates.length === 0 ? (
-        <div {...stylex.props(styles.emptyState)}>
-          <p><strong>Tidak ada template yang cocok.</strong></p>
-          <p>Coba longgarkan filter gaya atau warna.</p>
-        </div>
+        <EmptyState
+          title="Tidak ada template yang cocok."
+          description="Coba longgarkan filter gaya atau warna."
+        />
       ) : (
         <div {...stylex.props(templateStyles.galleryGrid)}>
           {templates.map((template) => {
@@ -175,19 +168,17 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
                 </p>
                 <p {...stylex.props(templateStyles.templateDesc)}>{template.description}</p>
                 {isCurrent ? (
-                  <span {...stylex.props(templateStyles.badge)}>Sedang dipakai</span>
+                  <Badge variant="success">Sedang dipakai</Badge>
                 ) : null}
                 <div {...stylex.props(styles.cardActions)}>
-                  <button
-                    type="button"
-                    {...stylex.props(styles.button, styles.buttonSmall)}
+                  <Button size="sm"
+                    
                     onClick={() => setPreviewTemplate(template)}
                   >
                     Pratinjau
-                  </button>
-                  <button
-                    type="button"
-                    {...stylex.props(styles.button, styles.buttonPrimary, styles.buttonSmall)}
+                  </Button>
+                  <Button variant="primary" size="sm"
+                    
                     disabled={!sameEvent}
                     title={
                       sameEvent
@@ -197,7 +188,7 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
                     onClick={() => setConfirmTemplate(template)}
                   >
                     Pakai Template
-                  </button>
+                  </Button>
                 </div>
                 {!sameEvent ? (
                   <p {...stylex.props(templateStyles.templateMeta)}>
@@ -212,11 +203,13 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
       )}
 
       {previewTemplate ? (
-        <div {...stylex.props(styles.dialogBackdrop)} role="dialog" aria-modal="true">
-          <div {...stylex.props(styles.dialog)} style={{ maxWidth: 780 }}>
-            <h2 {...stylex.props(styles.dialogTitle)}>
-              Pratinjau {previewTemplate.name}
-            </h2>
+        <Modal
+          open
+          size="lg"
+          title={`Pratinjau ${previewTemplate.name}`}
+          onClose={() => setPreviewTemplate(null)}
+          footer={<Button onClick={() => setPreviewTemplate(null)}>Tutup</Button>}
+        >
             <div {...stylex.props(templateStyles.previewRow)}>
               {previewTemplate.pages.map((page) => (
                 <figure key={page.name} {...stylex.props(templateStyles.previewFigure)}>
@@ -233,52 +226,37 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
                 </figure>
               ))}
             </div>
-            <div {...stylex.props(styles.dialogActions)}>
-              <button
-                type="button"
-                {...stylex.props(styles.button)}
-                onClick={() => setPreviewTemplate(null)}
-              >
-                Tutup
-              </button>
-            </div>
-          </div>
-        </div>
+        </Modal>
       ) : null}
 
       {confirmTemplate ? (
-        <div {...stylex.props(styles.dialogBackdrop)} role="dialog" aria-modal="true">
-          <div {...stylex.props(styles.dialog)}>
-            <h2 {...stylex.props(styles.dialogTitle)}>
-              Pakai template {confirmTemplate.name}?
-            </h2>
-            <p>
+        <Modal
+          open
+          title={`Pakai template ${confirmTemplate.name}?`}
+          onClose={() => setConfirmTemplate(null)}
+          footer={
+            <>
+              <Button disabled={applying} onClick={() => setConfirmTemplate(null)}>
+                Batal
+              </Button>
+              <Button
+                variant="primary"
+                disabled={applying}
+                onClick={() => void handleApply(confirmTemplate)}
+              >
+                {applying ? 'Memakai…' : 'Ya, Pakai Template'}
+              </Button>
+            </>
+          }
+        >
+          <p>
               {pageCount && pageCount > 0
                 ? 'Halaman desain yang sekarang akan diganti dengan halaman template ini. '
                 : 'Halaman sampul, isi, dan penutup akan dibuat dari template ini. '}
               Data acara dan daftar tamu tetap aman, dan teks template langsung terisi
               dari formulir data acara.
-            </p>
-            <div {...stylex.props(styles.dialogActions)}>
-              <button
-                type="button"
-                {...stylex.props(styles.button)}
-                disabled={applying}
-                onClick={() => setConfirmTemplate(null)}
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonPrimary)}
-                disabled={applying}
-                onClick={() => void handleApply(confirmTemplate)}
-              >
-                {applying ? 'Memakai…' : 'Ya, Pakai Template'}
-              </button>
-            </div>
-          </div>
-        </div>
+          </p>
+        </Modal>
       ) : null}
     </main>
   );

@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -25,6 +24,7 @@ import {
 } from '@/storage/digital';
 import { getProjectAssets } from '@/storage/editor';
 import { styles } from '@/styles/shared';
+import { BackLink, EmptyState } from '@/components';
 
 /** Pratinjau lokal persis tampilan tamu, tanpa login dan tanpa server. */
 export function DigitalPreviewPage({
@@ -113,12 +113,12 @@ export function DigitalPreviewPage({
     return (
       <main {...stylex.props(styles.page)}>
         <p>
-          <Link to="/" {...stylex.props(styles.link)}>← Kembali ke daftar proyek</Link>
+          <BackLink to="/" >← Kembali ke daftar proyek</BackLink>
         </p>
-        <div {...stylex.props(styles.emptyState)}>
-          <p><strong>Proyek tidak ditemukan di browser ini.</strong></p>
-          {error ? <p>{error}</p> : null}
-        </div>
+        <EmptyState
+          title="Proyek tidak ditemukan di browser ini."
+          description={error ?? undefined}
+        />
       </main>
     );
   }
@@ -126,13 +126,13 @@ export function DigitalPreviewPage({
   return (
     <>
       <p {...stylex.props(styles.page)} style={{ paddingBottom: 0 }}>
-        <Link
+        <BackLink
           to="/proyek/$id/digital"
           params={{ id: project.id }}
-          {...stylex.props(styles.link)}
+          
         >
           ← Kembali ke pengaturan undangan digital
-        </Link>
+        </BackLink>
       </p>
       <DigitalInvitationView
         snapshot={snapshot}
