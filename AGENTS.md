@@ -1,0 +1,45 @@
+# AGENTS — CetakUndang
+
+Aturan kerja untuk AI builder dan siapa pun yang mengubah repo `laodeaksar/cetak-undang`.
+
+## Pemilik dan bahasa
+
+- Pemilik proyek (Aksar) bukan programmer. Semua laporan, pertanyaan, dan penjelasan memakai **Bahasa Indonesia sederhana**, tanpa jargon yang tidak dijelaskan.
+- Bahasa antarmuka aplikasi: Bahasa Indonesia.
+
+## Dokumen yang mengikat
+
+- `PRD.md` — kebutuhan produk dan keputusan terkunci.
+- `ARCHITECTURE.md` — arsitektur teknis.
+- `PROMPT.md` — urutan tahap pengerjaan.
+- Bila dokumen bertentangan, keputusan terkunci di PRD menang. Bila ada yang belum diputuskan, tanyakan ke pemilik; jangan mengarang.
+
+## Keputusan terkunci (ringkas, lengkapnya di PRD bab 1)
+
+1. Pengguna semua orang, jasa percetakan prioritas pertama.
+2. Desain dan label tanpa login, data di browser, cadangan ekspor/impor wajib; login menyusul.
+3. Jenis acara MVP hanya pernikahan, khitanan, aqiqah.
+4. Undangan digital sejak awal; login hanya untuk menerbitkan.
+5. Nama CetakUndang, repo `laodeaksar/cetak-undang`.
+6. Template dari ornamen bebas lisensi + contoh pemilik sebagai acuan gaya; dilarang menyalin desain berhak cipta.
+
+Mengubah keputusan terkunci butuh izin eksplisit pemilik, dicatat di PRD pada perubahan yang sama.
+
+## Aturan teknis
+
+- Semua geometri desain dan label dalam **milimeter**. Dilarang menyimpan posisi/ukuran elemen atau label dalam piksel.
+- Template adalah data daftar elemen, bukan gambar utuh.
+- Proyek lokal tidak diunggah ke server kecuali pemilik menekan Terbitkan setelah login.
+- Hanya aset (font, ornamen, gambar) berlisensi bebas komersial; sumber dan lisensi dicatat di folder aset pada perubahan yang sama.
+- Tidak ada layanan berbayar, tidak ada kunci rahasia di repo, tidak ada data pengguna asli di data contoh/uji.
+- Fitur masa depan di PRD bab 6 tidak dibangun pada MVP, termasuk di balik saklar, tanpa izin pemilik.
+- Galeri foto, amplop digital, dan musik undangan digital menunggu keputusan pemilik.
+
+## Cara bekerja
+
+- Kerjakan **satu tahap** dari `PROMPT.md` dalam satu waktu. Selesaikan, uji, laporkan, berhenti; tahap berikutnya hanya atas perintah pemilik.
+- Setiap laporan menyebut: yang berubah, yang diuji dan hasilnya, yang belum teruji (terutama cetak nyata dan HP asli).
+- Kegagalan uji dilaporkan apa adanya; dilarang melemahkan uji agar hijau tanpa menjelaskan ke pemilik.
+- Perubahan skema data lokal wajib disertai migrasi dan uji cadangan lama tetap bisa diimpor.
+- File hasil generate (lockfile, route tree) diperbarui dan ikut ter-commit pada perubahan yang menyebabkannya.
+- Push, PR, merge, deploy, dan migrasi server hanya atas perintah pemilik untuk langkah itu.
