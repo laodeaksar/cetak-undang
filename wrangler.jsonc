@@ -1,0 +1,16 @@
+{
+  // Konfigurasi Wrangler untuk deploy CetakUndang (pnpm deploy).
+  // cloudflare.config.ts adalah sumber konfigurasi plugin Vite;
+  // berkas ini dipakai perintah wrangler deploy. Lihat RILIS.md.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cetak-undang",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "dist/server/server.js",
+  "assets": {
+    "directory": "./dist/client"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

@@ -37,6 +37,7 @@ const GOOGLE_SCRIPT_FONTS_URL =
 export const Route = createRootRoute({
   head: () => ({
     links: [
+      { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
       { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: GOOGLE_SCRIPT_FONTS_URL },

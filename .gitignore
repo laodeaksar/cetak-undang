@@ -12,3 +12,7 @@ src/assets/fonts/*.ttf
 .env
 .env.*
 !.env.example
+
+# Hasil kerja lokal Cloudflare/Wrangler
+.cloudflare
+.wrangler

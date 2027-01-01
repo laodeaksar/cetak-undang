@@ -5,6 +5,13 @@ export const Route = createFileRoute('/u/$slug')({
   validateSearch: (search: Record<string, unknown>): { to?: string } => ({
     to: typeof search.to === 'string' ? search.to : undefined,
   }),
+  // Undangan publik tidak untuk diindeks mesin pencari.
+  head: () => ({
+    meta: [
+      { title: 'Undangan Digital — CetakUndang' },
+      { name: 'robots', content: 'noindex, nofollow' },
+    ],
+  }),
   component: PublicInvitationRoute,
 });
 
