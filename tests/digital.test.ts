@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   assetsToPublish,
@@ -29,6 +30,10 @@ import {
   isSupabaseConfigured,
   publishInvitation,
 } from '@/publish/supabase';
+import {
+  publicInvitationQueryOptions,
+  publicWishesQueryOptions,
+} from '@/features/digital/publicInvitationQueries';
 import { exportBackup, importBackup, parseBackup } from '@/storage/backup';
 import { CetakUndangDb } from '@/storage/db';
 import {
@@ -382,5 +387,18 @@ describe('tanpa konfigurasi Supabase', () => {
         assets: sampleAssets(),
       }),
     ).rejects.toThrow(SUPABASE_NOT_CONFIGURED_MESSAGE);
+  });
+
+  it('opsi query undangan publik dan ucapan aman saat Supabase kosong', async () => {
+    const queryClient = new QueryClient();
+    const invitationOpts = publicInvitationQueryOptions('andi-sari', {});
+    const wishesOpts = publicWishesQueryOptions('inv-1', {});
+    expect(invitationOpts.queryKey).toEqual(['public-invitation', 'andi-sari']);
+    expect(wishesOpts.queryKey).toEqual(['public-wishes', 'inv-1']);
+    await expect(queryClient.ensureQueryData(invitationOpts)).resolves.toBeNull();
+    await expect(queryClient.ensureQueryData(wishesOpts)).resolves.toEqual([]);
+    await expect(
+      queryClient.ensureQueryData(publicWishesQueryOptions('', {})),
+    ).resolves.toEqual([]);
   });
 });

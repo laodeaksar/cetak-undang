@@ -1030,4 +1030,35 @@ describe('komponen bersama', () => {
     expect(editorInputBlock).toContain("outlineStyle: 'none'");
     expect(editorInputBlock).toContain('boxShadow');
   });
+
+  it('integrasi @tanstack/react-router-ssr-query terpasang di router, root route, dan rute undangan publik tanpa devtools', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const routerSource = readFileSync(path.join(rootDir, 'src/router.tsx'), 'utf8');
+    const rootRouteSource = readFileSync(path.join(rootDir, 'src/routes/__root.tsx'), 'utf8');
+    const publicRouteSource = readFileSync(path.join(rootDir, 'src/routes/u.$slug.tsx'), 'utf8');
+    const publicPageSource = readFileSync(
+      path.join(rootDir, 'src/features/digital/PublicInvitationPage.tsx'),
+      'utf8',
+    );
+    const pkgSource = readFileSync(path.join(rootDir, 'package.json'), 'utf8');
+
+    expect(pkgSource).toContain('"@tanstack/react-query"');
+    expect(pkgSource).toContain('"@tanstack/react-router-ssr-query"');
+    expect(pkgSource).not.toContain('devtools');
+
+    expect(routerSource).toContain('setupRouterSsrQueryIntegration');
+    expect(routerSource).toContain('new QueryClient(');
+    expect(routerSource).toContain('context: { queryClient }');
+
+    expect(rootRouteSource).toContain('createRootRouteWithContext<RouterContext>()');
+
+    expect(publicRouteSource).toContain('loader:');
+    expect(publicRouteSource).toContain('queryClient.ensureQueryData(');
+    expect(publicRouteSource).toContain('publicInvitationQueryOptions(params.slug)');
+    expect(publicRouteSource).toContain('publicWishesQueryOptions(invitation.invitationId)');
+
+    expect(publicPageSource).toContain('useQuery(');
+    expect(publicPageSource).toContain('useQueryClient()');
+    expect(publicPageSource).not.toContain('useEffect(');
+  });
 });

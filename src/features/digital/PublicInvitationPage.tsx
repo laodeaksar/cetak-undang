@@ -1,21 +1,23 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import {
   DigitalInvitationView,
   type InvitationWish,
 } from '@/features/digital/DigitalInvitationView';
 import {
+  publicInvitationQueryOptions,
+  publicWishesQueryOptions,
+} from '@/features/digital/publicInvitationQueries';
+import {
   SUPABASE_NOT_CONFIGURED_MESSAGE,
-  fetchPublicWishes,
-  fetchPublishedInvitation,
   getSupabaseConfig,
   submitPublicRsvp,
   submitPublicWish,
-  type PublicInvitation,
 } from '@/publish/supabase';
 import { styles } from '@/styles/shared';
 
-/** Halaman publik tamu: membaca salinan terbit dari server. */
+/** Halaman publik tamu: membaca salinan terbit dari server lewat cache TanStack Query SSR. */
 export function PublicInvitationPage({
   slug,
   guestName,
@@ -23,37 +25,19 @@ export function PublicInvitationPage({
   slug: string;
   guestName: string;
 }) {
-  const [invitation, setInvitation] = useState<PublicInvitation | null | undefined>(undefined);
-  const [wishes, setWishes] = useState<InvitationWish[]>([]);
-  const [error, setError] = useState('');
+  const queryClient = useQueryClient();
   const config = useMemo(() => getSupabaseConfig(), []);
 
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      if (!config) {
-        if (!cancelled) setInvitation(null);
-        return;
-      }
-      const found = await fetchPublishedInvitation(config, slug);
-      if (cancelled) return;
-      setInvitation(found);
-      if (found && found.snapshot.sections.wishes) {
-        const publicWishes = await fetchPublicWishes(config, found.invitationId).catch(() => []);
-        if (!cancelled) setWishes(publicWishes);
-      }
-    })().catch((loadError: unknown) => {
-      if (!cancelled) {
-        setInvitation(null);
-        setError(loadError instanceof Error ? loadError.message : 'Undangan tidak bisa dimuat.');
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [config, slug]);
+  const invitationQuery = useQuery(publicInvitationQueryOptions(slug));
+  const invitation = invitationQuery.data;
 
-  if (invitation === undefined) {
+  const wishesEnabled = Boolean(invitation?.snapshot.sections.wishes);
+  const wishesQuery = useQuery({
+    ...publicWishesQueryOptions(invitation?.invitationId ?? ''),
+    enabled: wishesEnabled,
+  });
+
+  if (invitationQuery.isPending) {
     return (
       <main {...stylex.props(styles.page)}>
         <p>Memuat undangan…</p>
@@ -61,6 +45,12 @@ export function PublicInvitationPage({
     );
   }
   if (!invitation) {
+    const errorMessage =
+      invitationQuery.error instanceof Error
+        ? invitationQuery.error.message
+        : invitationQuery.isError
+          ? 'Undangan tidak bisa dimuat.'
+          : '';
     return (
       <main {...stylex.props(styles.page)}>
         <div {...stylex.props(styles.emptyState)}>
@@ -70,11 +60,13 @@ export function PublicInvitationPage({
               ? 'Tautan ini mungkin salah, atau undangannya belum diterbitkan / sudah dicabut oleh pemilik.'
               : SUPABASE_NOT_CONFIGURED_MESSAGE}
           </p>
-          {error ? <p>{error}</p> : null}
+          {errorMessage ? <p>{errorMessage}</p> : null}
         </div>
       </main>
     );
   }
+
+  const wishes = wishesQuery.data ?? [];
 
   return (
     <DigitalInvitationView
@@ -87,13 +79,15 @@ export function PublicInvitationPage({
       }}
       onSubmitWish={async (input) => {
         await submitPublicWish(config, invitation.invitationId, input);
-        const publicWishes = await fetchPublicWishes(config, invitation.invitationId).catch(
-          () => null,
-        );
-        if (publicWishes) {
-          setWishes(publicWishes);
-        } else {
-          setWishes((list) => [
+        const options = publicWishesQueryOptions(invitation.invitationId);
+        try {
+          const freshWishes = await queryClient.fetchQuery({
+            ...options,
+            staleTime: 0,
+          });
+          queryClient.setQueryData(options.queryKey, freshWishes);
+        } catch {
+          queryClient.setQueryData<InvitationWish[]>(options.queryKey, (list = []) => [
             {
               id: crypto.randomUUID(),
               name: input.name.trim(),

@@ -2,9 +2,10 @@ import {
   HeadContent,
   Outlet,
   Scripts,
-  createRootRoute,
+  createRootRouteWithContext,
   useRouterState,
 } from '@tanstack/react-router';
+import type { RouterContext } from '@/router';
 import { useEffect, useState, type ReactNode } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { styles } from '@/styles/shared';
@@ -43,7 +44,7 @@ import '@fontsource/parisienne/400.css';
 const GOOGLE_SCRIPT_FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Dancing+Script:wght@400;700&family=Great+Vibes&family=Parisienne&family=Pinyon+Script&display=swap';
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({
     links: [
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
