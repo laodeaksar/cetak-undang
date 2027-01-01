@@ -4,3 +4,6 @@ dist
 .tanstack
 *.local
 .DS_Store
+
+# Font TTF PDF hasil konversi skrip scripts/buat-font-pdf.mjs (tidak disimpan di git)
+src/assets/fonts/*.ttf

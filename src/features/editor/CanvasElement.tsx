@@ -14,12 +14,9 @@ import type Konva from 'konva';
 import type { PageElement } from '@/domain/project';
 import type { ElementProps, OrnamentKind } from '@/domain/template';
 import { photoCropRect } from '@/editor/logic';
+import { FONT_STACKS } from '@/export/fonts';
 
-export const FONT_STACKS: Record<string, string> = {
-  serif: "Georgia, 'Times New Roman', serif",
-  sans: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-  script: "'Segoe Script', 'Brush Script MT', 'Apple Chancery', cursive",
-};
+export { FONT_STACKS };
 
 function useHtmlImage(src: string | undefined): HTMLImageElement | null {
   const [image, setImage] = useState<HTMLImageElement | null>(null);

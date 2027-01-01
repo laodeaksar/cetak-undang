@@ -8,6 +8,16 @@ import type { ReactNode } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { styles } from '@/styles/shared';
 import '../styles/global.css';
+// Font undangan bebas lisensi (OFL); berkas yang sama disematkan ke PDF.
+import '@fontsource/playfair-display/400.css';
+import '@fontsource/playfair-display/700.css';
+import '@fontsource/playfair-display/400-italic.css';
+import '@fontsource/playfair-display/700-italic.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/inter/400-italic.css';
+import '@fontsource/inter/700-italic.css';
+import '@fontsource/great-vibes/400.css';
 
 export const Route = createRootRoute({
   head: () => ({
