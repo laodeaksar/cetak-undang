@@ -1,5 +1,4 @@
 import * as stylex from '@stylexjs/stylex';
-import { componentStyles } from '@/styles/components';
 import { useEffect, useMemo, useState } from 'react';
 import {
   attendanceLabel,
@@ -372,29 +371,32 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
 
       <Card title="Bagian yang Tampil">
         <p {...stylex.props(digitalStyles.sectionText)}>
-          Matikan bagian yang tidak dipakai. Bagian aktif tetapi kosong tidak tampil ke tamu.
+          Klik kartu untuk mengaktifkan atau mematikan bagian. Bagian aktif tetapi kosong tidak tampil ke tamu.
         </p>
         <div {...stylex.props(digitalStyles.checkGrid)}>
-          {SECTION_LABELS.map((item) => (
-            <label key={item.key} {...stylex.props(digitalStyles.checkRow)}>
-              <input
-                type="checkbox"
-                        {...stylex.props(componentStyles.checkbox)}
-                checked={settings.sections[item.key]}
-                onChange={(event) =>
+          {SECTION_LABELS.map((item) => {
+            const active = settings.sections[item.key];
+            return (
+              <button
+                key={item.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() =>
                   void updateSettings({
                     ...settings,
-                    sections: { ...settings.sections, [item.key]: event.target.checked },
+                    sections: { ...settings.sections, [item.key]: !active },
                   })
                 }
-              />
-              <span>
-                <strong>{item.label}</strong>
-                <br />
-                <span {...stylex.props(styles.meta)}>{item.hint}</span>
-              </span>
-            </label>
-          ))}
+                {...stylex.props(
+                  digitalStyles.sectionSelectCard,
+                  active && digitalStyles.sectionSelectCardActive,
+                )}
+              >
+                <span {...stylex.props(digitalStyles.sectionSelectTitle)}>{item.label}</span>
+                <span {...stylex.props(digitalStyles.sectionSelectHint)}>{item.hint}</span>
+              </button>
+            );
+          })}
         </div>
       </Card>
 

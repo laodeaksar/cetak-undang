@@ -3,13 +3,20 @@ import { createLink } from '@tanstack/react-router';
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 import { componentStyles } from '@/styles/components';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-export type ButtonSize = 'md' | 'sm';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ghost-danger';
+export type ButtonSize = 'md' | 'sm' | 'xs';
 
 function variantStyle(variant: ButtonVariant) {
   if (variant === 'primary') return componentStyles.buttonPrimary;
   if (variant === 'ghost') return componentStyles.buttonGhost;
   if (variant === 'danger') return componentStyles.buttonDanger;
+  if (variant === 'ghost-danger') return componentStyles.buttonGhostDanger;
+  return null;
+}
+
+function sizeStyle(size: ButtonSize) {
+  if (size === 'sm') return componentStyles.buttonSmall;
+  if (size === 'xs') return componentStyles.buttonExtraSmall;
   return null;
 }
 
@@ -42,7 +49,7 @@ export function Button({
       {...stylex.props(
         componentStyles.button,
         variantStyle(variant),
-        size === 'sm' ? componentStyles.buttonSmall : null,
+        sizeStyle(size),
         fullWidth ? componentStyles.buttonFull : null,
       )}
       {...rest}
@@ -77,7 +84,7 @@ function LinkButtonBase({
       {...stylex.props(
         componentStyles.button,
         variantStyle(variant),
-        size === 'sm' ? componentStyles.buttonSmall : null,
+        sizeStyle(size),
         fullWidth ? componentStyles.buttonFull : null,
       )}
     >
@@ -115,7 +122,7 @@ export function AnchorButton({
       {...stylex.props(
         componentStyles.button,
         variantStyle(variant),
-        size === 'sm' ? componentStyles.buttonSmall : null,
+        sizeStyle(size),
         fullWidth ? componentStyles.buttonFull : null,
       )}
     >

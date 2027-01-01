@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { componentStyles } from '@/styles/components';
+import { useBodyScrollLock } from '@/lib/scrollLock';
 import { IconButton } from './IconButton';
 
 export type ModalPlacement = 'responsive' | 'center';
@@ -36,20 +37,30 @@ export function Modal({
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<Element | null>(null);
+  const onCloseRef = useRef(onClose);
+  useBodyScrollLock(open);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
     openerRef.current = document.activeElement;
-    dialogRef.current?.focus();
+    if (dialogRef.current && !dialogRef.current.contains(document.activeElement)) {
+      dialogRef.current.focus();
+    }
     function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') onCloseRef.current();
     }
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      if (openerRef.current instanceof HTMLElement) openerRef.current.focus();
+      if (openerRef.current instanceof HTMLElement && openerRef.current.isConnected) {
+        openerRef.current.focus();
+      }
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

@@ -29,7 +29,7 @@ import {
 } from '@/storage/guests';
 import { labelStyles } from '@/styles/labels';
 import { styles } from '@/styles/shared';
-import { ArrowLeft, Tag, Upload } from 'lucide-react';
+import { ArrowLeft, Plus, Tag, Upload } from 'lucide-react';
 import {
   Alert,
   BackLink,
@@ -68,6 +68,7 @@ export function GuestsPage({ projectId }: { projectId: string }) {
   const [form, setForm] = useState<GuestForm>(EMPTY_FORM);
   const [editing, setEditing] = useState<Guest | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -92,6 +93,20 @@ export function GuestsPage({ projectId }: { projectId: string }) {
     [guests],
   );
 
+  function openAddModal() {
+    setEditing(null);
+    setForm(EMPTY_FORM);
+    setError(null);
+    setFormOpen(true);
+  }
+
+  function closeFormModal() {
+    setFormOpen(false);
+    setEditing(null);
+    setForm(EMPTY_FORM);
+    setError(null);
+  }
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
@@ -99,12 +114,13 @@ export function GuestsPage({ projectId }: { projectId: string }) {
       if (editing) {
         await updateGuest(db, editing.id, form);
         showToast(`Tamu "${form.name.trim()}" diperbarui.`, 'success');
-        setEditing(null);
       } else {
         await addGuest(db, projectId, form);
         showToast(`Tamu "${form.name.trim()}" ditambahkan.`, 'success');
       }
+      setEditing(null);
       setForm(EMPTY_FORM);
+      setFormOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan tamu.');
     }
@@ -158,8 +174,15 @@ export function GuestsPage({ projectId }: { projectId: string }) {
             status={`${guests.length} tamu · ${guests.filter((g) => g.printed).length} dicetak`}
             actions={
               <>
-                <LinkButton
+                <Button
                   variant="primary"
+                  size="sm"
+                  leftIcon={<Plus size={16} aria-hidden="true" />}
+                  onClick={openAddModal}
+                >
+                  Tambah Tamu
+                </Button>
+                <LinkButton
                   size="sm"
                   leftIcon={<Tag size={16} aria-hidden="true" />}
                   to="/proyek/$id/label"
@@ -205,40 +228,6 @@ export function GuestsPage({ projectId }: { projectId: string }) {
             </Alert>
           ) : null}
 
-          <Card title={editing ? `Ubah Tamu: ${editing.name}` : 'Tambah Tamu'}>
-            <form onSubmit={handleSubmit}>
-              <div {...stylex.props(labelStyles.formGrid)}>
-                <TextField compact label="Nama tamu" id="guest-name" type="text" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Contoh: Bapak Andi Saputra" />
-                <TextField compact label="Sapaan khusus (boleh kosong)" id="guest-greeting" type="text" value={form.greeting} onChange={(event) =>
-                      setForm({ ...form, greeting: event.target.value })
-                    } placeholder="Kosong = Bapak/Ibu/Saudara/i" />
-                <TextField compact label="Alamat / keterangan (boleh kosong)" id="guest-address" type="text" value={form.address} onChange={(event) =>
-                      setForm({ ...form, address: event.target.value })
-                    } placeholder="Kosong = di Tempat" />
-              </div>
-              {error ? <Alert variant="error">{error}</Alert> : null}
-              <div {...stylex.props(styles.toolbar)}>
-                <Button variant="primary"
-                  type="submit"
-                  
-                >
-                  {editing ? 'Simpan Perubahan' : 'Tambah Tamu'}
-                </Button>
-                {editing ? (
-                  <Button
-                    
-                    onClick={() => {
-                      setEditing(null);
-                      setForm(EMPTY_FORM);
-                    }}
-                  >
-                    Batal Ubah
-                  </Button>
-                ) : null}
-              </div>
-            </form>
-          </Card>
-
           <Card title="Semua Tamu">
             <div {...stylex.props(styles.toolbar)}>
               <SearchInput
@@ -251,7 +240,7 @@ export function GuestsPage({ projectId }: { projectId: string }) {
             {guests.length === 0 ? (
               <EmptyState
                 title="Belum ada tamu"
-                description="Tambahkan satu per satu di atas, atau impor dari Excel, CSV, dan tempel daftar lewat tombol Impor Tamu."
+                description="Tekan Tambah Tamu di atas, atau impor dari Excel, CSV, dan tempel daftar lewat tombol Impor."
               />
             ) : visibleGuests.length === 0 ? (
               <p>Tidak ada tamu yang cocok dengan pencarian.</p>
@@ -260,23 +249,25 @@ export function GuestsPage({ projectId }: { projectId: string }) {
                 {visibleGuests.map((guest, index) => (
                   <div key={guest.id} {...stylex.props(labelStyles.guestRow)}>
                     <div {...stylex.props(labelStyles.guestMain)}>
-                      <div {...stylex.props(labelStyles.guestName)}>
-                        {index + 1}. {guest.name}
+                      <div {...stylex.props(labelStyles.guestNameRow)}>
+                        <div {...stylex.props(labelStyles.guestName)}>
+                          {index + 1}. {guest.name}
+                        </div>
+                        {duplicateNames.some(
+                          (name) =>
+                            normalizeGuestName(name) === normalizeGuestName(guest.name),
+                        ) ? (
+                          <Badge variant="danger">Nama ganda</Badge>
+                        ) : null}
+                        {guest.printed ? (
+                          <Badge variant="success">Sudah dicetak</Badge>
+                        ) : null}
                       </div>
                       <div {...stylex.props(labelStyles.guestMeta)}>
                         {guest.greeting ? `${guest.greeting} · ` : ''}
                         {guest.address || 'di Tempat'}
                       </div>
                     </div>
-                    {duplicateNames.some(
-                      (name) =>
-                        normalizeGuestName(name) === normalizeGuestName(guest.name),
-                    ) ? (
-                      <Badge variant="danger">Nama ganda</Badge>
-                    ) : null}
-                    {guest.printed ? (
-                      <Badge variant="success">Sudah dicetak</Badge>
-                    ) : null}
                     <label {...stylex.props(labelStyles.checkboxRow)}>
                       <input
                         type="checkbox"
@@ -289,7 +280,6 @@ export function GuestsPage({ projectId }: { projectId: string }) {
                       Dicetak
                     </label>
                     <Button size="sm"
-                      
                       onClick={() => {
                         setEditing(guest);
                         setForm({
@@ -297,6 +287,8 @@ export function GuestsPage({ projectId }: { projectId: string }) {
                           greeting: guest.greeting,
                           address: guest.address,
                         });
+                        setError(null);
+                        setFormOpen(true);
                       }}
                     >
                       Ubah
@@ -313,6 +305,57 @@ export function GuestsPage({ projectId }: { projectId: string }) {
               </div>
             )}
           </Card>
+
+          <Modal
+            open={formOpen}
+            onClose={closeFormModal}
+            title={editing ? `Ubah Tamu: ${editing.name}` : 'Tambah Tamu'}
+            footer={
+              <>
+                <Button onClick={closeFormModal}>Batal</Button>
+                <Button variant="primary" type="submit" form="guest-form">
+                  {editing ? 'Simpan Perubahan' : 'Tambah Tamu'}
+                </Button>
+              </>
+            }
+          >
+            <form id="guest-form" onSubmit={handleSubmit}>
+              <div {...stylex.props(labelStyles.formGrid)}>
+                <TextField
+                  compact
+                  label="Nama tamu"
+                  id="guest-name"
+                  type="text"
+                  value={form.name}
+                  onChange={(event) => setForm({ ...form, name: event.target.value })}
+                  placeholder="Contoh: Bapak Andi Saputra"
+                />
+                <TextField
+                  compact
+                  label="Sapaan khusus (boleh kosong)"
+                  id="guest-greeting"
+                  type="text"
+                  value={form.greeting}
+                  onChange={(event) =>
+                    setForm({ ...form, greeting: event.target.value })
+                  }
+                  placeholder="Kosong = Bapak/Ibu/Saudara/i"
+                />
+                <TextField
+                  compact
+                  label="Alamat / keterangan (boleh kosong)"
+                  id="guest-address"
+                  type="text"
+                  value={form.address}
+                  onChange={(event) =>
+                    setForm({ ...form, address: event.target.value })
+                  }
+                  placeholder="Kosong = di Tempat"
+                />
+              </div>
+              {error ? <Alert variant="error">{error}</Alert> : null}
+            </form>
+          </Modal>
 
           {importOpen ? (
             <ImportGuestsDialog

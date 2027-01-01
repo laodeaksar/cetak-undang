@@ -371,34 +371,50 @@ export function ExportPage({ projectId }: { projectId: string }) {
               <Card title="Pratinjau Halaman">
                 <p {...stylex.props(exportStyles.sectionText)}>
                   Gambar ini hasil render desain yang sama dengan yang akan diunduh.
-                  Centang halaman yang mau diekspor.
+                  Klik gambar halaman yang mau diekspor; halaman terpilih ditandai bingkai.
                 </p>
                 <div {...stylex.props(exportStyles.previewRow)}>
-                  {pagesData.map((pageData, index) => (
-                    <figure key={pageData.name + index} {...stylex.props(exportStyles.previewFigure)}>
-                      {previews[index] ? (
-                        <img
-                          src={previews[index]}
-                          alt={`Pratinjau halaman ${pageData.name}`}
-                          width={220}
-                          {...stylex.props(exportStyles.previewImage)}
-                        />
-                      ) : (
-                        <p {...stylex.props(styles.meta)}>Menyiapkan pratinjau…</p>
-                      )}
-                      <figcaption {...stylex.props(exportStyles.previewCaption)}>
-                        <label {...stylex.props(exportStyles.checkRow)}>
-                          <input
-                            type="checkbox"
-                        {...stylex.props(componentStyles.checkbox)}
-                            checked={selectedIndexes.includes(index)}
-                            onChange={(event) => togglePage(index, event.target.checked)}
-                          />
+                  {pagesData.map((pageData, index) => {
+                    const isSelected = selectedIndexes.includes(index);
+                    return (
+                      <figure key={pageData.name + index} {...stylex.props(exportStyles.previewFigure)}>
+                        <button
+                          type="button"
+                          aria-pressed={isSelected}
+                          aria-label={`${isSelected ? 'Batalkan pilihan' : 'Pilih'} halaman ${pageData.name}`}
+                          onClick={() => togglePage(index, !isSelected)}
+                          {...stylex.props(
+                            exportStyles.previewButton,
+                            isSelected && exportStyles.previewButtonSelected,
+                          )}
+                        >
+                          {previews[index] ? (
+                            <img
+                              src={previews[index]}
+                              alt={`Pratinjau halaman ${pageData.name}`}
+                              width={220}
+                              {...stylex.props(
+                                exportStyles.previewImageSelectable,
+                                isSelected && exportStyles.previewImageSelected,
+                              )}
+                            />
+                          ) : (
+                            <span {...stylex.props(exportStyles.previewPlaceholder)}>
+                              Menyiapkan pratinjau…
+                            </span>
+                          )}
+                        </button>
+                        <figcaption
+                          {...stylex.props(
+                            exportStyles.previewCaption,
+                            isSelected && exportStyles.previewCaptionSelected,
+                          )}
+                        >
                           {pageData.name}
-                        </label>
-                      </figcaption>
-                    </figure>
-                  ))}
+                        </figcaption>
+                      </figure>
+                    );
+                  })}
                 </div>
               </Card>
 
@@ -461,7 +477,7 @@ export function ExportPage({ projectId }: { projectId: string }) {
                     {busy === 'pdf' ? 'Membuat PDF…' : 'Unduh PDF Undangan'}
                   </Button>
                   {selectedIndexes.length === 0 ? (
-                    <span {...stylex.props(styles.meta)}>Centang minimal satu halaman dulu.</span>
+                    <span {...stylex.props(styles.meta)}>Pilih minimal satu halaman dulu.</span>
                   ) : null}
                 </div>
               </Card>

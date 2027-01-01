@@ -9,6 +9,7 @@ import type {
 } from 'react';
 import { componentStyles } from '@/styles/components';
 import { Button } from './Button';
+import { DatePickerControl, TimePickerControl } from './DateTimePickers';
 import { ColorPickerControl, PopoverSelect } from './PopoverControls';
 
 export interface FieldShellProps {
@@ -61,24 +62,57 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   error?: string;
   helperText?: ReactNode;
   id?: string;
+  /** Satuan redup polos di sisi kanan dalam input, mis. "mm", "pt", atau "°". */
+  unit?: string;
   /** Tanpa margin bawah, untuk field di dalam grid/baris. */
   compact?: boolean;
   ref?: Ref<HTMLInputElement>;
 }
 
-export function TextField({ label, error, helperText, id: idProp, required, compact, ref, ...rest }: TextFieldProps) {
+export function TextField({
+  label,
+  error,
+  helperText,
+  id: idProp,
+  unit,
+  required,
+  compact,
+  ref,
+  ...rest
+}: TextFieldProps) {
   const { id, errorId, helperId, describedBy } = useFieldIds(idProp, error, helperText);
+  const unitId = unit ? `${id}-unit` : undefined;
+  const fullDescribedBy = [describedBy, unitId].filter(Boolean).join(' ') || undefined;
+
   return (
     <FieldShell label={label} error={error} helperText={helperText} required={required} compact={compact} id={id} errorId={errorId} helperId={helperId}>
-      <input
-        ref={ref}
-        id={id}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        {...stylex.props(componentStyles.input, error ? componentStyles.inputError : null)}
-        {...rest}
-      />
+      {unit ? (
+        <div {...stylex.props(componentStyles.inputWithUnit, error ? componentStyles.inputError : null)}>
+          <input
+            ref={ref}
+            id={id}
+            data-sx="input-inner"
+            required={required}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={fullDescribedBy}
+            {...stylex.props(componentStyles.inputWithUnitInner)}
+            {...rest}
+          />
+          <span id={unitId} {...stylex.props(componentStyles.inputUnit)}>
+            {unit}
+          </span>
+        </div>
+      ) : (
+        <input
+          ref={ref}
+          id={id}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          {...stylex.props(componentStyles.input, error ? componentStyles.inputError : null)}
+          {...rest}
+        />
+      )}
     </FieldShell>
   );
 }
@@ -187,11 +221,102 @@ export function TextAreaField({ label, error, helperText, id: idProp, required, 
     <FieldShell label={label} error={error} helperText={helperText} required={required} compact={compact} id={id} errorId={errorId} helperId={helperId}>
       <textarea
         id={id}
+        data-cu-auto-size="true"
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        {...stylex.props(componentStyles.input, error ? componentStyles.inputError : null)}
+        {...stylex.props(
+          componentStyles.input,
+          componentStyles.textareaAutoSize,
+          error ? componentStyles.inputError : null,
+        )}
         {...rest}
+      />
+    </FieldShell>
+  );
+}
+
+export interface DatePickerFieldProps {
+  label: ReactNode;
+  value: string;
+  onChange: (isoDate: string) => void;
+  error?: string;
+  helperText?: ReactNode;
+  id?: string;
+  required?: boolean;
+  compact?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+}
+
+export function DatePickerField({
+  label,
+  value,
+  onChange,
+  error,
+  helperText,
+  id: idProp,
+  required,
+  compact,
+  disabled,
+  placeholder,
+}: DatePickerFieldProps) {
+  const { id, errorId, helperId, describedBy } = useFieldIds(idProp, error, helperText);
+  const labelText = typeof label === 'string' ? label : 'Tanggal';
+  return (
+    <FieldShell label={label} error={error} helperText={helperText} required={required} compact={compact} id={id} errorId={errorId} helperId={helperId}>
+      <DatePickerControl
+        id={id}
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        error={Boolean(error)}
+        placeholder={placeholder}
+        ariaLabel={labelText}
+        ariaDescribedBy={describedBy}
+      />
+    </FieldShell>
+  );
+}
+
+export interface TimePickerFieldProps {
+  label: ReactNode;
+  value: string;
+  onChange: (time: string) => void;
+  error?: string;
+  helperText?: ReactNode;
+  id?: string;
+  required?: boolean;
+  compact?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+}
+
+export function TimePickerField({
+  label,
+  value,
+  onChange,
+  error,
+  helperText,
+  id: idProp,
+  required,
+  compact,
+  disabled,
+  placeholder,
+}: TimePickerFieldProps) {
+  const { id, errorId, helperId, describedBy } = useFieldIds(idProp, error, helperText);
+  const labelText = typeof label === 'string' ? label : 'Waktu';
+  return (
+    <FieldShell label={label} error={error} helperText={helperText} required={required} compact={compact} id={id} errorId={errorId} helperId={helperId}>
+      <TimePickerControl
+        id={id}
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        error={Boolean(error)}
+        placeholder={placeholder}
+        ariaLabel={labelText}
+        ariaDescribedBy={describedBy}
       />
     </FieldShell>
   );
@@ -285,5 +410,45 @@ export function CheckboxField({ label, checked, disabled, onChange }: CheckboxFi
       />
       <span>{label}</span>
     </label>
+  );
+}
+
+export interface ToggleFieldProps {
+  label: ReactNode;
+  checked: boolean;
+  disabled?: boolean;
+  id?: string;
+  onChange: (checked: boolean) => void;
+}
+
+/** Sakelar geser (role="switch") dengan area sentuh baris minimal 44px. */
+export function ToggleField({ label, checked, disabled, id: idProp, onChange }: ToggleFieldProps) {
+  const { id } = useFieldIds(idProp);
+  return (
+    <div {...stylex.props(componentStyles.toggleRow)}>
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        {...stylex.props(
+          componentStyles.toggleSwitch,
+          checked && componentStyles.toggleSwitchChecked,
+        )}
+      >
+        <span
+          aria-hidden="true"
+          {...stylex.props(
+            componentStyles.toggleThumb,
+            checked && componentStyles.toggleThumbChecked,
+          )}
+        />
+      </button>
+      <label htmlFor={id} {...stylex.props(componentStyles.toggleLabel)}>
+        {label}
+      </label>
+    </div>
   );
 }

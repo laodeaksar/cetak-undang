@@ -2,7 +2,9 @@ import { PDFDocument } from 'pdf-lib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   LABEL_PRESETS,
+  defaultLabelBlocks,
   defaultLabelSettings,
+  normalizeLabelSettings,
   presetGeometry,
   validateGeometry,
 } from '@/domain/label';
@@ -147,6 +149,96 @@ describe('tata letak teks label', () => {
     );
     expect(layout.fits).toBe(false);
   });
+
+  it('migrasi pengaturan label lama mengisi blok dan jarak bawaan dengan aman', () => {
+    const oldSettings = {
+      geometry: presetGeometry('103'),
+      appearance: {
+        openingText: 'Kepada Yth.',
+        greetingText: 'Bapak/Ibu',
+        fontId: 'sans',
+        baseFontSizePt: 12,
+        align: 'left',
+        frame: 'double',
+        textColor: '#111111',
+      },
+      startPosition: 2,
+      printerProfileId: null,
+    };
+    const normalized = normalizeLabelSettings(oldSettings);
+    expect(normalized.appearance.blocks).toHaveLength(4);
+    expect(normalized.appearance.blocks?.map((b) => b.kind)).toEqual([
+      'opening',
+      'greeting',
+      'name',
+      'address',
+    ]);
+    expect(normalized.appearance.paddingXMm).toBe(2.5);
+    expect(normalized.appearance.paddingYMm).toBe(1.5);
+    expect(normalized.appearance.lineHeight).toBe(1.25);
+    expect(normalized.appearance.verticalAlign).toBe('middle');
+    expect(normalized.appearance.fontId).toBe('sans');
+    expect(normalized.appearance.align).toBe('left');
+    expect(normalized.startPosition).toBe(2);
+  });
+
+  it('menghormati urutan blok, sembunyi, teks tambahan, fallback alamat, dan perataan per baris', () => {
+    const settings = defaultLabelSettings();
+    const blocks = defaultLabelBlocks();
+    // Sembunyikan sapaan, pindahkan nama ke atas, ubah fallback alamat, tambah teks bebas rata kanan.
+    const opening = { ...blocks[0]!, align: 'left' as const };
+    const greeting = { ...blocks[1]!, visible: false };
+    const name = { ...blocks[2]!, align: 'center' as const, bold: true };
+    const address = { ...blocks[3]!, text: 'di Rumah', align: 'right' as const };
+    const custom = {
+      id: 'custom-1',
+      kind: 'custom' as const,
+      text: 'Mohon dibawa',
+      visible: true,
+      sizeRatio: 0.65,
+      bold: false,
+      align: 'right' as const,
+      maxLines: 1,
+    };
+    settings.appearance.blocks = [name, opening, greeting, address, custom];
+    settings.appearance.paddingXMm = 3;
+    settings.appearance.paddingYMm = 2;
+    settings.appearance.lineHeight = 1.2;
+    settings.appearance.verticalAlign = 'top';
+
+    const topLayout = layoutLabelText(
+      guest('Bapak Andi'),
+      settings.appearance,
+      settings.geometry,
+      measure,
+    );
+    expect(topLayout.lines.map((line) => line.text)).toEqual([
+      'Bapak Andi',
+      'Kepada Yth.',
+      'di Rumah',
+      'Mohon dibawa',
+    ]);
+    expect(topLayout.lines.map((line) => line.align)).toEqual([
+      'center',
+      'left',
+      'right',
+      'right',
+    ]);
+    expect(topLayout.paddingXMm).toBe(3);
+    expect(topLayout.paddingYMm).toBe(2);
+    expect(topLayout.lines[0]!.yOffsetMm).toBeCloseTo(2, 4);
+
+    settings.appearance.verticalAlign = 'bottom';
+    const bottomLayout = layoutLabelText(
+      guest('Bapak Andi'),
+      settings.appearance,
+      settings.geometry,
+      measure,
+    );
+    expect(bottomLayout.lines[0]!.yOffsetMm).toBeGreaterThan(
+      topLayout.lines[0]!.yOffsetMm,
+    );
+  });
 });
 
 describe('PDF label', () => {
@@ -179,6 +271,29 @@ describe('PDF label', () => {
     const document = await PDFDocument.load(bytes);
     expect(document.getPageCount()).toBe(1);
     expect(document.getPage(0).getWidth()).toBeCloseTo(mmToPt(165), 1);
+  });
+
+  it('PDF label mendukung teks tambahan dan perataan campuran kiri/tengah/kanan', async () => {
+    const settings = defaultLabelSettings();
+    const blocks = defaultLabelBlocks();
+    blocks[0]!.align = 'left';
+    blocks[2]!.align = 'center';
+    blocks[3]!.align = 'right';
+    blocks.push({
+      id: 'custom-note',
+      kind: 'custom',
+      text: 'Sesi 1',
+      visible: true,
+      sizeRatio: 0.7,
+      bold: false,
+      align: 'right',
+      maxLines: 1,
+    });
+    settings.appearance.blocks = blocks;
+    const bytes = await generateLabelPdf([guest('Bapak Andi')], settings);
+    const document = await PDFDocument.load(bytes);
+    expect(document.getPageCount()).toBe(1);
+    expect(bytes.byteLength).toBeGreaterThan(500);
   });
 });
 

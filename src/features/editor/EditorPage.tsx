@@ -984,52 +984,46 @@ export function EditorPage({ projectId }: { projectId: string }) {
                           })
                         }
                       />
-                      <div {...stylex.props(editorStyles.row)}>
-                        <div {...stylex.props(editorStyles.rowField)}>
-                          <SelectField
-                            compact
-                            label="Font"
-                            id="el-font"
-                            value={selectedProps.fontFamily ?? 'serif'}
-                            onChange={(event) =>
-                              updateElement(selected.id, {}, {
-                                fontFamily: event.target.value as TextFont,
-                              })
-                            }
-                          >
-                            {FONT_DEFS.map((def) => (
-                              <option key={def.id} value={def.id}>
-                                {def.label}
-                              </option>
-                            ))}
-                          </SelectField>
-                        </div>
-                        <div {...stylex.props(editorStyles.field, editorStyles.rowField)}>
-                          <label htmlFor="el-font-size" {...stylex.props(editorStyles.fieldLabel)}>
-                            Ukuran huruf (mm)
-                          </label>
-                          <input
-                            id="el-font-size"
-                            type="number"
-                            step="0.1"
-                            min="1"
-                            {...stylex.props(editorStyles.input)}
-                            value={selectedProps.fontSizeMm ?? 3.6}
-                            onChange={(event) =>
-                              updateElement(selected.id, {}, {
-                                fontSizeMm: Number(event.target.value) || 3.6,
-                              })
-                            }
-                          />
-                        </div>
-                        <div {...stylex.props(editorStyles.rowField)}>
-                          <ColorPickerField
-                            id="el-color"
-                            label="Warna"
-                            value={selectedProps.color ?? '#292019'}
-                            onChange={(color) => updateElement(selected.id, {}, { color })}
-                          />
-                        </div>
+                      <div {...stylex.props(editorStyles.textStyleRow)}>
+                        <SelectField
+                          compact
+                          label="Font"
+                          id="el-font"
+                          value={selectedProps.fontFamily ?? 'serif'}
+                          onChange={(event) =>
+                            updateElement(selected.id, {}, {
+                              fontFamily: event.target.value as TextFont,
+                            })
+                          }
+                        >
+                          {FONT_DEFS.map((def) => (
+                            <option key={def.id} value={def.id}>
+                              {def.label}
+                            </option>
+                          ))}
+                        </SelectField>
+                        <TextField
+                          compact
+                          id="el-font-size"
+                          label="Ukuran"
+                          unit="mm"
+                          type="number"
+                          step="0.1"
+                          min="1"
+                          value={selectedProps.fontSizeMm ?? 3.6}
+                          onChange={(event) =>
+                            updateElement(selected.id, {}, {
+                              fontSizeMm: Number(event.target.value) || 3.6,
+                            })
+                          }
+                        />
+                        <ColorPickerField
+                          compact
+                          id="el-color"
+                          label="Warna"
+                          value={selectedProps.color ?? '#292019'}
+                          onChange={(color) => updateElement(selected.id, {}, { color })}
+                        />
                       </div>
                       <div
                         {...stylex.props(editorStyles.panelIconRow)}
@@ -1078,17 +1072,15 @@ export function EditorPage({ projectId }: { projectId: string }) {
                         />
                       </div>
                       <div {...stylex.props(editorStyles.row)}>
-                        <div {...stylex.props(editorStyles.field, editorStyles.rowField)}>
-                          <label htmlFor="el-line-height" {...stylex.props(editorStyles.fieldLabel)}>
-                            Jarak baris
-                          </label>
-                          <input
+                        <div {...stylex.props(editorStyles.rowField)}>
+                          <TextField
+                            compact
                             id="el-line-height"
+                            label="Jarak baris"
                             type="number"
                             step="0.05"
                             min="0.8"
                             max="3"
-                            {...stylex.props(editorStyles.input)}
                             value={selectedProps.lineHeight ?? 1.35}
                             onChange={(event) =>
                               updateElement(selected.id, {}, {
@@ -1097,16 +1089,15 @@ export function EditorPage({ projectId }: { projectId: string }) {
                             }
                           />
                         </div>
-                        <div {...stylex.props(editorStyles.field, editorStyles.rowField)}>
-                          <label htmlFor="el-letter-spacing" {...stylex.props(editorStyles.fieldLabel)}>
-                            Jarak huruf (mm)
-                          </label>
-                          <input
+                        <div {...stylex.props(editorStyles.rowField)}>
+                          <TextField
+                            compact
                             id="el-letter-spacing"
+                            label="Jarak huruf"
+                            unit="mm"
                             type="number"
                             step="0.05"
                             min="0"
-                            {...stylex.props(editorStyles.input)}
                             value={selectedProps.letterSpacingMm ?? 0}
                             onChange={(event) =>
                               updateElement(selected.id, {}, {
@@ -1123,6 +1114,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
                     <div {...stylex.props(editorStyles.row)}>
                       <div {...stylex.props(editorStyles.rowField)}>
                         <ColorPickerField
+                          compact
                           id="el-fill"
                           label="Warna isi"
                           value={
@@ -1137,22 +1129,22 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       </div>
                       <div {...stylex.props(editorStyles.rowField)}>
                         <ColorPickerField
+                          compact
                           id="el-stroke"
                           label="Warna garis"
                           value={selectedProps.stroke ?? '#7c4a2d'}
                           onChange={(stroke) => updateElement(selected.id, {}, { stroke })}
                         />
                       </div>
-                      <div {...stylex.props(editorStyles.field, editorStyles.rowField)}>
-                        <label htmlFor="el-stroke-width" {...stylex.props(editorStyles.fieldLabel)}>
-                          Tebal garis (mm)
-                        </label>
-                        <input
+                      <div {...stylex.props(editorStyles.rowField)}>
+                        <TextField
+                          compact
                           id="el-stroke-width"
+                          label="Tebal garis"
+                          unit="mm"
                           type="number"
                           step="0.1"
                           min="0"
-                          {...stylex.props(editorStyles.input)}
                           value={selectedProps.strokeWidthMm ?? 0.4}
                           onChange={(event) =>
                             updateElement(selected.id, {}, {
@@ -1261,22 +1253,21 @@ export function EditorPage({ projectId }: { projectId: string }) {
                   <div {...stylex.props(editorStyles.row)}>
                     {(
                       [
-                        ['xMm', 'Posisi X (mm)'],
-                        ['yMm', 'Posisi Y (mm)'],
-                        ['widthMm', 'Lebar (mm)'],
-                        ['heightMm', 'Tinggi (mm)'],
-                        ['rotation', 'Putaran (°)'],
+                        ['xMm', 'Posisi X', 'mm'],
+                        ['yMm', 'Posisi Y', 'mm'],
+                        ['widthMm', 'Lebar', 'mm'],
+                        ['heightMm', 'Tinggi', 'mm'],
+                        ['rotation', 'Putaran', '°'],
                       ] as const
-                    ).map(([key, label]) => (
-                      <div key={key} {...stylex.props(editorStyles.field, editorStyles.rowField)}>
-                        <label htmlFor={`el-${key}`} {...stylex.props(editorStyles.fieldLabel)}>
-                          {label}
-                        </label>
-                        <input
+                    ).map(([key, label, unit]) => (
+                      <div key={key} {...stylex.props(editorStyles.rowField)}>
+                        <TextField
+                          compact
                           id={`el-${key}`}
+                          label={label}
+                          unit={unit}
                           type="number"
                           step="0.5"
-                          {...stylex.props(editorStyles.input)}
                           value={round2(selected[key])}
                           onChange={(event) =>
                             updateElement(selected.id, {

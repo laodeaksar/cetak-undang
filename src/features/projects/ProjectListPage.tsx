@@ -395,7 +395,8 @@ function CreateProjectDialog(props: {
             <div {...stylex.props(styles.dialogRowField)}>
               <TextField
                 compact
-                label="Lebar (mm)"
+                label="Lebar"
+                unit="mm"
                 id="custom-width"
                 type="number"
                 min="1"
@@ -406,7 +407,8 @@ function CreateProjectDialog(props: {
             <div {...stylex.props(styles.dialogRowField)}>
               <TextField
                 compact
-                label="Tinggi (mm)"
+                label="Tinggi"
+                unit="mm"
                 id="custom-height"
                 type="number"
                 min="1"

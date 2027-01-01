@@ -186,8 +186,15 @@ export const editorStyles = stylex.create({
     minWidth: 0,
   },
   fieldLabel: { fontWeight: 600, fontSize: 13 },
-  row: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' },
+  row: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end', marginBottom: 12 },
   rowField: { flexGrow: 1, flexShrink: 1, flexBasis: 96, minWidth: 0 },
+  textStyleRow: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 1fr)',
+    gap: 8,
+    alignItems: 'end',
+    marginBottom: 12,
+  },
   input: {
     fontFamily: 'inherit',
     fontSize: 15,
@@ -203,6 +210,17 @@ export const editorStyles = stylex.create({
     width: '100%',
     minHeight: 44,
     boxSizing: 'border-box',
+    outlineStyle: 'none',
+    borderColor: {
+      default: colors.border,
+      ':focus': colors.accent,
+      ':focus-visible': colors.accent,
+    },
+    boxShadow: {
+      default: 'none',
+      ':focus': `0 0 0 2px color-mix(in srgb, ${colors.accent} 22%, transparent)`,
+      ':focus-visible': `0 0 0 2px color-mix(in srgb, ${colors.accent} 22%, transparent)`,
+    },
   },
   checkRow: {
     display: 'flex',

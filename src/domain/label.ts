@@ -112,15 +112,95 @@ export const LABEL_FONTS: { value: LabelFontId; label: string; cssFamily: string
   { value: 'mono', label: 'Monospace', cssFamily: "'Courier New', Courier, monospace" },
 ];
 
+export type LabelBlockKind = 'opening' | 'greeting' | 'name' | 'address' | 'custom';
+export type LabelBlockAlign = 'inherit' | 'left' | 'center' | 'right';
+export type LabelVerticalAlign = 'top' | 'middle' | 'bottom';
+
+export const LABEL_BLOCK_LABELS: Record<LabelBlockKind, string> = {
+  opening: 'Teks pembuka',
+  greeting: 'Sapaan',
+  name: 'Nama tamu',
+  address: 'Alamat / keterangan',
+  custom: 'Teks tambahan',
+};
+
+export interface LabelLayoutBlock {
+  id: string;
+  kind: LabelBlockKind;
+  /** Teks khusus untuk blok tambahan, atau teks pengganti opsional (alamat). */
+  text: string;
+  visible: boolean;
+  /** Proporsi ukuran huruf terhadap ukuran huruf nama (baseFontSizePt). */
+  sizeRatio: number;
+  bold: boolean;
+  align: LabelBlockAlign;
+  maxLines: number;
+}
+
+export function defaultLabelBlocks(): LabelLayoutBlock[] {
+  return [
+    {
+      id: 'opening',
+      kind: 'opening',
+      text: '',
+      visible: true,
+      sizeRatio: 0.72,
+      bold: false,
+      align: 'inherit',
+      maxLines: 1,
+    },
+    {
+      id: 'greeting',
+      kind: 'greeting',
+      text: '',
+      visible: true,
+      sizeRatio: 0.72,
+      bold: false,
+      align: 'inherit',
+      maxLines: 1,
+    },
+    {
+      id: 'name',
+      kind: 'name',
+      text: '',
+      visible: true,
+      sizeRatio: 1,
+      bold: true,
+      align: 'inherit',
+      maxLines: 2,
+    },
+    {
+      id: 'address',
+      kind: 'address',
+      text: '',
+      visible: true,
+      sizeRatio: 0.8,
+      bold: false,
+      align: 'inherit',
+      maxLines: 2,
+    },
+  ];
+}
+
 export interface LabelAppearance {
   openingText: string;
   greetingText: string;
   fontId: LabelFontId;
   /** Ukuran huruf nama dalam pt; baris lain mengikuti proporsinya. */
   baseFontSizePt: number;
-  align: 'center' | 'left';
+  align: 'center' | 'left' | 'right';
   frame: LabelFrame;
   textColor: string;
+  /** Susunan blok teks di dalam satu label (opsional demi kompatibilitas data lama). */
+  blocks?: LabelLayoutBlock[];
+  /** Jarak tepi samping dalam label (mm). */
+  paddingXMm?: number;
+  /** Jarak tepi atas dan bawah dalam label (mm). */
+  paddingYMm?: number;
+  /** Rasio tinggi antarbaris. */
+  lineHeight?: number;
+  /** Posisi vertikal blok teks di dalam label. */
+  verticalAlign?: LabelVerticalAlign;
 }
 
 export interface LabelProjectSettings {
@@ -142,6 +222,11 @@ export function defaultLabelSettings(): LabelProjectSettings {
       align: 'center',
       frame: 'simple',
       textColor: '#292019',
+      blocks: defaultLabelBlocks(),
+      paddingXMm: 2.5,
+      paddingYMm: 1.5,
+      lineHeight: 1.25,
+      verticalAlign: 'middle',
     },
     startPosition: 0,
     printerProfileId: null,
@@ -156,7 +241,68 @@ function num(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
-/** Baca pengaturan label dari data tersimpan; field yang rusak jatuh ke bawaan. */
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function normalizeBlockKind(value: unknown): LabelBlockKind | null {
+  if (
+    value === 'opening' ||
+    value === 'greeting' ||
+    value === 'name' ||
+    value === 'address' ||
+    value === 'custom'
+  ) {
+    return value;
+  }
+  return null;
+}
+
+function normalizeBlockAlign(value: unknown): LabelBlockAlign {
+  if (value === 'left' || value === 'center' || value === 'right') return value;
+  return 'inherit';
+}
+
+function normalizeVerticalAlign(value: unknown): LabelVerticalAlign {
+  if (value === 'top' || value === 'bottom') return value;
+  return 'middle';
+}
+
+function normalizeBlocks(rawBlocks: unknown): LabelLayoutBlock[] {
+  if (!Array.isArray(rawBlocks) || rawBlocks.length === 0) return defaultLabelBlocks();
+  const normalized: LabelLayoutBlock[] = [];
+  const usedIds = new Set<string>();
+  for (let i = 0; i < rawBlocks.length; i += 1) {
+    const entry = rawBlocks[i];
+    if (!isRecord(entry)) continue;
+    const kind = normalizeBlockKind(entry.kind);
+    if (!kind) continue;
+    const baseId =
+      typeof entry.id === 'string' && entry.id.trim() ? entry.id.trim() : `${kind}-${i}`;
+    let id = baseId;
+    let suffix = 1;
+    while (usedIds.has(id)) {
+      suffix += 1;
+      id = `${baseId}-${suffix}`;
+    }
+    usedIds.add(id);
+    const defaultRatio = kind === 'name' ? 1 : kind === 'address' ? 0.8 : 0.72;
+    const defaultMaxLines = kind === 'name' || kind === 'address' || kind === 'custom' ? 2 : 1;
+    normalized.push({
+      id,
+      kind,
+      text: typeof entry.text === 'string' ? entry.text : '',
+      visible: typeof entry.visible === 'boolean' ? entry.visible : true,
+      sizeRatio: clamp(num(entry.sizeRatio, defaultRatio), 0.4, 2.5),
+      bold: typeof entry.bold === 'boolean' ? entry.bold : kind === 'name',
+      align: normalizeBlockAlign(entry.align),
+      maxLines: Math.round(clamp(num(entry.maxLines, defaultMaxLines), 1, 4)),
+    });
+  }
+  return normalized.length > 0 ? normalized : defaultLabelBlocks();
+}
+
+/** Baca pengaturan label dari data tersimpan; field yang rusak/lama jatuh ke bawaan. */
 export function normalizeLabelSettings(raw: unknown): LabelProjectSettings {
   const fallback = defaultLabelSettings();
   if (!isRecord(raw)) return fallback;
@@ -183,12 +329,17 @@ export function normalizeLabelSettings(raw: unknown): LabelProjectSettings {
       greetingText: typeof a.greetingText === 'string' ? a.greetingText : fa.greetingText,
       fontId: a.fontId === 'sans' || a.fontId === 'mono' ? a.fontId : 'serif',
       baseFontSizePt: num(a.baseFontSizePt, fa.baseFontSizePt),
-      align: a.align === 'left' ? 'left' : 'center',
+      align: a.align === 'left' ? 'left' : a.align === 'right' ? 'right' : 'center',
       frame:
         a.frame === 'none' || a.frame === 'double' || a.frame === 'ornament'
           ? a.frame
           : 'simple',
       textColor: typeof a.textColor === 'string' ? a.textColor : fa.textColor,
+      blocks: normalizeBlocks(a.blocks),
+      paddingXMm: clamp(num(a.paddingXMm, fa.paddingXMm ?? 2.5), 0, 20),
+      paddingYMm: clamp(num(a.paddingYMm, fa.paddingYMm ?? 1.5), 0, 20),
+      lineHeight: clamp(num(a.lineHeight, fa.lineHeight ?? 1.25), 0.9, 2.5),
+      verticalAlign: normalizeVerticalAlign(a.verticalAlign),
     },
     startPosition: Math.max(0, Math.round(num(raw.startPosition, 0))),
     printerProfileId:

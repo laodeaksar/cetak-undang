@@ -1,5 +1,4 @@
 import * as stylex from '@stylexjs/stylex';
-import { componentStyles } from '@/styles/components';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -17,12 +16,16 @@ import { templateStyles } from '@/styles/templates';
 import { ArrowLeft, LayoutGrid } from 'lucide-react';
 import {
   BackLink,
+  DatePickerField,
   EmptyState,
   HeaderPage,
   LinkButton,
   SelectField,
+  Tabs,
   TextAreaField,
   TextField,
+  TimePickerField,
+  ToggleField,
   useSyncSaveStatus,
   type SaveStatusState,
 } from '@/components';
@@ -146,6 +149,7 @@ function sectionsFor(eventType: EventType): SectionDef[] {
 export function EventDataPage({ projectId }: { projectId: string }) {
   const [mounted, setMounted] = useState(false);
   const [draft, setDraft] = useState<EventData | null>(null);
+  const [activeTab, setActiveTab] = useState<string>('');
   const [saveState, setSaveState] = useState<SaveStatusState>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingDraft = useRef<EventData | null>(null);
@@ -185,6 +189,7 @@ export function EventDataPage({ projectId }: { projectId: string }) {
     if (project && initializedFor.current !== project.id) {
       initializedFor.current = project.id;
       setDraft(normalizeEventData(project.eventType, project.eventData));
+      setActiveTab(sectionsFor(project.eventType)[0]?.title ?? '');
     }
   }, [project]);
 
@@ -230,6 +235,12 @@ export function EventDataPage({ projectId }: { projectId: string }) {
   >;
   const showHijriah = values.showHijriah === true;
 
+  const sections = sectionsFor(project.eventType);
+  const currentTab = sections.some((section) => section.title === activeTab)
+    ? activeTab
+    : (sections[0]?.title ?? '');
+  const activeSection = sections.find((section) => section.title === currentTab) ?? sections[0];
+
   return (
     <main {...stylex.props(styles.page)}>
       <HeaderPage
@@ -258,28 +269,39 @@ export function EventDataPage({ projectId }: { projectId: string }) {
         }
       />
 
-      {sectionsFor(project.eventType).map((section) => (
-        <section key={section.title} {...stylex.props(templateStyles.formSection)}>
-          <h2 {...stylex.props(templateStyles.formSectionTitle)}>{section.title}</h2>
+      <Tabs
+        ariaLabel="Bagian data acara"
+        items={sections.map((section) => ({
+          value: section.title,
+          label: section.title,
+        }))}
+        value={currentTab}
+        onChange={setActiveTab}
+      />
+
+      {activeSection ? (
+        <section
+          key={activeSection.title}
+          aria-label={activeSection.title}
+          {...stylex.props(templateStyles.formSection)}
+        >
+          <h2 {...stylex.props(templateStyles.formSectionTitle)}>{activeSection.title}</h2>
           <div {...stylex.props(templateStyles.formGrid)}>
-            {section.fields.map((field) => {
+            {activeSection.fields.map((field) => {
               const value = values[field.key];
               const fieldId = `data-${field.key}`;
               if (field.kind === 'checkbox') {
                 return (
                   <div
                     key={field.key}
-                    {...stylex.props(templateStyles.checkboxRow)}
                     style={field.wide ? { gridColumn: '1 / -1' } : undefined}
                   >
-                    <input
+                    <ToggleField
                       id={fieldId}
-                      type="checkbox"
-                        {...stylex.props(componentStyles.checkbox)}
+                      label={field.label}
                       checked={value === true}
-                      onChange={(event) => handleChange(field.key, event.target.checked)}
+                      onChange={(checked) => handleChange(field.key, checked)}
                     />
-                    <label htmlFor={fieldId}>{field.label}</label>
                   </div>
                 );
               }
@@ -317,14 +339,30 @@ export function EventDataPage({ projectId }: { projectId: string }) {
                         <option key={zone} value={zone}>{zone}</option>
                       ))}
                     </SelectField>
+                  ) : field.kind === 'date' ? (
+                    <DatePickerField
+                      compact
+                      label={field.label}
+                      id={fieldId}
+                      helperText={helperText}
+                      value={typeof value === 'string' ? value : ''}
+                      onChange={(isoDate) => handleChange(field.key, isoDate)}
+                    />
+                  ) : field.kind === 'time' ? (
+                    <TimePickerField
+                      compact
+                      label={field.label}
+                      id={fieldId}
+                      value={typeof value === 'string' ? value : ''}
+                      onChange={(time) => handleChange(field.key, time)}
+                    />
                   ) : (
                     <TextField
                       compact
                       label={field.label}
                       id={fieldId}
-                      type={field.kind}
+                      type="text"
                       placeholder={field.placeholder}
-                      helperText={helperText}
                       value={typeof value === 'string' ? value : ''}
                       onChange={(event) => handleChange(field.key, event.target.value)}
                     />
@@ -334,7 +372,7 @@ export function EventDataPage({ projectId }: { projectId: string }) {
             })}
           </div>
         </section>
-      ))}
+      ) : null}
     </main>
   );
 }

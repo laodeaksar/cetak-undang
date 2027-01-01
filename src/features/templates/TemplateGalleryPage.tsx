@@ -131,9 +131,13 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
               Sesuai proyek ({eventTypeLabel(project.eventType)})
             </option>
             <option value="semua">Semua jenis</option>
-            <option value="pernikahan">Pernikahan</option>
-            <option value="khitanan">Khitanan</option>
-            <option value="aqiqah">Aqiqah</option>
+            {(['pernikahan', 'khitanan', 'aqiqah'] as const)
+              .filter((type) => type !== project.eventType)
+              .map((type) => (
+                <option key={type} value={type}>
+                  {eventTypeLabel(type)}
+                </option>
+              ))}
           </SelectField>
         </div>
         <div {...stylex.props(templateStyles.filterField)}>

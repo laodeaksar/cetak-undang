@@ -2,12 +2,17 @@ import * as stylex from '@stylexjs/stylex';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  LABEL_BLOCK_LABELS,
   LABEL_FONTS,
   LABEL_PRESETS,
+  defaultLabelBlocks,
   presetGeometry,
   validateGeometry,
+  type LabelBlockAlign,
   type LabelFrame,
+  type LabelLayoutBlock,
   type LabelProjectSettings,
+  type LabelVerticalAlign,
 } from '@/domain/label';
 import type { Guest, PrinterProfile } from '@/domain/project';
 import {
@@ -30,27 +35,55 @@ import {
   savePrinterProfile,
 } from '@/storage/labels';
 import { safePositiveMm } from '@/domain/safety';
+import { componentStyles } from '@/styles/components';
 import { labelStyles } from '@/styles/labels';
 import { styles } from '@/styles/shared';
-import { ArrowLeft, FileDown, Printer } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  FileDown,
+  Plus,
+  Printer,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
 import {
   Alert,
   BackLink,
+  Badge,
   Button,
   Card,
+  CheckboxField,
   ColorPickerField,
   EmptyState,
   HeaderPage,
+  IconButton,
   LinkButton,
   SelectField,
   StatCard,
   StatGrid,
+  Tabs,
   TextField,
   useConfirm,
   useToast,
 } from '@/components';
 
 type PrintSelection = 'all' | 'page' | 'unprinted';
+type LabelTab = 'pratinjau' | 'tata-letak' | 'cetak' | 'ukuran' | 'tampilan' | 'kalibrasi';
+
+const LABEL_TABS: readonly { value: LabelTab; label: string }[] = [
+  { value: 'pratinjau', label: 'Pratinjau' },
+  { value: 'tata-letak', label: 'Tata Letak' },
+  { value: 'cetak', label: 'Cetak' },
+  { value: 'ukuran', label: 'Ukuran' },
+  { value: 'tampilan', label: 'Tampilan' },
+  { value: 'kalibrasi', label: 'Kalibrasi' },
+];
 
 function downloadBytes(bytes: Uint8Array, fileName: string) {
   const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
@@ -68,6 +101,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
   const [settings, setSettings] = useState<LabelProjectSettings | null>(null);
   const [sheetIndex, setSheetIndex] = useState(0);
   const [selection, setSelection] = useState<PrintSelection>('all');
+  const [activeTab, setActiveTab] = useState<LabelTab>('pratinjau');
   const [error, setError] = useState<string | null>(null);
   const [pendingPrintedIds, setPendingPrintedIds] = useState<string[]>([]);
   const [printJob, setPrintJob] = useState<
@@ -78,6 +112,10 @@ export function LabelPage({ projectId }: { projectId: string }) {
   const [viewportWidth, setViewportWidth] = useState(1280);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingSettings = useRef<LabelProjectSettings | null>(null);
+
+  useEffect(() => {
+    setActiveTab('pratinjau');
+  }, [projectId]);
 
   useEffect(() => {
     setMounted(true);
@@ -260,15 +298,97 @@ export function LabelPage({ projectId }: { projectId: string }) {
   const font = LABEL_FONTS.find((item) => item.value === appearance.fontId);
   const measure = canvasMeasure(font?.cssFamily ?? 'serif');
 
+  const blocks: LabelLayoutBlock[] =
+    appearance.blocks && appearance.blocks.length > 0
+      ? appearance.blocks
+      : defaultLabelBlocks();
+  const sampleGuest: Guest = guests[0] ?? {
+    id: 'sample-label-guest',
+    projectId,
+    name: 'Bapak Andi Saputra',
+    greeting: '',
+    address: 'Jalan Melati No. 12',
+    order: 0,
+    printed: false,
+    linkCode: 'sample',
+  };
+  const singleScale = Math.max(
+    1.8,
+    Math.min(4.2, (Math.min(viewportWidth, 560) - 80) / Math.max(1, geometry.labelWidthMm)),
+  );
+
+  function updateBlocks(nextBlocks: LabelLayoutBlock[]) {
+    updateSettings({
+      ...settings!,
+      appearance: {
+        ...appearance,
+        blocks: nextBlocks,
+      },
+    });
+  }
+
+  function updateBlock(id: string, patch: Partial<LabelLayoutBlock>) {
+    updateBlocks(
+      blocks.map((block) => (block.id === id ? { ...block, ...patch } : block)),
+    );
+  }
+
+  function moveBlock(index: number, delta: -1 | 1) {
+    const target = index + delta;
+    if (target < 0 || target >= blocks.length) return;
+    const next = [...blocks];
+    const [moved] = next.splice(index, 1);
+    if (!moved) return;
+    next.splice(target, 0, moved);
+    updateBlocks(next);
+  }
+
+  function addCustomBlock() {
+    updateBlocks([
+      ...blocks,
+      {
+        id: `custom-${crypto.randomUUID()}`,
+        kind: 'custom',
+        text: 'Teks baru',
+        visible: true,
+        sizeRatio: 0.72,
+        bold: false,
+        align: 'inherit',
+        maxLines: 2,
+      },
+    ]);
+  }
+
+  function removeCustomBlock(id: string) {
+    updateBlocks(blocks.filter((block) => block.id !== id));
+  }
+
+  function resetLayoutToDefault() {
+    updateSettings({
+      ...settings!,
+      appearance: {
+        ...appearance,
+        blocks: defaultLabelBlocks(),
+        paddingXMm: 2.5,
+        paddingYMm: 1.5,
+        lineHeight: 1.25,
+        verticalAlign: 'middle',
+      },
+    });
+    showToast('Tata letak label dikembalikan ke bawaan.', 'success');
+  }
+
   const numberField = (
     label: string,
     value: number,
     onChange: (value: number) => void,
     step = 0.5,
+    unit?: string,
   ) => (
     <TextField
       compact
       label={label}
+      unit={unit}
       type="number"
       step={step}
       value={Number.isFinite(value) ? value : ''}
@@ -387,26 +507,50 @@ export function LabelPage({ projectId }: { projectId: string }) {
         />
       ) : (
         <>
+          <Tabs
+            items={[...LABEL_TABS]}
+            value={activeTab}
+            onChange={setActiveTab}
+            ariaLabel="Bagian pengaturan label"
+          />
+
+          {activeTab === 'pratinjau' ? (
           <Card title="Pratinjau Lembar">
             <div {...stylex.props(labelStyles.sheetNav)}>
-              <Button size="sm"
-                
+              <button
+                type="button"
+                aria-label="Lembar sebelumnya"
+                title="Lembar sebelumnya"
                 disabled={sheetIndex <= 0}
                 onClick={() => setSheetIndex(Math.max(0, sheetIndex - 1))}
+                {...stylex.props(
+                  componentStyles.button,
+                  componentStyles.buttonSmall,
+                  labelStyles.sheetNavButton,
+                )}
               >
-                ← Lembar Sebelumnya
-              </Button>
-              <span>
+                <ChevronLeft size={18} aria-hidden="true" />
+                <span {...stylex.props(labelStyles.sheetNavLabel)}>Sebelumnya</span>
+              </button>
+              <span {...stylex.props(labelStyles.sheetNavCounter)}>
                 Lembar {sheets.length === 0 ? 0 : Math.min(sheetIndex + 1, sheets.length)}{' '}
                 dari {sheets.length}
               </span>
-              <Button size="sm"
-                
+              <button
+                type="button"
+                aria-label="Lembar berikutnya"
+                title="Lembar berikutnya"
                 disabled={sheetIndex >= sheets.length - 1}
                 onClick={() => setSheetIndex(Math.min(sheets.length - 1, sheetIndex + 1))}
+                {...stylex.props(
+                  componentStyles.button,
+                  componentStyles.buttonSmall,
+                  labelStyles.sheetNavButton,
+                )}
               >
-                Lembar Berikutnya →
-              </Button>
+                <span {...stylex.props(labelStyles.sheetNavLabel)}>Berikutnya</span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
             </div>
             <div {...stylex.props(labelStyles.previewWrap)}>
               {currentSheet ? (
@@ -454,7 +598,276 @@ export function LabelPage({ projectId }: { projectId: string }) {
               tidak muat.
             </p>
           </Card>
+          ) : null}
 
+          {activeTab === 'tata-letak' ? (
+          <Card
+            title="Tata Letak Label"
+            subtitle="Atur urutan baris, posisi teks, jarak tepi dalam stiker, atau tambah baris teks bebas."
+          >
+            <div {...stylex.props(labelStyles.singlePreviewWrap)}>
+              <div
+                {...stylex.props(labelStyles.singleSticker)}
+                style={{
+                  width: geometry.labelWidthMm * singleScale,
+                  height: geometry.labelHeightMm * singleScale,
+                }}
+              >
+                <LabelContent
+                  guest={sampleGuest}
+                  settings={settings}
+                  xMm={0}
+                  yMm={0}
+                  scale={singleScale}
+                  measure={measure}
+                  showBad
+                />
+              </div>
+              <p {...stylex.props(labelStyles.hint)}>
+                Pratinjau 1 stiker memakai contoh &quot;{sampleGuest.name}&quot;.
+              </p>
+            </div>
+
+            <div {...stylex.props(labelStyles.formGrid)}>
+              <SelectField
+                compact
+                label="Posisi vertikal"
+                id="layout-vertical-align"
+                value={appearance.verticalAlign ?? 'middle'}
+                onChange={(event) =>
+                  updateSettings({
+                    ...settings,
+                    appearance: {
+                      ...appearance,
+                      verticalAlign: event.target.value as LabelVerticalAlign,
+                    },
+                  })
+                }
+              >
+                <option value="top">Atas</option>
+                <option value="middle">Tengah</option>
+                <option value="bottom">Bawah</option>
+              </SelectField>
+              {numberField(
+                'Jarak tepi samping',
+                appearance.paddingXMm ?? 2.5,
+                (value) =>
+                  updateSettings({
+                    ...settings,
+                    appearance: {
+                      ...appearance,
+                      paddingXMm: Number.isFinite(value) ? Math.max(0, Math.min(20, value)) : 0,
+                    },
+                  }),
+                0.5,
+                'mm',
+              )}
+              {numberField(
+                'Jarak tepi atas/bawah',
+                appearance.paddingYMm ?? 1.5,
+                (value) =>
+                  updateSettings({
+                    ...settings,
+                    appearance: {
+                      ...appearance,
+                      paddingYMm: Number.isFinite(value) ? Math.max(0, Math.min(20, value)) : 0,
+                    },
+                  }),
+                0.5,
+                'mm',
+              )}
+              {numberField(
+                'Jarak antarbaris',
+                appearance.lineHeight ?? 1.25,
+                (value) =>
+                  updateSettings({
+                    ...settings,
+                    appearance: {
+                      ...appearance,
+                      lineHeight:
+                        Number.isFinite(value) && value > 0
+                          ? Math.max(0.9, Math.min(2.5, value))
+                          : 1.25,
+                    },
+                  }),
+                0.05,
+              )}
+            </div>
+
+            <div {...stylex.props(labelStyles.blockList)}>
+              {blocks.map((block, index) => (
+                <div
+                  key={block.id}
+                  {...stylex.props(
+                    labelStyles.blockCard,
+                    !block.visible ? labelStyles.blockCardHidden : null,
+                  )}
+                >
+                  <div {...stylex.props(labelStyles.blockHeader)}>
+                    <div {...stylex.props(labelStyles.blockTitleWrap)}>
+                      <span {...stylex.props(labelStyles.blockTitle)}>
+                        {index + 1}. {LABEL_BLOCK_LABELS[block.kind]}
+                      </span>
+                      {!block.visible ? <Badge>Disembunyikan</Badge> : null}
+                    </div>
+                    <div {...stylex.props(labelStyles.blockActions)}>
+                      <IconButton
+                        label={`Geser ${LABEL_BLOCK_LABELS[block.kind]} ke atas`}
+                        disabled={index === 0}
+                        onClick={() => moveBlock(index, -1)}
+                        icon={<ArrowUp size={16} aria-hidden="true" />}
+                      />
+                      <IconButton
+                        label={`Geser ${LABEL_BLOCK_LABELS[block.kind]} ke bawah`}
+                        disabled={index === blocks.length - 1}
+                        onClick={() => moveBlock(index, 1)}
+                        icon={<ArrowDown size={16} aria-hidden="true" />}
+                      />
+                      <IconButton
+                        label={
+                          block.visible
+                            ? `Sembunyikan ${LABEL_BLOCK_LABELS[block.kind]}`
+                            : `Tampilkan ${LABEL_BLOCK_LABELS[block.kind]}`
+                        }
+                        onClick={() => updateBlock(block.id, { visible: !block.visible })}
+                        icon={
+                          block.visible ? (
+                            <Eye size={16} aria-hidden="true" />
+                          ) : (
+                            <EyeOff size={16} aria-hidden="true" />
+                          )
+                        }
+                      />
+                      {block.kind === 'custom' ? (
+                        <IconButton
+                          label="Hapus teks tambahan"
+                          onClick={() => removeCustomBlock(block.id)}
+                          icon={<Trash2 size={16} aria-hidden="true" />}
+                        />
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {block.kind === 'opening' ? (
+                    <TextField
+                      compact
+                      label="Isi teks pembuka"
+                      id={`block-text-${block.id}`}
+                      type="text"
+                      value={appearance.openingText}
+                      onChange={(event) =>
+                        updateSettings({
+                          ...settings,
+                          appearance: { ...appearance, openingText: event.target.value },
+                        })
+                      }
+                      placeholder="Contoh: Kepada Yth."
+                    />
+                  ) : block.kind === 'greeting' ? (
+                    <TextField
+                      compact
+                      label="Sapaan bawaan"
+                      id={`block-text-${block.id}`}
+                      type="text"
+                      value={appearance.greetingText}
+                      onChange={(event) =>
+                        updateSettings({
+                          ...settings,
+                          appearance: { ...appearance, greetingText: event.target.value },
+                        })
+                      }
+                      placeholder="Contoh: Bapak/Ibu/Saudara/i"
+                    />
+                  ) : block.kind === 'address' ? (
+                    <TextField
+                      compact
+                      label="Teks pengganti bila alamat kosong"
+                      id={`block-text-${block.id}`}
+                      type="text"
+                      value={block.text}
+                      onChange={(event) => updateBlock(block.id, { text: event.target.value })}
+                      placeholder="Kosong = di Tempat"
+                    />
+                  ) : block.kind === 'custom' ? (
+                    <TextField
+                      compact
+                      label="Isi teks tambahan"
+                      id={`block-text-${block.id}`}
+                      type="text"
+                      value={block.text}
+                      onChange={(event) => updateBlock(block.id, { text: event.target.value })}
+                      placeholder="Contoh: Harap dibawa saat acara"
+                    />
+                  ) : null}
+
+                  <div {...stylex.props(labelStyles.blockControlsGrid)}>
+                    <SelectField
+                      compact
+                      label="Rata teks"
+                      id={`block-align-${block.id}`}
+                      value={block.align}
+                      onChange={(event) =>
+                        updateBlock(block.id, {
+                          align: event.target.value as LabelBlockAlign,
+                        })
+                      }
+                    >
+                      <option value="inherit">Ikuti bawaan</option>
+                      <option value="left">Kiri</option>
+                      <option value="center">Tengah</option>
+                      <option value="right">Kanan</option>
+                    </SelectField>
+                    <TextField
+                      compact
+                      label="Ukuran proporsi"
+                      id={`block-ratio-${block.id}`}
+                      type="number"
+                      step={0.05}
+                      min={0.4}
+                      max={2.5}
+                      value={Number.isFinite(block.sizeRatio) ? block.sizeRatio : ''}
+                      onChange={(event) => {
+                        const val = Number(event.target.value);
+                        if (Number.isFinite(val) && val > 0) {
+                          updateBlock(block.id, {
+                            sizeRatio: Math.max(0.4, Math.min(2.5, val)),
+                          });
+                        }
+                      }}
+                    />
+                    <div {...stylex.props(labelStyles.blockFlagRow)}>
+                      <CheckboxField
+                        label="Tebal"
+                        checked={block.bold}
+                        onChange={(checked) => updateBlock(block.id, { bold: checked })}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div {...stylex.props(labelStyles.layoutToolbar)}>
+              <Button
+                variant="primary"
+                size="sm"
+                leftIcon={<Plus size={16} aria-hidden="true" />}
+                onClick={addCustomBlock}
+              >
+                Tambah Teks
+              </Button>
+              <Button
+                size="sm"
+                leftIcon={<RotateCcw size={16} aria-hidden="true" />}
+                onClick={resetLayoutToDefault}
+              >
+                Kembalikan Bawaan
+              </Button>
+            </div>
+          </Card>
+          ) : null}
+
+          {activeTab === 'cetak' ? (
           <Card title="Cetak">
             <div {...stylex.props(labelStyles.formGrid)}>
               <SelectField compact label="Yang dicetak" id="print-selection"
@@ -468,7 +881,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
                   <option value="page">Lembar yang sedang dibuka saja</option>
                   <option value="unprinted">Yang belum dicetak saja</option>
                 </SelectField>
-              <SelectField compact label="Profil printer (kalibrasi)" id="printer-profile"
+              <SelectField compact label="Profil printer" id="printer-profile"
                   value={settings.printerProfileId ?? ''}
                   onChange={(event) =>
                     updateSettings({
@@ -486,7 +899,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
                   ))}
                 </SelectField>
               {numberField(
-                'Mulai dari posisi label ke- (1 = label pertama)',
+                'Mulai dari label ke-',
                 settings.startPosition + 1,
                 (value) =>
                   updateSettings({
@@ -497,13 +910,15 @@ export function LabelPage({ projectId }: { projectId: string }) {
                     ),
                   }),
                 1,
+                undefined,
               )}
             </div>
             <p {...stylex.props(labelStyles.hint)}>
-              Saat dialog cetak browser terbuka: pilih ukuran kertas sesuai lembar
-              stiker ({geometry.sheetWidthMm} × {geometry.sheetHeightMm} mm), skala
-              100%, dan matikan pilihan &quot;Sesuaikan ke halaman&quot; (fit to page)
-              agar posisi label tidak bergeser.
+              Posisi mulai 1 = label pertama di pojok kiri atas. Saat dialog cetak
+              browser terbuka: pilih ukuran kertas sesuai lembar stiker (
+              {geometry.sheetWidthMm} × {geometry.sheetHeightMm} mm), skala 100%, dan
+              matikan pilihan &quot;Sesuaikan ke halaman&quot; (fit to page) agar posisi
+              label tidak bergeser.
             </p>
             {error ? (
               <Alert variant="error">{error}</Alert>
@@ -525,7 +940,9 @@ export function LabelPage({ projectId }: { projectId: string }) {
               </Button>
             </div>
           </Card>
+          ) : null}
 
+          {activeTab === 'ukuran' ? (
           <Card title="Ukuran Label dan Lembar">
             <div {...stylex.props(labelStyles.formGrid)}>
               <SelectField compact label="Preset stiker" id="label-preset"
@@ -550,17 +967,27 @@ export function LabelPage({ projectId }: { projectId: string }) {
                   ))}
                   <option value="bebas">Ukuran bebas</option>
                 </SelectField>
-              {numberField('Lebar label (mm)', geometry.labelWidthMm, (value) =>
-                updateSettings({
-                  ...settings,
-                  geometry: { ...geometry, labelWidthMm: value },
-                }),
+              {numberField(
+                'Lebar label',
+                geometry.labelWidthMm,
+                (value) =>
+                  updateSettings({
+                    ...settings,
+                    geometry: { ...geometry, labelWidthMm: value },
+                  }),
+                0.5,
+                'mm',
               )}
-              {numberField('Tinggi label (mm)', geometry.labelHeightMm, (value) =>
-                updateSettings({
-                  ...settings,
-                  geometry: { ...geometry, labelHeightMm: value },
-                }),
+              {numberField(
+                'Tinggi label',
+                geometry.labelHeightMm,
+                (value) =>
+                  updateSettings({
+                    ...settings,
+                    geometry: { ...geometry, labelHeightMm: value },
+                  }),
+                0.5,
+                'mm',
               )}
               {numberField(
                 'Kolom',
@@ -582,39 +1009,65 @@ export function LabelPage({ projectId }: { projectId: string }) {
                   }),
                 1,
               )}
-              {numberField('Lebar lembar (mm)', geometry.sheetWidthMm, (value) =>
-                updateSettings({
-                  ...settings,
-                  geometry: { ...geometry, sheetWidthMm: value },
-                }),
+              {numberField(
+                'Lebar lembar',
+                geometry.sheetWidthMm,
+                (value) =>
+                  updateSettings({
+                    ...settings,
+                    geometry: { ...geometry, sheetWidthMm: value },
+                  }),
+                0.5,
+                'mm',
               )}
-              {numberField('Tinggi lembar (mm)', geometry.sheetHeightMm, (value) =>
-                updateSettings({
-                  ...settings,
-                  geometry: { ...geometry, sheetHeightMm: value },
-                }),
+              {numberField(
+                'Tinggi lembar',
+                geometry.sheetHeightMm,
+                (value) =>
+                  updateSettings({
+                    ...settings,
+                    geometry: { ...geometry, sheetHeightMm: value },
+                  }),
+                0.5,
+                'mm',
               )}
-              {numberField('Margin kiri lembar (mm)', geometry.marginLeftMm, (value) =>
-                updateSettings({
-                  ...settings,
-                  geometry: { ...geometry, marginLeftMm: value },
-                }),
+              {numberField(
+                'Margin kiri',
+                geometry.marginLeftMm,
+                (value) =>
+                  updateSettings({
+                    ...settings,
+                    geometry: { ...geometry, marginLeftMm: value },
+                  }),
                 0.1,
+                'mm',
               )}
-              {numberField('Margin atas lembar (mm)', geometry.marginTopMm, (value) =>
-                updateSettings({
-                  ...settings,
-                  geometry: { ...geometry, marginTopMm: value },
-                }),
+              {numberField(
+                'Margin atas',
+                geometry.marginTopMm,
+                (value) =>
+                  updateSettings({
+                    ...settings,
+                    geometry: { ...geometry, marginTopMm: value },
+                  }),
                 0.1,
+                'mm',
               )}
-              {numberField('Jarak antarlabel mendatar (mm)', geometry.gapXMm, (value) =>
-                updateSettings({ ...settings, geometry: { ...geometry, gapXMm: value } }),
+              {numberField(
+                'Jarak mendatar',
+                geometry.gapXMm,
+                (value) =>
+                  updateSettings({ ...settings, geometry: { ...geometry, gapXMm: value } }),
                 0.1,
+                'mm',
               )}
-              {numberField('Jarak antarlabel menurun (mm)', geometry.gapYMm, (value) =>
-                updateSettings({ ...settings, geometry: { ...geometry, gapYMm: value } }),
+              {numberField(
+                'Jarak menurun',
+                geometry.gapYMm,
+                (value) =>
+                  updateSettings({ ...settings, geometry: { ...geometry, gapYMm: value } }),
                 0.1,
+                'mm',
               )}
             </div>
             {geometryError ? (
@@ -626,7 +1079,9 @@ export function LabelPage({ projectId }: { projectId: string }) {
               </p>
             )}
           </Card>
+          ) : null}
 
+          {activeTab === 'tampilan' ? (
           <Card title="Tampilan Label">
             <div {...stylex.props(labelStyles.formGrid)}>
               <TextField compact label="Teks pembuka" id="opening-text"
@@ -668,7 +1123,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
                   ))}
                 </SelectField>
               {numberField(
-                'Ukuran huruf nama (pt)',
+                'Ukuran huruf nama',
                 appearance.baseFontSizePt,
                 (value) =>
                   updateSettings({
@@ -676,6 +1131,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
                     appearance: { ...appearance, baseFontSizePt: value },
                   }),
                 0.5,
+                'pt',
               )}
               <SelectField compact label="Rata teks" id="label-align"
                   value={appearance.align}
@@ -691,6 +1147,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
                 >
                   <option value="center">Tengah</option>
                   <option value="left">Kiri</option>
+                  <option value="right">Kanan</option>
                 </SelectField>
               <SelectField compact label="Bingkai" id="label-frame"
                   value={appearance.frame}
@@ -710,6 +1167,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
                   <option value="ornament">Garis dengan titik sudut</option>
                 </SelectField>
               <ColorPickerField
+                compact
                 id="label-color"
                 label="Warna teks"
                 value={appearance.textColor}
@@ -725,7 +1183,9 @@ export function LabelPage({ projectId }: { projectId: string }) {
               Nama dan alamat yang panjang hurufnya mengecil otomatis sampai muat.
             </p>
           </Card>
+          ) : null}
 
+          {activeTab === 'kalibrasi' ? (
           <CalibrationSection
             profiles={profiles ?? []}
             activeProfile={activeProfile}
@@ -737,6 +1197,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
             }}
             onDownloadTest={() => void handleCalibrationPdf()}
           />
+          ) : null}
         </>
       )}
 
@@ -898,9 +1359,11 @@ function LabelContent({
       {layout.lines.map((line, index) => {
         const textWidthMm = measure(line.text, line.fontSizePt, line.bold);
         const leftMm =
-          appearance.align === 'center'
+          line.align === 'center'
             ? (geometry.labelWidthMm - textWidthMm) / 2
-            : layout.paddingXMm;
+            : line.align === 'right'
+              ? geometry.labelWidthMm - layout.paddingXMm - textWidthMm
+              : layout.paddingXMm;
         return (
           <span
             key={index}
@@ -913,6 +1376,7 @@ function LabelContent({
                   ? `${line.fontSizePt}pt`
                   : (line.fontSizePt * 25.4 * scale) / 72,
               fontWeight: line.bold ? 700 : 400,
+              lineHeight: appearance.lineHeight ?? 1.25,
             }}
           >
             {line.text}
@@ -1000,13 +1464,13 @@ function CalibrationSection({
             onChange={(event) => setName(event.target.value)}
             placeholder="Contoh: Epson L3210 ruang kerja"
            />
-        <TextField compact label="Koreksi mendatar (mm, + ke kanan)" id="correction-x"
+        <TextField compact label="Koreksi mendatar (+ ke kanan)" unit="mm" id="correction-x"
             type="number"
             step={0.1}
             value={correctionX}
             onChange={(event) => setCorrectionX(Number(event.target.value))}
            />
-        <TextField compact label="Koreksi menurun (mm, + ke bawah)" id="correction-y"
+        <TextField compact label="Koreksi menurun (+ ke bawah)" unit="mm" id="correction-y"
             type="number"
             step={0.1}
             value={correctionY}

@@ -113,24 +113,29 @@ html[data-theme-switching='true'] *::after {
   opacity: 0.55;
 }
 
-/* Reset bawaan browser untuk elemen popover agar seluruh gaya datang dari StyleX. */
-[popover] {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  inset: auto;
+/*
+ * Reset bawaan browser untuk elemen popover di dalam @layer base agar selalu
+ * berada di bawah layer priority StyleX dan tidak menghapus latar solid/bingkai.
+ */
+@layer base {
+  [popover] {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: var(--cu-surface);
+    color: var(--cu-text);
+    inset: auto;
+    overscroll-behavior: contain;
+  }
+  textarea[data-cu-auto-size='true'] {
+    field-sizing: content;
+  }
 }
 
 [popover]::backdrop {
-  background: transparent;
-}
-
-@media (max-width: 640px) {
-  [popover]::backdrop {
-    background: var(--cu-backdrop);
-  }
+  background-color: var(--cu-backdrop);
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 
 /*

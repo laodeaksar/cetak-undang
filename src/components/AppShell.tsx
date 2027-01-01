@@ -17,6 +17,7 @@ import {
 import { useEffect, useState, type ReactNode } from 'react';
 import { componentStyles } from '@/styles/components';
 import type { ThemePreference } from '@/lib/theme';
+import { useBodyScrollLock } from '@/lib/scrollLock';
 import { IconButton } from './IconButton';
 import { Wordmark } from './Basic';
 import { SaveStatusIndicator, useSaveStatus } from './SaveStatus';
@@ -119,6 +120,7 @@ export function AppShell({ activePath, theme, onThemeChange, children }: AppShel
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isAnyMenuOpen = desktopMenuOpen || mobileMenuOpen;
+  useBodyScrollLock(isAnyMenuOpen);
   const activeProject = parseProjectRoute(activePath);
   const isHomeActive = activePath === '/';
   const isHelpActive = activePath.startsWith('/bantuan');

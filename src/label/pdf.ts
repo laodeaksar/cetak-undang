@@ -128,10 +128,13 @@ export async function generateLabelPdf(
         const safeText = sanitizeTextForFont(line.text, font);
         if (!safeText) continue;
         const textWidthMm = fonts.measure(safeText, line.fontSizePt, line.bold);
+        const lineAlign = line.align ?? appearance.align;
         const xMm =
-          appearance.align === 'center'
+          lineAlign === 'center'
             ? position.xMm + (geometry.labelWidthMm - textWidthMm) / 2
-            : position.xMm + layout.paddingXMm;
+            : lineAlign === 'right'
+              ? position.xMm + geometry.labelWidthMm - layout.paddingXMm - textWidthMm
+              : position.xMm + layout.paddingXMm;
         const baselineYMm =
           position.yMm + line.yOffsetMm + ptToMm(line.fontSizePt) * 0.95;
         page.drawText(safeText, {

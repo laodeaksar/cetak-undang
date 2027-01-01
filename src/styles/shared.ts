@@ -52,10 +52,17 @@ export const styles = stylex.create({
     maxWidth: '100%',
     minHeight: 44,
     boxSizing: 'border-box',
-    outlineWidth: { default: null, ':focus-visible': 3 },
-    outlineStyle: { default: null, ':focus-visible': 'solid' },
-    outlineColor: { default: null, ':focus-visible': colors.accent },
-    outlineOffset: { default: null, ':focus-visible': 2 },
+    outlineStyle: 'none',
+    borderColor: {
+      default: colors.border,
+      ':focus': colors.accent,
+      ':focus-visible': colors.accent,
+    },
+    boxShadow: {
+      default: 'none',
+      ':focus': `0 0 0 2px color-mix(in srgb, ${colors.accent} 22%, transparent)`,
+      ':focus-visible': `0 0 0 2px color-mix(in srgb, ${colors.accent} 22%, transparent)`,
+    },
   },
   reminder: {
     display: 'flex',

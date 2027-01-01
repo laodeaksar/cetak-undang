@@ -10,6 +10,7 @@ import {
   CheckboxField,
   ColorPickerField,
   ConfirmDialog,
+  DatePickerField,
   EmptyState,
   HeaderPage,
   IconButton,
@@ -28,10 +29,14 @@ import {
   TextAreaField,
   TextField,
   ThemeToggle,
+  TIME_MINUTES_15,
+  TimePickerField,
   ToastList,
+  ToggleField,
   UploadField,
   Wordmark,
 } from '@/components';
+import { acquireScrollLock, getActiveScrollLockCount } from '@/lib/scrollLock';
 
 describe('komponen bersama', () => {
   it('Button menampilkan teks, varian ghost, ikon, dan loading menonaktifkan tombol', () => {
@@ -46,6 +51,12 @@ describe('komponen bersama', () => {
     const loading = renderToString(<Button loading>Simpan</Button>);
     expect(loading).toContain('Memproses…');
     expect(loading).toContain('disabled');
+    const ghostDangerXs = renderToString(
+      <Button size="xs" variant="ghost-danger">
+        Hapus
+      </Button>,
+    );
+    expect(ghostDangerXs).toContain('Hapus');
   });
 
   it('IconButton menyertakan aria-label dan title untuk aksesibilitas', () => {
@@ -67,6 +78,17 @@ describe('komponen bersama', () => {
     const labelFor = html.match(/<label[^>]*for="([^"]+)"/)?.[1];
     expect(labelFor).toBeTruthy();
     expect(html).toContain(`id="${labelFor}"`);
+
+    const withUnit = renderToString(
+      <TextField id="lebar" label="Lebar" unit="mm" type="number" defaultValue="100" error="Tidak valid" />,
+    );
+    expect(withUnit).toContain('Lebar');
+    expect(withUnit).not.toContain('(mm)');
+    expect(withUnit).toContain('data-sx="input-inner"');
+    expect(withUnit).toContain('id="lebar-unit"');
+    expect(withUnit).toContain('>mm<');
+    expect(withUnit).toContain('aria-describedby="lebar-error lebar-unit"');
+    expect(withUnit).toContain('aria-invalid="true"');
   });
 
   it('SelectField dan TextAreaField menampilkan label, popovertarget, dan isi', () => {
@@ -98,9 +120,55 @@ describe('komponen bersama', () => {
     const area = renderToString(<TextAreaField label="Isi teks" value="Halo" readOnly />);
     expect(area).toContain('Isi teks');
     expect(area).toContain('Halo');
+    expect(area).toContain('data-cu-auto-size="true"');
   });
 
-  it('ColorPickerField memakai popovertarget dengan palet undangan, input hex, dan pemilih warna bebas', () => {
+  it('DatePickerField, TimePickerField (kelipatan 15 menit), dan ToggleField berjalan sesuai spesifikasi', () => {
+    const dateHtml = renderToString(
+      <DatePickerField id="tgl-akad" label="Tanggal akad" value="2027-08-17" onChange={() => {}} />,
+    );
+    expect(dateHtml).toContain('Tanggal akad');
+    expect(dateHtml).toMatch(/popoverTarget="tgl-akad-popover"/i);
+    expect(dateHtml).toContain('id="tgl-akad-popover"');
+    expect(dateHtml).toContain('popover="auto"');
+    expect(dateHtml).toContain('Agustus 2027');
+    expect(dateHtml).toContain('Sen');
+    expect(dateHtml).toContain('Min');
+    expect(dateHtml).toContain('Hari ini');
+    expect(dateHtml).toContain('Hapus');
+
+    const timeHtml = renderToString(
+      <TimePickerField id="jam-akad" label="Waktu akad" value="08:20" onChange={() => {}} />,
+    );
+    expect(timeHtml).toContain('Waktu akad');
+    expect(timeHtml).toMatch(/popoverTarget="jam-akad-popover"/i);
+    expect(timeHtml).toContain('id="jam-akad-popover"');
+    expect(timeHtml).toContain('popover="auto"');
+    // Nilai lama di luar kelipatan 15 menit tetap ditampilkan jujur di tombol.
+    expect(timeHtml).toContain('08:20');
+    expect(TIME_MINUTES_15).toEqual(['00', '15', '30', '45']);
+    const minuteListBlock =
+      timeHtml.match(/aria-label="Pilih menit"[\s\S]*?<\/div>/)?.[0] ?? '';
+    expect(minuteListBlock).toContain('>00<');
+    expect(minuteListBlock).toContain('>15<');
+    expect(minuteListBlock).toContain('>30<');
+    expect(minuteListBlock).toContain('>45<');
+    expect(minuteListBlock).not.toContain('>05<');
+    expect(minuteListBlock).not.toContain('>10<');
+
+    const toggleHtml = renderToString(
+      <ToggleField id="hijriah" label="Tampilkan tanggal Hijriah" checked onChange={() => {}} />,
+    );
+    expect(toggleHtml).toContain('Tampilkan tanggal Hijriah');
+    expect(toggleHtml).toContain('for="hijriah"');
+    expect(toggleHtml).toContain('id="hijriah"');
+    expect(toggleHtml).toContain('role="switch"');
+    expect(toggleHtml).toContain('aria-checked="true"');
+    // Label berada di sebelah kanan tombol toggle.
+    expect(toggleHtml.indexOf('role="switch"')).toBeLessThan(toggleHtml.indexOf('for="hijriah"'));
+  });
+
+  it('ColorPickerField memakai popovertarget dengan palet undangan saja tanpa input warna atau kolom hex', () => {
     const html = renderToString(
       <ColorPickerField id="warna-teks" label="Warna teks" value="#7c4a2d" onChange={() => {}} />,
     );
@@ -109,11 +177,12 @@ describe('komponen bersama', () => {
     expect(html).toContain('id="warna-teks-popover"');
     expect(html).toContain('popover="auto"');
     expect(html).toContain('#7C4A2D');
+    expect(html).toContain('title="#7C4A2D"');
     expect(html).toContain('Palet undangan');
-    expect(html).toContain('Warna bebas');
-    expect(html).toContain('type="color"');
-    expect(html).toContain('type="text"');
-    expect(html).toContain('Selesai');
+    expect(html).not.toContain('Warna bebas');
+    expect(html).not.toContain('type="color"');
+    expect(html).not.toContain('type="text"');
+    expect(html).not.toContain('Selesai');
     expect(INVITATION_COLOR_PRESETS).toHaveLength(10);
     for (const preset of INVITATION_COLOR_PRESETS) {
       expect(html).toContain(preset.name);
@@ -503,5 +572,462 @@ describe('komponen bersama', () => {
     expect(editorSource).toContain('<ColorPickerField');
     expect(labelSource).not.toContain('type="color"');
     expect(labelSource).toContain('<ColorPickerField');
+
+    // Popover memiliki latar solid di dalam @layer base, backdrop redup di semua layar,
+    // dan selalu diposisikan di atas/bawah tombol tanpa mode laci bawah HP.
+    const globalCss = readFileSync(path.join(rootDir, 'src/styles/global.css'), 'utf8');
+    const popoverSource = readFileSync(path.join(rootDir, 'src/components/PopoverControls.tsx'), 'utf8');
+    expect(globalCss).toMatch(/@layer base\s*\{\s*\[popover\]/);
+    expect(globalCss).not.toMatch(/\[popover\]\s*\{[^}]*background:\s*transparent/);
+    expect(globalCss).toMatch(/\[popover\]::backdrop\s*\{\s*background-color:\s*var\(--cu-backdrop\)/);
+    expect(popoverSource).not.toContain('MOBILE_BREAKPOINT_PX');
+    expect(popoverSource).not.toContain('type="color"');
+    const popoverSurfaceBlock = componentStyle.match(/popoverSurface:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    expect(popoverSurfaceBlock).toContain("bottom: 'auto'");
+    expect(popoverSurfaceBlock).not.toContain('max-width: 640px');
+
+    const triggerBlock = componentStyle.match(/popoverTrigger:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    const valueRowBlock = componentStyle.match(/popoverTriggerValueRow:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    const colorHexBlock = componentStyle.match(/colorHexText:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    expect(triggerBlock).toContain("overflow: 'hidden'");
+    expect(valueRowBlock).toContain("overflow: 'hidden'");
+    expect(colorHexBlock).toContain("overflow: 'hidden'");
+    expect(colorHexBlock).toContain("textOverflow: 'ellipsis'");
+    expect(colorHexBlock).toContain("whiteSpace: 'nowrap'");
+    expect(colorHexBlock).toContain('minWidth: 0');
+
+    // Satuan pada Editor, Label, dan Buat Proyek tidak lagi diletakkan di label.
+    const projectListSource = readFileSync(
+      path.join(rootDir, 'src/features/projects/ProjectListPage.tsx'),
+      'utf8',
+    );
+    for (const source of [editorSource, labelSource, projectListSource]) {
+      expect(source).not.toMatch(/\((mm|pt|°)\)|\(mm,/);
+    }
+    expect(editorSource).toContain('unit={unit}');
+    expect(labelSource).toContain('unit="mm"');
+    expect(labelSource).toContain("'pt'");
+    expect(projectListSource).toContain('unit="mm"');
+
+    // Font, Ukuran, dan Warna selalu sejajar dalam 1 baris 3 kolom dengan tinggi 44px.
+    const textStyleRowBlock =
+      editorStyle.match(/textStyleRow:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    expect(textStyleRowBlock).toContain("display: 'grid'");
+    expect(textStyleRowBlock).toMatch(
+      /gridTemplateColumns:\s*'minmax\(0,\s*[\d.]+fr\)\s+minmax\(0,\s*[\d.]+fr\)\s+minmax\(0,\s*[\d.]+fr\)'/,
+    );
+    expect(textStyleRowBlock).toContain("alignItems: 'end'");
+
+    const fontRowSource =
+      editorSource.match(/editorStyles\.textStyleRow[\s\S]*?<\/div>/)?.[0] ?? '';
+    expect(fontRowSource).toContain('id="el-font"');
+    expect(fontRowSource).toContain('id="el-font-size"');
+    expect(fontRowSource).toContain('label="Ukuran"');
+    expect(fontRowSource).toContain('id="el-color"');
+    expect((fontRowSource.match(/\bcompact\b/g) ?? []).length).toBe(3);
+
+    const inputWithUnitBlock =
+      componentStyle.match(/inputWithUnit:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    expect(inputWithUnitBlock).toContain('height: 44');
+    expect(triggerBlock).toContain('height: 44');
+
+    // TextAreaField auto-size (field-sizing: content) dan halaman Data Acara memakai
+    // Tabs, DatePickerField, TimePickerField, dan ToggleField tanpa checkbox mentah.
+    expect(globalCss).toMatch(/textarea\[data-cu-auto-size='true'\]\s*\{\s*field-sizing:\s*content;/);
+    const eventDataSource = readFileSync(
+      path.join(rootDir, 'src/features/eventData/EventDataPage.tsx'),
+      'utf8',
+    );
+    expect(eventDataSource).toContain('<Tabs');
+    expect(eventDataSource).toContain('<DatePickerField');
+    expect(eventDataSource).toContain('<TimePickerField');
+    expect(eventDataSource).toContain('<ToggleField');
+    expect(eventDataSource).not.toContain('type="checkbox"');
+    expect(eventDataSource).not.toContain('type="date"');
+    expect(eventDataSource).not.toContain('type="time"');
+
+    // Toggle rata kiri (label di kanan), dan DatePicker muat 6 minggu tanpa scroll
+    // dengan tombol footer Hapus (xs ghost text merah) dan Hari ini (xs ghost).
+    const toggleRowBlock = componentStyle.match(/toggleRow:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    expect(toggleRowBlock).toContain("justifyContent: 'flex-start'");
+    const ghostDangerBlock =
+      componentStyle.match(/buttonGhostDanger:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    expect(ghostDangerBlock).toContain('color: colors.danger');
+    expect(ghostDangerBlock).toContain("borderColor: 'transparent'");
+    expect(ghostDangerBlock).toContain("default: 'transparent'");
+    const buttonXsBlock =
+      componentStyle.match(/buttonExtraSmall:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    expect(buttonXsBlock).toContain('minHeight: 32');
+
+    const dateTimeSource = readFileSync(
+      path.join(rootDir, 'src/components/DateTimePickers.tsx'),
+      'utf8',
+    );
+    expect(dateTimeSource).toContain('usePopoverPosition(triggerRef, popoverRef, 296, 440)');
+    expect(dateTimeSource).toMatch(/<Button[\s\S]*?size="xs"[\s\S]*?variant="ghost-danger"[\s\S]*?>\s*Hapus\s*<\/Button>/);
+    expect(dateTimeSource).toMatch(/<Button[\s\S]*?size="xs"[\s\S]*?variant="ghost"[\s\S]*?>\s*Hari ini\s*<\/Button>/);
+    expect(dateTimeSource).not.toContain('variant="danger"');
+  });
+
+  it('pengunci scroll terpusat aman untuk overlay tunggal, bertumpuk, pelepasan ganda, dan kompensasi lebar scrollbar', () => {
+    const htmlStyle = { overflow: 'auto', overscrollBehavior: '' };
+    const bodyStyle = { overflow: '', paddingRight: '', overscrollBehavior: '' };
+    const fakeEnv = {
+      doc: {
+        documentElement: { style: htmlStyle, clientWidth: 1008 },
+        body: { style: bodyStyle },
+      } as unknown as Pick<Document, 'documentElement' | 'body'>,
+      win: {
+        innerWidth: 1024,
+        getComputedStyle: () => ({ paddingRight: '4px' }),
+      } as unknown as Pick<Window, 'innerWidth' | 'getComputedStyle'>,
+    };
+
+    expect(getActiveScrollLockCount(fakeEnv)).toBe(0);
+
+    const releaseModal = acquireScrollLock(fakeEnv);
+    expect(getActiveScrollLockCount(fakeEnv)).toBe(1);
+    expect(htmlStyle.overflow).toBe('hidden');
+    expect(bodyStyle.overflow).toBe('hidden');
+    expect(htmlStyle.overscrollBehavior).toBe('none');
+    expect(bodyStyle.overscrollBehavior).toBe('none');
+    expect(bodyStyle.paddingRight).toBe('20px');
+
+    // Overlay kedua (misal Popover di dalam Modal) menaikkan hitungan tanpa menimpa snapshot awal.
+    const releasePopover = acquireScrollLock(fakeEnv);
+    expect(getActiveScrollLockCount(fakeEnv)).toBe(2);
+    expect(bodyStyle.paddingRight).toBe('20px');
+
+    // Pelepasan ganda bersifat idempoten dan tidak membuka kunci milik Modal.
+    releasePopover();
+    releasePopover();
+    expect(getActiveScrollLockCount(fakeEnv)).toBe(1);
+    expect(htmlStyle.overflow).toBe('hidden');
+    expect(bodyStyle.overflow).toBe('hidden');
+
+    // Setelah seluruh overlay ditutup, seluruh gaya asli kembali semula.
+    releaseModal();
+    expect(getActiveScrollLockCount(fakeEnv)).toBe(0);
+    expect(htmlStyle.overflow).toBe('auto');
+    expect(bodyStyle.overflow).toBe('');
+    expect(htmlStyle.overscrollBehavior).toBe('');
+    expect(bodyStyle.overscrollBehavior).toBe('');
+    expect(bodyStyle.paddingRight).toBe('');
+
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const appShellSource = readFileSync(path.join(rootDir, 'src/components/AppShell.tsx'), 'utf8');
+    const modalSource = readFileSync(path.join(rootDir, 'src/components/Modal.tsx'), 'utf8');
+    const popoverSource = readFileSync(path.join(rootDir, 'src/components/PopoverControls.tsx'), 'utf8');
+    const globalCss = readFileSync(path.join(rootDir, 'src/styles/global.css'), 'utf8');
+    const componentStyle = readFileSync(path.join(rootDir, 'src/styles/components.ts'), 'utf8');
+
+    expect(appShellSource).toContain('useBodyScrollLock(isAnyMenuOpen)');
+    expect(modalSource).toContain('useBodyScrollLock(open)');
+    expect(popoverSource).toContain('acquireScrollLock()');
+    expect(popoverSource).toContain('unlockScroll();');
+
+    // Pastikan tidak ada scroll chaining di dalam menu/dialog dan backdrop memblokir geseran sentuh.
+    expect(globalCss).toMatch(/@layer base\s*\{[\s\S]*?\[popover\][\s\S]*?overscroll-behavior:\s*contain/);
+    expect(globalCss).toMatch(/\[popover\]::backdrop\s*\{[^}]*touch-action:\s*none/);
+    expect(globalCss).toMatch(/\[popover\]::backdrop\s*\{[^}]*overscroll-behavior:\s*contain/);
+
+    for (const styleName of [
+      'popoverSurface',
+      'timeList',
+      'modal',
+      'shellDesktopPopover',
+      'shellMobilePopover',
+    ]) {
+      const block = componentStyle.match(new RegExp(`${styleName}:\\s*\\{[\\s\\S]*?\\n  \\},`))?.[0] ?? '';
+      expect(block).toContain("overscrollBehavior: 'contain'");
+    }
+    for (const backdropName of ['modalBackdrop', 'shellBackdrop']) {
+      const block = componentStyle.match(new RegExp(`${backdropName}:\\s*\\{[\\s\\S]*?\\n  \\},`))?.[0] ?? '';
+      expect(block).toContain("touchAction: 'none'");
+      expect(block).toContain("overscrollBehavior: 'contain'");
+    }
+  });
+
+  it('filter jenis acara di TemplateGalleryPage tidak menghasilkan opsi duplikat', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const gallerySource = readFileSync(
+      path.join(rootDir, 'src/features/templates/TemplateGalleryPage.tsx'),
+      'utf8',
+    );
+    expect(gallerySource).toContain('.filter((type) => type !== project.eventType)');
+    expect(gallerySource).not.toContain('<option value="pernikahan">Pernikahan</option>');
+    expect(gallerySource).not.toContain('<option value="khitanan">Khitanan</option>');
+    expect(gallerySource).not.toContain('<option value="aqiqah">Aqiqah</option>');
+  });
+
+  it('pratinjau halaman di ExportPage dipilih lewat klik gambar berborder tanpa checkbox', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const exportPageSource = readFileSync(
+      path.join(rootDir, 'src/features/export/ExportPage.tsx'),
+      'utf8',
+    );
+    const exportStylesSource = readFileSync(
+      path.join(rootDir, 'src/styles/export.ts'),
+      'utf8',
+    );
+
+    const previewCardBlock =
+      exportPageSource.match(/<Card title="Pratinjau Halaman">[\s\S]*?<\/Card>/)?.[0] ?? '';
+    expect(previewCardBlock).toContain('aria-pressed={isSelected}');
+    expect(previewCardBlock).toContain('togglePage(index, !isSelected)');
+    expect(previewCardBlock).toContain('exportStyles.previewButtonSelected');
+    expect(previewCardBlock).toContain('exportStyles.previewImageSelected');
+    expect(previewCardBlock).toContain('exportStyles.previewCaptionSelected');
+    expect(previewCardBlock).toContain('Klik gambar halaman yang mau diekspor');
+    expect(previewCardBlock).not.toContain('type="checkbox"');
+    expect(exportPageSource).toContain('Pilih minimal satu halaman dulu.');
+
+    expect(exportStylesSource).toMatch(/previewButton:\s*\{[\s\S]*?borderWidth:\s*2/);
+    expect(exportStylesSource).toMatch(/previewButtonSelected:\s*\{[\s\S]*?colors\.accent/);
+    expect(exportStylesSource).toMatch(/previewImageSelectable:\s*\{[\s\S]*?opacity:\s*\{\s*default:\s*0\.\d+/);
+    expect(exportStylesSource).toMatch(/previewImageSelected:\s*\{[\s\S]*?opacity:\s*\{\s*default:\s*1/);
+  });
+
+  it('badge Nama ganda dan Sudah dicetak di kartu Semua Tamu berada di samping kanan nama tamu', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const guestsPageSource = readFileSync(
+      path.join(rootDir, 'src/features/guests/GuestsPage.tsx'),
+      'utf8',
+    );
+    const labelStylesSource = readFileSync(
+      path.join(rootDir, 'src/styles/labels.ts'),
+      'utf8',
+    );
+
+    const rowBlock =
+      guestsPageSource.match(/labelStyles\.guestRow[\s\S]*?labelStyles\.checkboxRow/)?.[0] ?? '';
+    const nameRowPos = rowBlock.indexOf('labelStyles.guestNameRow)');
+    const namePos = rowBlock.indexOf('labelStyles.guestName)');
+    const dupBadgePos = rowBlock.indexOf('<Badge variant="danger">Nama ganda</Badge>');
+    const printedBadgePos = rowBlock.indexOf('<Badge variant="success">Sudah dicetak</Badge>');
+    const metaPos = rowBlock.indexOf('labelStyles.guestMeta');
+
+    expect(nameRowPos).toBeGreaterThan(-1);
+    expect(namePos).toBeGreaterThan(nameRowPos);
+    expect(dupBadgePos).toBeGreaterThan(namePos);
+    expect(printedBadgePos).toBeGreaterThan(namePos);
+    expect(metaPos).toBeGreaterThan(dupBadgePos);
+    expect(metaPos).toBeGreaterThan(printedBadgePos);
+
+    const nameRowStyleBlock =
+      labelStylesSource.match(/guestNameRow:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    expect(nameRowStyleBlock).toContain("display: 'flex'");
+    expect(nameRowStyleBlock).toContain("flexWrap: 'wrap'");
+    expect(nameRowStyleBlock).toContain("alignItems: 'center'");
+  });
+
+  it('LabelPage menyimpan 5 kartu dalam Tabs, memakai ikon saja saat mobile pada pratinjau, dan menjaga grid/input tidak meluber', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const labelPageSource = readFileSync(
+      path.join(rootDir, 'src/features/labels/LabelPage.tsx'),
+      'utf8',
+    );
+    const labelStylesSource = readFileSync(
+      path.join(rootDir, 'src/styles/labels.ts'),
+      'utf8',
+    );
+    const componentStylesSource = readFileSync(
+      path.join(rootDir, 'src/styles/components.ts'),
+      'utf8',
+    );
+
+    expect(labelPageSource).toContain('<Tabs');
+    for (const tabId of ['pratinjau', 'cetak', 'ukuran', 'tampilan', 'kalibrasi']) {
+      expect(labelPageSource).toContain(`activeTab === '${tabId}'`);
+    }
+    expect(labelPageSource).toContain("setActiveTab('pratinjau')");
+    // Area cetak tetap berada di luar pergantian tab.
+    expect(labelPageSource.indexOf('{printJob ?')).toBeGreaterThan(
+      labelPageSource.indexOf("activeTab === 'kalibrasi'"),
+    );
+
+    // Navigasi pratinjau memakai ikon panah dengan label teks disembunyikan pada mobile.
+    expect(labelPageSource).toContain('<ChevronLeft size={18}');
+    expect(labelPageSource).toContain('<ChevronRight size={18}');
+    expect(labelPageSource).toContain('aria-label="Lembar sebelumnya"');
+    expect(labelPageSource).toContain('aria-label="Lembar berikutnya"');
+    expect(labelPageSource).toContain('labelStyles.sheetNavLabel');
+    expect(labelStylesSource).toMatch(
+      /sheetNavLabel:\s*\{[\s\S]*?'@media \(max-width: 640px\)':\s*'none'/,
+    );
+    expect(labelStylesSource).toMatch(
+      /sheetNavButton:\s*\{[\s\S]*?'@media \(max-width: 640px\)':\s*44/,
+    );
+
+    // Label panjang diringkas dan batas minWidth: 0 mencegah input meluber.
+    for (const shortLabel of [
+      "'Margin kiri'",
+      "'Margin atas'",
+      "'Jarak mendatar'",
+      "'Jarak menurun'",
+      "'Mulai dari label ke-'",
+    ]) {
+      expect(labelPageSource).toContain(shortLabel);
+    }
+    expect(labelStylesSource).toMatch(/formGrid:\s*\{[\s\S]*?minWidth:\s*0/);
+    expect(componentStylesSource).toMatch(/field:\s*\{[^}]*minWidth:\s*0/);
+    expect(componentStylesSource).toMatch(/inputWithUnit:\s*\{[\s\S]*?minWidth:\s*0/);
+    expect(componentStylesSource).toMatch(/popoverTrigger:\s*\{[\s\S]*?minWidth:\s*0/);
+  });
+
+  it('kartu Bagian yang Tampil di halaman Digital dipilih lewat klik kartu berborder tanpa checkbox', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const digitalPageSource = readFileSync(
+      path.join(rootDir, 'src/features/digital/DigitalSettingsPage.tsx'),
+      'utf8',
+    );
+    const digitalStylesSource = readFileSync(
+      path.join(rootDir, 'src/styles/digital.ts'),
+      'utf8',
+    );
+
+    const cardBlock =
+      digitalPageSource.match(/<Card title="Bagian yang Tampil">[\s\S]*?<\/Card>/)?.[0] ?? '';
+    expect(cardBlock).toContain('aria-pressed={active}');
+    expect(cardBlock).toContain('digitalStyles.sectionSelectCard');
+    expect(cardBlock).toContain('digitalStyles.sectionSelectCardActive');
+    expect(cardBlock).toContain('Klik kartu untuk mengaktifkan atau mematikan bagian');
+    expect(cardBlock).not.toContain('type="checkbox"');
+
+    expect(digitalStylesSource).toMatch(/sectionSelectCard:\s*\{[\s\S]*?borderWidth:\s*2/);
+    expect(digitalStylesSource).toMatch(/sectionSelectCard:\s*\{[\s\S]*?opacity:\s*\{\s*default:\s*0\.\d+/);
+    expect(digitalStylesSource).toMatch(/sectionSelectCardActive:\s*\{[\s\S]*?colors\.accent/);
+    expect(digitalStylesSource).toMatch(/sectionSelectCardActive:\s*\{[\s\S]*?opacity:\s*\{\s*default:\s*1/);
+  });
+
+  it('GuestsPage menempatkan tombol Tambah Tamu di header dan memindahkan formulir Tambah/Ubah ke Modal', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const guestsPageSource = readFileSync(
+      path.join(rootDir, 'src/features/guests/GuestsPage.tsx'),
+      'utf8',
+    );
+
+    // Header actions memuat Tambah Tamu di samping Label dan Impor.
+    const actionsBlock =
+      guestsPageSource.match(/actions=\{\s*<>([\s\S]*?)<\/>\s*\}/)?.[1] ?? '';
+    expect(actionsBlock).toContain('Tambah Tamu');
+    expect(actionsBlock).toContain('onClick={openAddModal}');
+    expect(actionsBlock).toContain('Label');
+    expect(actionsBlock).toContain('Impor');
+
+    // Formulir tamu tidak lagi menjadi Card inline, melainkan di dalam Modal dengan id guest-form.
+    expect(guestsPageSource).not.toContain("<Card title={editing ? `Ubah Tamu:");
+    expect(guestsPageSource).toContain('<Modal');
+    expect(guestsPageSource).toContain('open={formOpen}');
+    expect(guestsPageSource).toContain('onClose={closeFormModal}');
+    expect(guestsPageSource).toContain('id="guest-form"');
+    expect(guestsPageSource).toContain('form="guest-form"');
+    expect(guestsPageSource).toContain('setFormOpen(true)');
+    expect(guestsPageSource).toContain('setFormOpen(false)');
+  });
+
+  it('LabelPage menyediakan tab Tata Letak (6 tab) dengan pratinjau 1 stiker, blok editable, tambah teks, dan perataan kanan', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const labelPageSource = readFileSync(
+      path.join(rootDir, 'src/features/labels/LabelPage.tsx'),
+      'utf8',
+    );
+
+    for (const tabId of [
+      'pratinjau',
+      'tata-letak',
+      'cetak',
+      'ukuran',
+      'tampilan',
+      'kalibrasi',
+    ]) {
+      expect(labelPageSource).toContain(`value: '${tabId}'`);
+      expect(labelPageSource).toContain(`activeTab === '${tabId}'`);
+    }
+
+    const layoutTabBlock =
+      labelPageSource.match(/activeTab === 'tata-letak'[\s\S]*?activeTab === 'cetak'/)?.[0] ?? '';
+    expect(layoutTabBlock).toContain('labelStyles.singlePreviewWrap');
+    expect(layoutTabBlock).toContain('<LabelContent');
+    expect(layoutTabBlock).toContain('id="layout-vertical-align"');
+    expect(layoutTabBlock).toContain("'Jarak tepi samping'");
+    expect(layoutTabBlock).toContain("'Jarak tepi atas/bawah'");
+    expect(layoutTabBlock).toContain("'Jarak antarbaris'");
+    expect(layoutTabBlock).toContain('moveBlock(index, -1)');
+    expect(layoutTabBlock).toContain('moveBlock(index, 1)');
+    expect(layoutTabBlock).toContain('removeCustomBlock(block.id)');
+    expect(layoutTabBlock).toContain('Tambah Teks');
+    expect(layoutTabBlock).toContain('Kembalikan Bawaan');
+
+    // Pilihan rata kanan ada di Tampilan Label dan LabelContent mengikuti line.align.
+    expect(labelPageSource).toContain('<option value="right">Kanan</option>');
+    expect(labelPageSource).toContain("line.align === 'center'");
+    expect(labelPageSource).toContain("line.align === 'right'");
+  });
+
+  it('Modal menjaga fokus input dan keyboard saat mengetik dengan menstabilkan efek fokus dan onClose', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const modalSource = readFileSync(
+      path.join(rootDir, 'src/components/Modal.tsx'),
+      'utf8',
+    );
+
+    expect(modalSource).toContain('const onCloseRef = useRef(onClose);');
+    expect(modalSource).toContain('onCloseRef.current = onClose;');
+    expect(modalSource).toContain("if (event.key === 'Escape') onCloseRef.current();");
+    expect(modalSource).toContain('!dialogRef.current.contains(document.activeElement)');
+    expect(modalSource).toContain('openerRef.current.isConnected');
+    expect(modalSource).toContain('}, [open]);');
+    expect(modalSource).not.toContain('}, [open, onClose]);');
+  });
+
+  it('input fokus memakai satu border aksen dengan ring tipis menempel tanpa dua border outline luar', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const componentStyle = readFileSync(
+      path.join(rootDir, 'src/styles/components.ts'),
+      'utf8',
+    );
+    const sharedStyle = readFileSync(
+      path.join(rootDir, 'src/styles/shared.ts'),
+      'utf8',
+    );
+    const editorStyle = readFileSync(
+      path.join(rootDir, 'src/styles/editor.ts'),
+      'utf8',
+    );
+
+    const inputFocusBlock =
+      componentStyle.match(/const inputFocus = \{[\s\S]*?\n\};/)?.[0] ?? '';
+    const inputFocusWithinBlock =
+      componentStyle.match(/const inputFocusWithin = \{[\s\S]*?\n\};/)?.[0] ?? '';
+    expect(inputFocusBlock).toContain("outlineStyle: 'none'");
+    expect(inputFocusBlock).toContain('colors.accent');
+    expect(inputFocusBlock).toContain('boxShadow');
+    expect(inputFocusWithinBlock).toContain("outlineStyle: 'none'");
+    expect(inputFocusWithinBlock).toContain("':focus-within': colors.accent");
+    expect(inputFocusWithinBlock).toContain('boxShadow');
+
+    const inputBlock =
+      componentStyle.match(/\binput:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    const inputWithUnitBlock =
+      componentStyle.match(/inputWithUnit:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    const searchBoxBlock =
+      componentStyle.match(/searchBox:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+
+    expect(inputBlock).toContain('...inputFocus');
+    expect(inputBlock).not.toContain('...focus');
+    expect(inputWithUnitBlock).toContain('...inputFocusWithin');
+    expect(inputWithUnitBlock).not.toContain('outlineOffset');
+    expect(searchBoxBlock).toContain('...inputFocusWithin');
+    expect(searchBoxBlock).not.toContain('outlineOffset');
+
+    const sharedInputBlock =
+      sharedStyle.match(/\binput:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    const editorInputBlock =
+      editorStyle.match(/\binput:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    expect(sharedInputBlock).not.toContain('outlineOffset');
+    expect(sharedInputBlock).toContain("outlineStyle: 'none'");
+    expect(editorInputBlock).toContain("outlineStyle: 'none'");
+    expect(editorInputBlock).toContain('boxShadow');
   });
 });

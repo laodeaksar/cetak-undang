@@ -13,11 +13,12 @@ import {
 } from 'react';
 import type { ChangeEvent, CSSProperties, ReactElement, ReactNode, RefObject } from 'react';
 import { componentStyles } from '@/styles/components';
-import { Button } from './Button';
+import { acquireScrollLock } from '@/lib/scrollLock';
 
-const MOBILE_BREAKPOINT_PX = 640;
 const VIEWPORT_MARGIN_PX = 8;
 const POPOVER_GAP_PX = 4;
+const MAX_POPOVER_HEIGHT_PX = 320;
+const MIN_POPOVER_HEIGHT_PX = 96;
 
 export interface InvitationColorPreset {
   hex: string;
@@ -134,72 +135,114 @@ export function parseSelectChildren(children: ReactNode): {
   return { entries, options };
 }
 
-function usePopoverPosition(
+/**
+ * Menempatkan popover tepat di bawah atau di atas tombol pemicu sesuai ruang
+ * layar yang tersedia pada desktop maupun HP, serta menjaga agar tidak keluar tepi.
+ */
+export function usePopoverPosition(
   triggerRef: RefObject<HTMLButtonElement | null>,
   popoverRef: RefObject<HTMLDivElement | null>,
   desiredWidth: 'trigger' | number,
+  maxHeight = MAX_POPOVER_HEIGHT_PX,
 ) {
   const applyPosition = useCallback(() => {
     const trigger = triggerRef.current;
     const popover = popoverRef.current;
     if (!trigger || !popover || typeof window === 'undefined') return;
 
-    if (window.innerWidth <= MOBILE_BREAKPOINT_PX) {
-      popover.style.top = '';
-      popover.style.left = '';
-      popover.style.minWidth = '';
-      popover.style.width = '';
-      return;
-    }
-
     const rect = trigger.getBoundingClientRect();
-    const minWidth = desiredWidth === 'trigger' ? Math.max(rect.width, 160) : desiredWidth;
     const maxWidth = Math.max(160, window.innerWidth - VIEWPORT_MARGIN_PX * 2);
-    const width = Math.min(minWidth, maxWidth);
+    const targetWidth =
+      desiredWidth === 'trigger'
+        ? Math.min(Math.max(rect.width, 160), maxWidth)
+        : Math.min(desiredWidth, maxWidth);
+
+    popover.style.right = 'auto';
+    popover.style.bottom = 'auto';
+    popover.style.maxHeight = `${maxHeight}px`;
 
     if (desiredWidth === 'trigger') {
-      popover.style.minWidth = `${Math.round(width)}px`;
+      popover.style.minWidth = `${Math.round(targetWidth)}px`;
       popover.style.width = '';
     } else {
-      popover.style.width = `${Math.round(width)}px`;
+      popover.style.width = `${Math.round(targetWidth)}px`;
       popover.style.minWidth = '';
     }
 
     const renderedRect = popover.getBoundingClientRect();
-    const popoverWidth = Math.min(renderedRect.width || width, maxWidth);
-    const popoverHeight = Math.min(renderedRect.height || 260, 320);
+    const popoverWidth = Math.min(renderedRect.width || targetWidth, maxWidth);
+    const naturalHeight = Math.min(
+      popover.scrollHeight || renderedRect.height || 220,
+      maxHeight,
+    );
 
-    let left = rect.left;
-    if (left + popoverWidth > window.innerWidth - VIEWPORT_MARGIN_PX) {
-      left = Math.max(VIEWPORT_MARGIN_PX, window.innerWidth - popoverWidth - VIEWPORT_MARGIN_PX);
-    }
-    if (left < VIEWPORT_MARGIN_PX) left = VIEWPORT_MARGIN_PX;
+    const spaceBelow = Math.max(0, window.innerHeight - rect.bottom - VIEWPORT_MARGIN_PX - POPOVER_GAP_PX);
+    const spaceAbove = Math.max(0, rect.top - VIEWPORT_MARGIN_PX - POPOVER_GAP_PX);
+    const openUp = spaceBelow < naturalHeight && spaceAbove > spaceBelow;
 
-    const spaceBelow = window.innerHeight - rect.bottom - VIEWPORT_MARGIN_PX;
-    const spaceAbove = rect.top - VIEWPORT_MARGIN_PX;
-    const openUp = spaceBelow < Math.min(popoverHeight, 220) && spaceAbove > spaceBelow;
+    const availableHeight = Math.max(
+      MIN_POPOVER_HEIGHT_PX,
+      Math.floor(Math.min(maxHeight, openUp ? spaceAbove : spaceBelow)),
+    );
+    popover.style.maxHeight = `${availableHeight}px`;
 
+    const finalHeight = Math.min(naturalHeight, availableHeight);
     const top = openUp
-      ? Math.max(VIEWPORT_MARGIN_PX, rect.top - popoverHeight - POPOVER_GAP_PX)
+      ? Math.max(VIEWPORT_MARGIN_PX, rect.top - POPOVER_GAP_PX - finalHeight)
       : Math.min(
-          window.innerHeight - VIEWPORT_MARGIN_PX - 44,
+          window.innerHeight - VIEWPORT_MARGIN_PX - finalHeight,
           rect.bottom + POPOVER_GAP_PX,
         );
 
+    let left = rect.left;
+    if (left + popoverWidth > window.innerWidth - VIEWPORT_MARGIN_PX) {
+      left = window.innerWidth - popoverWidth - VIEWPORT_MARGIN_PX;
+    }
+    if (left < VIEWPORT_MARGIN_PX) left = VIEWPORT_MARGIN_PX;
+
     popover.style.top = `${Math.round(top)}px`;
     popover.style.left = `${Math.round(left)}px`;
-  }, [desiredWidth, popoverRef, triggerRef]);
+  }, [desiredWidth, maxHeight, popoverRef, triggerRef]);
 
   useEffect(() => {
     const popover = popoverRef.current;
     if (!popover) return;
 
-    const handleToggle = (event: Event) => {
+    let releaseScrollLock: (() => void) | null = null;
+    const lockScroll = () => {
+      if (!releaseScrollLock) {
+        releaseScrollLock = acquireScrollLock();
+      }
+    };
+    const unlockScroll = () => {
+      if (releaseScrollLock) {
+        releaseScrollLock();
+        releaseScrollLock = null;
+      }
+    };
+
+    const handleBeforeToggle = (event: Event) => {
       const nextState = (event as ToggleEvent).newState;
       if (nextState === 'open') {
+        applyPosition();
         requestAnimationFrame(() => {
           applyPosition();
         });
+      } else if (nextState === 'closed') {
+        unlockScroll();
+      }
+    };
+
+    const handleToggle = (event: Event) => {
+      const nextState = (event as ToggleEvent).newState;
+      if (nextState === 'open') {
+        lockScroll();
+        applyPosition();
+        requestAnimationFrame(() => {
+          applyPosition();
+        });
+      } else if (nextState === 'closed') {
+        unlockScroll();
       }
     };
 
@@ -213,13 +256,22 @@ function usePopoverPosition(
       }
     };
 
-    popover.addEventListener('beforetoggle', handleToggle);
+    try {
+      if (popover.matches(':popover-open')) {
+        lockScroll();
+      }
+    } catch {
+      // Abaikan pada browser lama tanpa dukungan pseudo-class :popover-open.
+    }
+
+    popover.addEventListener('beforetoggle', handleBeforeToggle);
     popover.addEventListener('toggle', handleToggle);
     window.addEventListener('resize', handleViewportChange);
     window.addEventListener('scroll', handleViewportChange, true);
 
     return () => {
-      popover.removeEventListener('beforetoggle', handleToggle);
+      unlockScroll();
+      popover.removeEventListener('beforetoggle', handleBeforeToggle);
       popover.removeEventListener('toggle', handleToggle);
       window.removeEventListener('resize', handleViewportChange);
       window.removeEventListener('scroll', handleViewportChange, true);
@@ -227,7 +279,7 @@ function usePopoverPosition(
   }, [applyPosition, popoverRef]);
 }
 
-function hidePopoverSafe(el: HTMLDivElement | null) {
+export function hidePopoverSafe(el: HTMLDivElement | null) {
   if (!el) return;
   try {
     if (typeof el.hidePopover === 'function') {
@@ -284,7 +336,7 @@ export interface PopoverSelectProps {
 
 /**
  * Kontrol pilih berbasis HTML Popover API (`popovertarget` + `popover="auto"`).
- * Dipakai oleh `SelectField` bersama dan toolbar ringkas (seperti pemilih ornamen).
+ * Selalu muncul di bawah atau di atas tombol pemicu dengan latar solid.
  */
 export function PopoverSelect({
   id: idProp,
@@ -386,20 +438,16 @@ export function PopoverSelect({
         aria-label={popoverTitle ?? ariaLabel ?? 'Daftar pilihan'}
         {...stylex.props(componentStyles.popoverSurface)}
       >
-        <div {...stylex.props(componentStyles.popoverHandle)} aria-hidden="true" />
-        {popoverTitle ? (
-          <p {...stylex.props(componentStyles.popoverTitle)}>{popoverTitle}</p>
-        ) : null}
         {entries.map((entry, entryIndex) => {
           if (entry.kind === 'group') {
             return (
               <div key={`group-${entry.label}-${entryIndex}`} role="group" aria-label={entry.label}>
                 <p {...stylex.props(componentStyles.popoverGroupLabel)}>{entry.label}</p>
-                {entry.options.map((opt) => {
+                {entry.options.map((opt, optIndex) => {
                   const selected = opt.value === currentValue;
                   return (
                     <button
-                      key={opt.value}
+                      key={`${opt.value}-${optIndex}`}
                       type="button"
                       role="option"
                       aria-selected={selected}
@@ -427,7 +475,7 @@ export function PopoverSelect({
           const selected = opt.value === currentValue;
           return (
             <button
-              key={opt.value}
+              key={`${opt.value}-${entryIndex}`}
               type="button"
               role="option"
               aria-selected={selected}
@@ -464,8 +512,8 @@ export interface ColorPickerPopoverProps {
 }
 
 /**
- * Tombol warna dan panel popover berisi palet warna undangan siap pilih,
- * input kode hex, dan pemilih warna bebas bawaan browser.
+ * Tombol warna dan panel popover berisi palet warna undangan siap pilih.
+ * Memilih salah satu warna langsung menerapkannya dan menutup panel.
  */
 export function ColorPickerControl({
   id,
@@ -478,45 +526,19 @@ export function ColorPickerControl({
   popoverTitle,
 }: ColorPickerPopoverProps) {
   const popoverId = `${id}-popover`;
-  const hexInputId = `${id}-hex`;
-  const nativeInputId = `${id}-native`;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
   const normalizedValue = normalizeHex(value) ?? '#292019';
-  const [hexDraft, setHexDraft] = useState(normalizedValue);
 
-  useEffect(() => {
-    setHexDraft(normalizedValue);
-  }, [normalizedValue]);
-
-  usePopoverPosition(triggerRef, popoverRef, 276);
+  usePopoverPosition(triggerRef, popoverRef, 264);
 
   const swatchStyle: CSSProperties = { backgroundColor: normalizedValue };
 
   function handlePresetClick(hex: string) {
-    setHexDraft(hex);
     onChange(hex);
-  }
-
-  function handleHexInput(raw: string) {
-    setHexDraft(raw);
-    const parsed = normalizeHex(raw);
-    if (parsed) {
-      onChange(parsed);
-    }
-  }
-
-  function handleHexBlur() {
-    const parsed = normalizeHex(hexDraft);
-    if (parsed) {
-      setHexDraft(parsed);
-      if (parsed !== normalizedValue) {
-        onChange(parsed);
-      }
-    } else {
-      setHexDraft(normalizedValue);
-    }
+    hidePopoverSafe(popoverRef.current);
+    triggerRef.current?.focus();
   }
 
   return (
@@ -527,6 +549,7 @@ export function ColorPickerControl({
         type="button"
         popoverTarget={popoverId}
         disabled={disabled}
+        title={normalizedValue}
         aria-haspopup="dialog"
         aria-label={`${ariaLabel}: ${normalizedValue}`}
         aria-invalid={error ? true : undefined}
@@ -558,9 +581,6 @@ export function ColorPickerControl({
         aria-label={popoverTitle ?? ariaLabel}
         {...stylex.props(componentStyles.popoverSurface, componentStyles.colorPopoverSurface)}
       >
-        <div {...stylex.props(componentStyles.popoverHandle)} aria-hidden="true" />
-        <p {...stylex.props(componentStyles.popoverTitle)}>{popoverTitle ?? ariaLabel}</p>
-
         <p {...stylex.props(componentStyles.colorSectionLabel)}>Palet undangan</p>
         <div {...stylex.props(componentStyles.colorPresetGrid)} role="group" aria-label="Palet warna undangan">
           {INVITATION_COLOR_PRESETS.map((preset) => {
@@ -585,49 +605,6 @@ export function ColorPickerControl({
               </button>
             );
           })}
-        </div>
-
-        <p {...stylex.props(componentStyles.colorSectionLabel)}>Warna bebas</p>
-        <div {...stylex.props(componentStyles.colorCustomRow)}>
-          <input
-            id={nativeInputId}
-            type="color"
-            aria-label={`Pilih warna bebas untuk ${ariaLabel}`}
-            title="Pilih warna bebas"
-            value={normalizedValue}
-            onChange={(event) => {
-              const next = normalizeHex(event.target.value) ?? event.target.value.toUpperCase();
-              setHexDraft(next);
-              onChange(next);
-            }}
-            {...stylex.props(componentStyles.colorNativeInput)}
-          />
-          <input
-            id={hexInputId}
-            type="text"
-            inputMode="text"
-            maxLength={7}
-            spellCheck={false}
-            placeholder="#7C4A2D"
-            aria-label={`Kode warna hex untuk ${ariaLabel}`}
-            value={hexDraft}
-            onChange={(event) => handleHexInput(event.target.value)}
-            onBlur={handleHexBlur}
-            {...stylex.props(componentStyles.input, componentStyles.colorHexInput)}
-          />
-        </div>
-
-        <div {...stylex.props(componentStyles.popoverFooter)}>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              hidePopoverSafe(popoverRef.current);
-              triggerRef.current?.focus();
-            }}
-          >
-            Selesai
-          </Button>
         </div>
       </div>
     </>
