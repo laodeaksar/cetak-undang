@@ -1,0 +1,191 @@
+import * as stylex from '@stylexjs/stylex';
+import type { ElementProps, OrnamentKind } from '@/domain/template';
+import { templateStyles } from '@/styles/templates';
+
+export interface PreviewElement {
+  kind: string;
+  xMm: number;
+  yMm: number;
+  widthMm: number;
+  heightMm: number;
+  layer: number;
+  props: ElementProps;
+}
+
+const FONT_STACKS: Record<string, string> = {
+  serif: "Georgia, 'Times New Roman', serif",
+  sans: "system-ui, -apple-system, 'Segoe UI', sans-serif",
+  script: "'Segoe Script', 'Brush Script MT', 'Apple Chancery', cursive",
+};
+
+/** Ornamen geometris sederhana yang digambar sendiri di kode (lihat src/templates/ASET.md). */
+function OrnamentSvg({ kind, color }: { kind: OrnamentKind; color: string }) {
+  if (kind === 'bunga') {
+    const petals = Array.from({ length: 8 }, (_, i) => i * 45);
+    return (
+      <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+        {petals.map((angle) => (
+          <ellipse
+            key={angle}
+            cx="50" cy="26" rx="11" ry="22"
+            fill="none" stroke={color} strokeWidth="2.4"
+            transform={`rotate(${angle} 50 50)`}
+          />
+        ))}
+        <circle cx="50" cy="50" r="8" fill={color} />
+      </svg>
+    );
+  }
+  if (kind === 'daun') {
+    return (
+      <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+        <path d="M50 92 C50 60 50 34 50 12" fill="none" stroke={color} strokeWidth="2.6" />
+        {[24, 42, 60].map((y) => (
+          <g key={y}>
+            <path
+              d={`M50 ${y + 14} C34 ${y + 12} 24 ${y + 2} 20 ${y - 12} C36 ${y - 10} 47 ${y} 50 ${y + 14} Z`}
+              fill="none" stroke={color} strokeWidth="2.4"
+            />
+            <path
+              d={`M50 ${y + 14} C66 ${y + 12} 76 ${y + 2} 80 ${y - 12} C64 ${y - 10} 53 ${y} 50 ${y + 14} Z`}
+              fill="none" stroke={color} strokeWidth="2.4"
+            />
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  if (kind === 'bintang') {
+    const points: string[] = [];
+    for (let i = 0; i < 16; i += 1) {
+      const radius = i % 2 === 0 ? 46 : 19;
+      const angle = (Math.PI / 8) * i - Math.PI / 2;
+      points.push(`${50 + radius * Math.cos(angle)},${50 + radius * Math.sin(angle)}`);
+    }
+    return (
+      <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+        <polygon points={points.join(' ')} fill="none" stroke={color} strokeWidth="2.6" />
+        <circle cx="50" cy="50" r="7" fill={color} />
+      </svg>
+    );
+  }
+  if (kind === 'kubah') {
+    return (
+      <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+        <path
+          d="M18 92 L18 58 C18 40 34 34 42 24 C46 19 48 14 50 6 C52 14 54 19 58 24 C66 34 82 40 82 58 L82 92"
+          fill="none" stroke={color} strokeWidth="2.8"
+        />
+        <path
+          d="M30 92 L30 60 C30 47 41 42 47 34 C49 31 50 28 50 24 C50 28 51 31 53 34 C59 42 70 47 70 60 L70 92"
+          fill="none" stroke={color} strokeWidth="2"
+        />
+        <line x1="12" y1="92" x2="88" y2="92" stroke={color} strokeWidth="2.8" />
+        <circle cx="50" cy="4" r="2.6" fill={color} />
+      </svg>
+    );
+  }
+  if (kind === 'cincin') {
+    return (
+      <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+        <circle cx="38" cy="56" r="26" fill="none" stroke={color} strokeWidth="3" />
+        <circle cx="62" cy="56" r="26" fill="none" stroke={color} strokeWidth="3" />
+        <path d="M62 18 L72 30 L62 40 L52 30 Z" fill="none" stroke={color} strokeWidth="2.4" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+      <path d="M6 94 L6 30 C6 16 16 6 30 6 L94 6" fill="none" stroke={color} strokeWidth="3" />
+      <path d="M18 94 L18 38 C18 26 26 18 38 18 L94 18" fill="none" stroke={color} strokeWidth="2" />
+      <circle cx="30" cy="30" r="4" fill={color} />
+    </svg>
+  );
+}
+
+export function PagePreview({
+  paperWidthMm,
+  paperHeightMm,
+  backgroundColor,
+  elements,
+  widthPx,
+}: {
+  paperWidthMm: number;
+  paperHeightMm: number;
+  backgroundColor: string;
+  elements: PreviewElement[];
+  widthPx: number;
+}) {
+  const scale = widthPx / paperWidthMm;
+  const sorted = [...elements].sort((a, b) => a.layer - b.layer);
+  return (
+    <div
+      {...stylex.props(templateStyles.previewPage)}
+      style={{
+        width: widthPx,
+        height: paperHeightMm * scale,
+        backgroundColor,
+      }}
+    >
+      {sorted.map((element, index) => {
+        const props = element.props;
+        const base = {
+          left: element.xMm * scale,
+          top: element.yMm * scale,
+          width: element.widthMm * scale,
+          height: element.heightMm * scale,
+        };
+        if (element.kind === 'teks') {
+          return (
+            <div
+              key={index}
+              {...stylex.props(templateStyles.previewElement, templateStyles.previewText)}
+              style={{
+                ...base,
+                fontFamily: FONT_STACKS[props.fontFamily ?? 'serif'],
+                fontSize: (props.fontSizeMm ?? 3.6) * scale,
+                color: props.color ?? '#292019',
+                textAlign: props.align ?? 'center',
+                fontWeight: props.bold ? 700 : 400,
+                fontStyle: props.italic ? 'italic' : 'normal',
+                letterSpacing: (props.letterSpacingMm ?? 0) * scale,
+                lineHeight: props.lineHeight ?? 1.35,
+              }}
+            >
+              {props.text ?? ''}
+            </div>
+          );
+        }
+        if (element.kind === 'ornamen' && props.ornament) {
+          return (
+            <div key={index} {...stylex.props(templateStyles.previewElement)} style={base}>
+              <OrnamentSvg kind={props.ornament} color={props.color ?? '#7c4a2d'} />
+            </div>
+          );
+        }
+        const shape = props.shape ?? 'kotak';
+        return (
+          <div
+            key={index}
+            {...stylex.props(templateStyles.previewElement)}
+            style={{
+              ...base,
+              backgroundColor:
+                shape === 'garis' || shape === 'belah-ketupat'
+                  ? (props.fill ?? 'transparent')
+                  : props.fill && props.fill !== 'none'
+                    ? props.fill
+                    : 'transparent',
+              border:
+                shape === 'kotak' || shape === 'lingkaran'
+                  ? `${Math.max(1, (props.strokeWidthMm ?? 0.3) * scale)}px solid ${props.stroke ?? 'transparent'}`
+                  : undefined,
+              borderRadius: shape === 'lingkaran' ? '50%' : undefined,
+              transform: shape === 'belah-ketupat' ? 'rotate(45deg)' : undefined,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}

@@ -32,6 +32,8 @@ export interface Project {
   /** Isian formulir data acara; diisi pada tahap template/formulir. */
   eventData: Record<string, unknown>;
   theme: { primaryColor: string; fontFamily: string };
+  /** Template terakhir yang dipakai; null/belum ada berarti belum memilih. */
+  templateId?: string | null;
   publish: { slug: string | null; publishedAt: string | null };
   createdAt: string;
   updatedAt: string;
@@ -43,6 +45,7 @@ export interface ProjectPage {
   projectId: string;
   order: number;
   name: string;
+  backgroundColor?: string;
 }
 
 export interface PageElement {
