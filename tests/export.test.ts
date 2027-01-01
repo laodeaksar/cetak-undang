@@ -29,6 +29,12 @@ const FONT_FILES: Record<string, string> = {
   'sans-0-1': 'src/assets/fonts/inter-latin-400-italic.ttf',
   'sans-1-1': 'src/assets/fonts/inter-latin-700-italic.ttf',
   'script-0-0': 'src/assets/fonts/great-vibes-latin-400-normal.ttf',
+  'allura-0-0': 'src/assets/fonts/allura-latin-400-normal.ttf',
+  'alex-brush-0-0': 'src/assets/fonts/alex-brush-latin-400-normal.ttf',
+  'dancing-script-0-0': 'src/assets/fonts/dancing-script-latin-400-normal.ttf',
+  'dancing-script-1-0': 'src/assets/fonts/dancing-script-latin-700-normal.ttf',
+  'pinyon-script-0-0': 'src/assets/fonts/pinyon-script-latin-400-normal.ttf',
+  'parisienne-0-0': 'src/assets/fonts/parisienne-latin-400-normal.ttf',
 };
 
 function fontBytes(): Map<string, Uint8Array> {
@@ -357,6 +363,35 @@ describe('PDF undangan', () => {
     expect(raw).toContain('PlayfairDisplay');
     expect(raw).toContain('GreatVibes');
     expect(raw).toContain('Inter');
+    expect(raw).toContain('/FontFile2');
+  });
+
+  it('font script baru (Allura) tersemat di PDF', async () => {
+    const pages: ExportPageData[] = [
+      {
+        name: 'Sampul',
+        backgroundColor: '#fdf8f0',
+        elements: [
+          element({
+            yMm: 78, heightMm: 18,
+            props: {
+              text: 'Andi & Sari',
+              fontFamily: 'allura',
+              fontSizeMm: 13,
+              color: '#5d3a1e',
+              align: 'center',
+              lineHeight: 1.35,
+            },
+          }),
+        ],
+      },
+    ];
+    const bytes = await generateInvitationPdf(pages, {
+      ...baseOptions,
+      fontBytes: fontBytes(),
+    });
+    const raw = Buffer.from(bytes).toString('latin1');
+    expect(raw).toContain('Allura');
     expect(raw).toContain('/FontFile2');
   });
 

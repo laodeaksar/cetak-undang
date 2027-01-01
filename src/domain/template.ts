@@ -16,7 +16,15 @@ export function templateStyleLabel(value: TemplateStyle): string {
 
 export type OrnamentKind = 'bunga' | 'daun' | 'bintang' | 'kubah' | 'cincin' | 'sudut';
 export type ShapeKind = 'garis' | 'kotak' | 'lingkaran' | 'belah-ketupat';
-export type TextFont = 'serif' | 'sans' | 'script';
+export type TextFont =
+  | 'serif'
+  | 'sans'
+  | 'script'
+  | 'allura'
+  | 'alex-brush'
+  | 'dancing-script'
+  | 'pinyon-script'
+  | 'parisienne';
 
 export interface ElementProps {
   /** Teks tampil; untuk isian otomatis diperbarui dari formulir. */

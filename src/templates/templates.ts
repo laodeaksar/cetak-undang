@@ -3,6 +3,7 @@ import type {
   TemplateDef,
   TemplateElementDef,
   TemplatePageDef,
+  TextFont,
 } from '@/domain/template';
 import type { EventType } from '@/domain/project';
 
@@ -30,7 +31,7 @@ function text(
   options: {
     fieldKey?: string;
     fontSizeMm?: number;
-    fontFamily?: 'serif' | 'sans' | 'script';
+    fontFamily?: TextFont;
     color: string;
     bold?: boolean;
     italic?: boolean;
@@ -115,7 +116,12 @@ interface CoverSpec {
   datePlaceholder: string;
 }
 
-function coverPage(palette: Palette, ornamentKind: OrnamentKind, spec: CoverSpec): TemplatePageDef {
+function coverPage(
+  palette: Palette,
+  ornamentKind: OrnamentKind,
+  spec: CoverSpec,
+  scriptFont: TextFont = 'script',
+): TemplatePageDef {
   return {
     name: 'Sampul',
     backgroundColor: palette.bg,
@@ -126,7 +132,7 @@ function coverPage(palette: Palette, ornamentKind: OrnamentKind, spec: CoverSpec
         color: palette.secondary, fontSizeMm: 4, letterSpacingMm: 0.8, fontFamily: 'sans',
       }),
       text(66, 30, spec.titlePlaceholder, {
-        fieldKey: spec.titleFieldKey, color: palette.primary, fontSizeMm: 11, fontFamily: 'script',
+        fieldKey: spec.titleFieldKey, color: palette.primary, fontSizeMm: 11, fontFamily: scriptFont,
       }),
       ...divider(104, palette),
       text(110, 12, spec.datePlaceholder, {
@@ -145,6 +151,7 @@ function closingPage(
   ornamentKind: OrnamentKind,
   signFieldKey: string,
   signPlaceholder: string,
+  scriptFont: TextFont = 'script',
 ): TemplatePageDef {
   return {
     name: 'Penutup',
@@ -158,7 +165,7 @@ function closingPage(
       ...divider(96, palette),
       text(104, 7, 'Kami yang berbahagia,', { color: palette.text, fontSizeMm: 3.6, italic: true }),
       text(114, 22, signPlaceholder, {
-        fieldKey: signFieldKey, color: palette.primary, fontSizeMm: 8.5, fontFamily: 'script',
+        fieldKey: signFieldKey, color: palette.primary, fontSizeMm: 8.5, fontFamily: scriptFont,
       }),
       text(150, 14, '[Alamat]', {
         fieldKey: 'alamat', color: palette.secondary, fontSizeMm: 3.4,
@@ -167,7 +174,11 @@ function closingPage(
   };
 }
 
-function weddingPages(palette: Palette, ornamentKind: OrnamentKind): TemplatePageDef[] {
+function weddingPages(
+  palette: Palette,
+  ornamentKind: OrnamentKind,
+  scriptFont: TextFont = 'script',
+): TemplatePageDef[] {
   const isi: TemplatePageDef = {
     name: 'Isi',
     backgroundColor: palette.bg,
@@ -178,15 +189,15 @@ function weddingPages(palette: Palette, ornamentKind: OrnamentKind): TemplatePag
       }),
       text(39, 9, '[Nama Lengkap Mempelai Pria]', {
         fieldKey: 'mempelaiPriaLengkap', color: palette.primary, fontSizeMm: 5.6,
-        fontFamily: 'script',
+        fontFamily: scriptFont,
       }),
       text(49, 8, '[Orang Tua Mempelai Pria]', {
         fieldKey: 'orangTuaMempelaiPria', color: palette.secondary, fontSizeMm: 3.2,
       }),
-      text(57, 8, '&', { color: palette.primary, fontSizeMm: 6, fontFamily: 'script' }),
+      text(57, 8, '&', { color: palette.primary, fontSizeMm: 6, fontFamily: scriptFont }),
       text(66, 9, '[Nama Lengkap Mempelai Wanita]', {
         fieldKey: 'mempelaiWanitaLengkap', color: palette.primary, fontSizeMm: 5.6,
-        fontFamily: 'script',
+        fontFamily: scriptFont,
       }),
       text(76, 8, '[Orang Tua Mempelai Wanita]', {
         fieldKey: 'orangTuaMempelaiWanita', color: palette.secondary, fontSizeMm: 3.2,
@@ -221,9 +232,9 @@ function weddingPages(palette: Palette, ornamentKind: OrnamentKind): TemplatePag
       titlePlaceholder: '[Nama Pasangan]',
       dateFieldKey: 'resepsiTanggal',
       datePlaceholder: '[Tanggal Resepsi]',
-    }),
+    }, scriptFont),
     isi,
-    closingPage(palette, ornamentKind, 'namaPasangan', '[Nama Pasangan]'),
+    closingPage(palette, ornamentKind, 'namaPasangan', '[Nama Pasangan]', scriptFont),
   ];
 }
 
@@ -237,8 +248,10 @@ function singleEventPages(
     parentsFieldKey: string;
     parentsPlaceholder: string;
     extraFieldKey?: string;
+    scriptFont?: TextFont;
   },
 ): TemplatePageDef[] {
+  const scriptFont = spec.scriptFont ?? 'script';
   const isiElements: TemplateElementDef[] = [
     ...frame(palette),
     ornament(ornamentKind, 50, 14, 20, palette.primary),
@@ -246,7 +259,7 @@ function singleEventPages(
       fieldKey: 'teksPembuka', color: palette.text, fontSizeMm: 3.5,
     }),
     text(70, 14, spec.namePlaceholder, {
-      fieldKey: spec.nameFieldKey, color: palette.primary, fontSizeMm: 8, fontFamily: 'script',
+      fieldKey: spec.nameFieldKey, color: palette.primary, fontSizeMm: 8, fontFamily: scriptFont,
     }),
     text(86, 8, spec.parentsPlaceholder, {
       fieldKey: spec.parentsFieldKey, color: palette.secondary, fontSizeMm: 3.3,
@@ -279,9 +292,9 @@ function singleEventPages(
       titlePlaceholder: spec.namePlaceholder,
       dateFieldKey: 'tanggalAcara',
       datePlaceholder: '[Tanggal Acara]',
-    }),
+    }, scriptFont),
     { name: 'Isi', backgroundColor: palette.bg, elements: isiElements },
-    closingPage(palette, ornamentKind, spec.nameFieldKey, spec.namePlaceholder),
+    closingPage(palette, ornamentKind, spec.nameFieldKey, spec.namePlaceholder, scriptFont),
   ];
 }
 
@@ -316,6 +329,7 @@ export const TEMPLATES: TemplateDef[] = [
     pages: weddingPages(
       { bg: '#fdfaf0', primary: '#8a6d1f', secondary: '#2e5b45', text: '#33301f' },
       'kubah',
+      'pinyon-script',
     ),
   }),
   template({
@@ -329,6 +343,7 @@ export const TEMPLATES: TemplateDef[] = [
     pages: weddingPages(
       { bg: '#fdf5f2', primary: '#7a1f2b', secondary: '#8a6420', text: '#3a2024' },
       'bintang',
+      'alex-brush',
     ),
   }),
   template({
@@ -348,6 +363,7 @@ export const TEMPLATES: TemplateDef[] = [
         namePlaceholder: '[Nama Anak]',
         parentsFieldKey: 'orangTuaAnak',
         parentsPlaceholder: '[Orang Tua]',
+        scriptFont: 'dancing-script',
       },
     ),
   }),
@@ -368,6 +384,7 @@ export const TEMPLATES: TemplateDef[] = [
         namePlaceholder: '[Nama Anak]',
         parentsFieldKey: 'orangTuaAnak',
         parentsPlaceholder: '[Orang Tua]',
+        scriptFont: 'parisienne',
       },
     ),
   }),
@@ -388,6 +405,7 @@ export const TEMPLATES: TemplateDef[] = [
         namePlaceholder: '[Nama Bayi]',
         parentsFieldKey: 'orangTuaBayi',
         parentsPlaceholder: '[Orang Tua]',
+        scriptFont: 'allura',
         extraFieldKey: 'tanggalLahir',
       },
     ),
@@ -409,6 +427,7 @@ export const TEMPLATES: TemplateDef[] = [
         namePlaceholder: '[Nama Bayi]',
         parentsFieldKey: 'orangTuaBayi',
         parentsPlaceholder: '[Orang Tua]',
+        scriptFont: 'parisienne',
         extraFieldKey: 'tanggalLahir',
       },
     ),
@@ -424,6 +443,7 @@ export const TEMPLATES: TemplateDef[] = [
     pages: weddingPages(
       { bg: '#fbfbf9', primary: '#3f4448', secondary: '#5f666d', text: '#26292c' },
       'cincin',
+      'allura',
     ),
   }),
   template({
@@ -443,6 +463,7 @@ export const TEMPLATES: TemplateDef[] = [
         namePlaceholder: '[Nama Anak]',
         parentsFieldKey: 'orangTuaAnak',
         parentsPlaceholder: '[Orang Tua]',
+        scriptFont: 'alex-brush',
       },
     ),
   }),
@@ -463,6 +484,7 @@ export const TEMPLATES: TemplateDef[] = [
         namePlaceholder: '[Nama Anak]',
         parentsFieldKey: 'orangTuaAnak',
         parentsPlaceholder: '[Orang Tua]',
+        scriptFont: 'dancing-script',
       },
     ),
   }),
@@ -483,6 +505,7 @@ export const TEMPLATES: TemplateDef[] = [
         namePlaceholder: '[Nama Bayi]',
         parentsFieldKey: 'orangTuaBayi',
         parentsPlaceholder: '[Orang Tua]',
+        scriptFont: 'pinyon-script',
         extraFieldKey: 'tanggalLahir',
       },
     ),
@@ -504,6 +527,7 @@ export const TEMPLATES: TemplateDef[] = [
         namePlaceholder: '[Nama Bayi]',
         parentsFieldKey: 'orangTuaBayi',
         parentsPlaceholder: '[Orang Tua]',
+        scriptFont: 'dancing-script',
         extraFieldKey: 'tanggalLahir',
       },
     ),
