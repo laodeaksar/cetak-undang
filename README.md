@@ -1,6 +1,6 @@
 # CetakUndang — Paket Dokumen Awal
 
-Aplikasi web desain undangan siap cetak, cetak label nama tamu, dan undangan digital dari satu proyek yang sama. Repo tujuan: `laodeaksar/cetak-undang` (belum dibuat).
+Aplikasi web desain undangan siap cetak, cetak label nama tamu, dan undangan digital dari satu proyek yang sama. Repo: `laodeaksar/cetak-undang` (publik, dibuat 2027-01-01).
 
 Isi paket:
 
