@@ -369,6 +369,7 @@ export function DigitalInvitationView({
                       src={image.url}
                       alt={image.alt}
                       loading="lazy"
+                      decoding="async"
                       {...stylex.props(digitalStyles.galleryImage)}
                     />
                   ))}
@@ -413,6 +414,8 @@ export function DigitalInvitationView({
                     <img
                       src={snapshot.qrisImageUrl}
                       alt="Gambar QRIS untuk amplop digital"
+                      loading="lazy"
+                      decoding="async"
                       {...stylex.props(digitalStyles.qrisImage)}
                     />
                   </div>

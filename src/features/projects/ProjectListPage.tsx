@@ -113,6 +113,9 @@ export function ProjectListPage() {
       <header {...stylex.props(styles.appHeader)}>
         <h1 {...stylex.props(styles.appTitle)}>CetakUndang</h1>
         <span {...stylex.props(styles.spacer)} />
+        <Link to="/bantuan" {...stylex.props(styles.button, styles.buttonSmall)}>
+          Bantuan
+        </Link>
         <span {...stylex.props(styles.saveStatus)} role="status">
           {saveState === 'saving'
             ? 'Menyimpan…'

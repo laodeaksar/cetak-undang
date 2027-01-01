@@ -8,6 +8,15 @@ dengan susunan template di `templates.ts` pada folder ini.
 - Tidak ada aset gambar unduhan dari internet.
 - Tidak ada desain undangan berhak cipta yang disalin atau ditiru.
 
+Template bawaan (Tahap 7, 4 per jenis acara) semuanya memakai ornamen
+geometris buatan sendiri di atas: pernikahan Melati Cokelat (floral),
+Kubah Emas (islami), Songket Marun (adat), Cincin Abu (minimalis);
+khitanan Bintang Biru (islami), Daun Toska (modern), Songket Hijau
+(adat), Bunga Kuning (floral); aqiqah Daun Sage (floral), Bunga Merah
+Muda (minimalis), Kubah Biru (islami), Sudut Terakota (modern). Contoh
+desain dari pemilik belum diterima, jadi belum ada template yang meniru
+acuan gaya dari luar.
+
 ## Font undangan (Tahap 5)
 
 Font berikut disertakan lewat paket Fontsource dan dipakai sama di editor,

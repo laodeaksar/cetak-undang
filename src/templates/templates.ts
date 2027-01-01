@@ -301,7 +301,7 @@ export const TEMPLATES: TemplateDef[] = [
     colorHex: '#7c4a2d',
     description: 'Bingkai ganda cokelat dengan ornamen bunga sederhana, sampul nama pasangan.',
     pages: weddingPages(
-      { bg: '#fdf9f3', primary: '#7c4a2d', secondary: '#a98a68', text: '#3d2c20' },
+      { bg: '#fdf9f3', primary: '#7c4a2d', secondary: '#7d6248', text: '#3d2c20' },
       'bunga',
     ),
   }),
@@ -327,7 +327,7 @@ export const TEMPLATES: TemplateDef[] = [
     colorHex: '#7a1f2b',
     description: 'Marun pekat dengan bintang belah ketupat khas tenun, kesan adat.',
     pages: weddingPages(
-      { bg: '#fdf5f2', primary: '#7a1f2b', secondary: '#b98a3c', text: '#3a2024' },
+      { bg: '#fdf5f2', primary: '#7a1f2b', secondary: '#8a6420', text: '#3a2024' },
       'bintang',
     ),
   }),
@@ -340,7 +340,7 @@ export const TEMPLATES: TemplateDef[] = [
     colorHex: '#1d4e7a',
     description: 'Bintang delapan biru, rapi untuk tasyakuran khitanan.',
     pages: singleEventPages(
-      { bg: '#f4f8fc', primary: '#1d4e7a', secondary: '#5b84a8', text: '#22303c' },
+      { bg: '#f4f8fc', primary: '#1d4e7a', secondary: '#41698c', text: '#22303c' },
       'bintang',
       {
         kicker: 'UNDANGAN KHITANAN',
@@ -360,7 +360,7 @@ export const TEMPLATES: TemplateDef[] = [
     colorHex: '#0f766e',
     description: 'Daun geometris toska, bersih dan modern.',
     pages: singleEventPages(
-      { bg: '#f2faf8', primary: '#0f766e', secondary: '#5aa79d', text: '#1e3330' },
+      { bg: '#f2faf8', primary: '#0f766e', secondary: '#2f7a70', text: '#1e3330' },
       'daun',
       {
         kicker: 'UNDANGAN KHITANAN',
@@ -380,7 +380,7 @@ export const TEMPLATES: TemplateDef[] = [
     colorHex: '#5b7553',
     description: 'Daun sage lembut untuk tasyakuran aqiqah, tanggal lahir bisa ditampilkan.',
     pages: singleEventPages(
-      { bg: '#f7faf3', primary: '#5b7553', secondary: '#93a98b', text: '#2c3628' },
+      { bg: '#f7faf3', primary: '#5b7553', secondary: '#5f7355', text: '#2c3628' },
       'daun',
       {
         kicker: 'UNDANGAN AQIQAH',
@@ -401,7 +401,7 @@ export const TEMPLATES: TemplateDef[] = [
     colorHex: '#b0536b',
     description: 'Bunga kecil merah muda di atas krem, sederhana dan manis.',
     pages: singleEventPages(
-      { bg: '#fdf6f4', primary: '#b0536b', secondary: '#c99a7c', text: '#3c2a2e' },
+      { bg: '#fdf6f4', primary: '#b0536b', secondary: '#8f5f42', text: '#3c2a2e' },
       'bunga',
       {
         kicker: 'UNDANGAN AQIQAH',
@@ -413,6 +413,102 @@ export const TEMPLATES: TemplateDef[] = [
       },
     ),
   }),
+  template({
+    id: 'cincin-abu',
+    name: 'Cincin Abu',
+    eventType: 'pernikahan',
+    style: 'minimalis',
+    colorName: 'Abu',
+    colorHex: '#3f4448',
+    description: 'Dua cincin abu di atas putih bersih, sederhana dan modern.',
+    pages: weddingPages(
+      { bg: '#fbfbf9', primary: '#3f4448', secondary: '#5f666d', text: '#26292c' },
+      'cincin',
+    ),
+  }),
+  template({
+    id: 'songket-hijau',
+    name: 'Songket Hijau',
+    eventType: 'khitanan',
+    style: 'adat',
+    colorName: 'Hijau',
+    colorHex: '#31572c',
+    description: 'Bintang belah ketupat hijau dan emas, kesan adat yang rapi.',
+    pages: singleEventPages(
+      { bg: '#f6f8f1', primary: '#31572c', secondary: '#7a5a1e', text: '#26301f' },
+      'bintang',
+      {
+        kicker: 'UNDANGAN KHITANAN',
+        nameFieldKey: 'namaAnak',
+        namePlaceholder: '[Nama Anak]',
+        parentsFieldKey: 'orangTuaAnak',
+        parentsPlaceholder: '[Orang Tua]',
+      },
+    ),
+  }),
+  template({
+    id: 'bunga-kuning',
+    name: 'Bunga Kuning',
+    eventType: 'khitanan',
+    style: 'floral',
+    colorName: 'Kuning',
+    colorHex: '#96690f',
+    description: 'Bunga kuning keemasan dengan daun hijau, cerah untuk tasyakuran.',
+    pages: singleEventPages(
+      { bg: '#fdfaf0', primary: '#96690f', secondary: '#4f6b45', text: '#38301c' },
+      'bunga',
+      {
+        kicker: 'UNDANGAN KHITANAN',
+        nameFieldKey: 'namaAnak',
+        namePlaceholder: '[Nama Anak]',
+        parentsFieldKey: 'orangTuaAnak',
+        parentsPlaceholder: '[Orang Tua]',
+      },
+    ),
+  }),
+  template({
+    id: 'kubah-biru',
+    name: 'Kubah Biru',
+    eventType: 'aqiqah',
+    style: 'islami',
+    colorName: 'Biru',
+    colorHex: '#24507a',
+    description: 'Ornamen kubah biru dan emas, tenang untuk tasyakuran aqiqah.',
+    pages: singleEventPages(
+      { bg: '#f3f7fb', primary: '#24507a', secondary: '#7a5a1e', text: '#22303c' },
+      'kubah',
+      {
+        kicker: 'UNDANGAN AQIQAH',
+        nameFieldKey: 'namaBayi',
+        namePlaceholder: '[Nama Bayi]',
+        parentsFieldKey: 'orangTuaBayi',
+        parentsPlaceholder: '[Orang Tua]',
+        extraFieldKey: 'tanggalLahir',
+      },
+    ),
+  }),
+  template({
+    id: 'sudut-terakota',
+    name: 'Sudut Terakota',
+    eventType: 'aqiqah',
+    style: 'modern',
+    colorName: 'Terakota',
+    colorHex: '#9a4a2f',
+    description: 'Ornamen sudut terakota di atas krem, hangat dan modern.',
+    pages: singleEventPages(
+      { bg: '#fdf6f1', primary: '#9a4a2f', secondary: '#4f6b45', text: '#3a2a22' },
+      'sudut',
+      {
+        kicker: 'UNDANGAN AQIQAH',
+        nameFieldKey: 'namaBayi',
+        namePlaceholder: '[Nama Bayi]',
+        parentsFieldKey: 'orangTuaBayi',
+        parentsPlaceholder: '[Orang Tua]',
+        extraFieldKey: 'tanggalLahir',
+      },
+    ),
+  }),
+
 ];
 
 export function findTemplate(id: string): TemplateDef | null {
