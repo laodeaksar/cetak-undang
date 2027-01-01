@@ -15,7 +15,9 @@
     "preview": "vite preview",
     "pretest": "node scripts/buat-font-pdf.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "deploy": "pnpm build && wrangler deploy",
+    "preview:worker": "pnpm build && wrangler dev"
   },
   "dependencies": {
     "@fontsource/alex-brush": "6.0.2",
@@ -42,6 +44,7 @@
     "xlsx": "0.18.5"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.3",
     "@stylexjs/unplugin": "0.19.2",
     "@types/node": "26.6.12",
     "@types/qrcode": "1.5.5",
@@ -52,6 +55,7 @@
     "typescript": "7.1.2",
     "vite": "8.4.6",
     "vitest": "5.1.2",
-    "wawoff2": "2.0.1"
+    "wawoff2": "2.0.1",
+    "wrangler": "4.177.0"
   }
 }
