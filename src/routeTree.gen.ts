@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProyekIdRouteImport } from './routes/proyek.$id'
+import { Route as ProyekIdLabelRouteImport } from './routes/proyek.$id_.label'
+import { Route as ProyekIdTamuRouteImport } from './routes/proyek.$id_.tamu'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +24,54 @@ const ProyekIdRoute = ProyekIdRouteImport.update({
   path: '/proyek/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProyekIdLabelRoute = ProyekIdLabelRouteImport.update({
+  id: '/proyek/$id_/label',
+  path: '/proyek/$id/label',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProyekIdTamuRoute = ProyekIdTamuRouteImport.update({
+  id: '/proyek/$id_/tamu',
+  path: '/proyek/$id/tamu',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/proyek/$id': typeof ProyekIdRoute
+  '/proyek/$id/label': typeof ProyekIdLabelRoute
+  '/proyek/$id/tamu': typeof ProyekIdTamuRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/proyek/$id': typeof ProyekIdRoute
+  '/proyek/$id/label': typeof ProyekIdLabelRoute
+  '/proyek/$id/tamu': typeof ProyekIdTamuRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/proyek/$id': typeof ProyekIdRoute
+  '/proyek/$id_/label': typeof ProyekIdLabelRoute
+  '/proyek/$id_/tamu': typeof ProyekIdTamuRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/proyek/$id'
+  fullPaths: '/' | '/proyek/$id' | '/proyek/$id/label' | '/proyek/$id/tamu'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/proyek/$id'
-  id: '__root__' | '/' | '/proyek/$id'
+  to: '/' | '/proyek/$id' | '/proyek/$id/label' | '/proyek/$id/tamu'
+  id:
+    | '__root__'
+    | '/'
+    | '/proyek/$id'
+    | '/proyek/$id_/label'
+    | '/proyek/$id_/tamu'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProyekIdRoute: typeof ProyekIdRoute
+  ProyekIdLabelRoute: typeof ProyekIdLabelRoute
+  ProyekIdTamuRoute: typeof ProyekIdTamuRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +90,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProyekIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/proyek/$id_/label': {
+      id: '/proyek/$id_/label'
+      path: '/proyek/$id/label'
+      fullPath: '/proyek/$id/label'
+      preLoaderRoute: typeof ProyekIdLabelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/proyek/$id_/tamu': {
+      id: '/proyek/$id_/tamu'
+      path: '/proyek/$id/tamu'
+      fullPath: '/proyek/$id/tamu'
+      preLoaderRoute: typeof ProyekIdTamuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProyekIdRoute: ProyekIdRoute,
+  ProyekIdLabelRoute: ProyekIdLabelRoute,
+  ProyekIdTamuRoute: ProyekIdTamuRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
