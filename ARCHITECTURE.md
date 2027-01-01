@@ -13,6 +13,7 @@ Arsitektur teknis CetakUndang. Keputusan produk ada di `PRD.md`; dokumen ini tid
 ## 2. Tumpukan Teknologi
 
 - TanStack Start + React + TypeScript, pnpm.
+- StyleX 0.19.2 (dipin persis, `@stylexjs/stylex` + `@stylexjs/unplugin`) untuk seluruh gaya tampilan; token dan gaya bersama di `src/styles/`, CSS global hanya reset dasar.
 - Konva (react-konva) untuk kanvas editor.
 - pdf-lib untuk pembuatan PDF di browser, dengan font tersemat.
 - SheetJS (xlsx) untuk impor Excel; parser CSV ringan untuk CSV.
