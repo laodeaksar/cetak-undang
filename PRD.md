@@ -17,7 +17,7 @@ Keputusan berikut sudah dikunci pemilik pada 2027-01-01 dan **tidak boleh diubah
 5. **Nama**: CetakUndang. Repo `laodeaksar/cetak-undang`.
 6. **Template bawaan**: campuran — dimulai dari ornamen bebas lisensi (sumber dan lisensi dicatat per aset), contoh desain dari pemilik menjadi acuan gaya template berikutnya. Dilarang menyalin desain berhak cipta.
 
-Rincian yang belum diputuskan: galeri foto, amplop digital, dan musik pada undangan digital — masuk MVP atau menyusul, diputuskan pemilik sebelum tahap undangan digital dikerjakan. Builder tidak boleh mengarang keputusan ini.
+Keputusan lanjutan pemilik pada 2027-01-01 sebelum Tahap 6: galeri foto, amplop digital, dan musik **semuanya masuk** undangan digital Tahap 6.
 
 ## 2. Ringkasan Produk
 
@@ -127,7 +127,7 @@ Percetakan rumahan dan pengguna umum selama ini menyusun desain undangan di apli
 - Isi MVP: sampul nama tamu, hitung mundur, detail acara dari data acara, tombol peta/navigasi, RSVP (hadir/tidak, jumlah orang), buku ucapan.
 - Tema warna dan font mengikuti proyek.
 - Pemilik melihat RSVP dan ucapan setelah login; bisa menarik (unpublish) undangan dan menerbitkan ulang perubahan.
-- Galeri foto, amplop digital, musik: menunggu keputusan pemilik, jangan dibangun sebelum diputuskan.
+- Galeri foto, amplop digital (rekening bank/e-wallet + gambar QRIS), dan musik latar dari unggahan pengguna (tanpa musik berhak cipta bawaan) masuk Tahap 6 sesuai keputusan pemilik 2027-01-01; tiap bagian bisa dimatikan pemilik proyek.
 
 ### 5.7 Akun (hanya untuk menerbitkan)
 

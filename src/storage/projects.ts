@@ -87,6 +87,8 @@ export async function duplicateProject(
       database.guests,
       database.labelSettings,
       database.assets,
+      database.digitalSettings,
+      database.digitalResponses,
     ],
     async () => {
       const source = await database.projects.get(id);
@@ -140,9 +142,62 @@ export async function duplicateProject(
         });
       }
       const assets = await database.assets.where('projectId').equals(id).toArray();
+      const assetIdMap = new Map<string, string>();
       for (const asset of assets) {
+        const copiedAssetId = newId();
+        assetIdMap.set(asset.id, copiedAssetId);
         await database.assets.add({
           ...structuredClone(asset),
+          id: copiedAssetId,
+          projectId: copy.id,
+        });
+      }
+      // Elemen salinan menunjuk aset salinan, bukan aset proyek asal.
+      const copiedPages = await database.pages.where('projectId').equals(copy.id).toArray();
+      for (const copiedPage of copiedPages) {
+        const copiedElements = await database.elements
+          .where('pageId')
+          .equals(copiedPage.id)
+          .toArray();
+        for (const copiedElement of copiedElements) {
+          const assetId = copiedElement.props.assetId;
+          if (typeof assetId === 'string' && assetIdMap.has(assetId)) {
+            await database.elements.update(copiedElement.id, {
+              props: { ...copiedElement.props, assetId: assetIdMap.get(assetId) },
+            });
+          }
+        }
+      }
+      const digitalRows = await database.digitalSettings
+        .where('projectId')
+        .equals(id)
+        .toArray();
+      for (const row of digitalRows) {
+        const settings = structuredClone(row.settings);
+        settings.galleryAssetIds = settings.galleryAssetIds
+          .map((assetId) => assetIdMap.get(assetId))
+          .filter((assetId): assetId is string => Boolean(assetId));
+        settings.qrisAssetId = settings.qrisAssetId
+          ? (assetIdMap.get(settings.qrisAssetId) ?? null)
+          : null;
+        settings.musicAssetId = settings.musicAssetId
+          ? (assetIdMap.get(settings.musicAssetId) ?? null)
+          : null;
+        // Salinan belum terbit; slug dikosongkan agar tidak bentrok.
+        settings.slug = '';
+        await database.digitalSettings.add({
+          id: newId(),
+          projectId: copy.id,
+          settings,
+        });
+      }
+      const responses = await database.digitalResponses
+        .where('projectId')
+        .equals(id)
+        .toArray();
+      for (const response of responses) {
+        await database.digitalResponses.add({
+          ...structuredClone(response),
           id: newId(),
           projectId: copy.id,
         });
@@ -163,6 +218,8 @@ export async function deleteProject(database: CetakUndangDb, id: string): Promis
       database.guests,
       database.labelSettings,
       database.assets,
+      database.digitalSettings,
+      database.digitalResponses,
     ],
     async () => {
       const pages = await database.pages.where('projectId').equals(id).toArray();
@@ -173,6 +230,8 @@ export async function deleteProject(database: CetakUndangDb, id: string): Promis
       await database.guests.where('projectId').equals(id).delete();
       await database.labelSettings.where('projectId').equals(id).delete();
       await database.assets.where('projectId').equals(id).delete();
+      await database.digitalSettings.where('projectId').equals(id).delete();
+      await database.digitalResponses.where('projectId').equals(id).delete();
       await database.projects.delete(id);
     },
   );

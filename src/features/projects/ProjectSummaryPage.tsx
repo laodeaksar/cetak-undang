@@ -128,7 +128,9 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
             <dt {...stylex.props(styles.summaryTerm)}>Undangan digital</dt>
             <dd {...stylex.props(styles.summaryValue)}>
               {project.publish.slug
-                ? `Sudah diterbitkan (${project.publish.slug})`
+                ? project.publish.withdrawn
+                  ? `Terbitan dicabut (${project.publish.slug})`
+                  : `Sudah diterbitkan (${project.publish.slug})`
                 : 'Belum diterbitkan'}
             </dd>
           </dl>
@@ -175,9 +177,17 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
             >
               Ekspor Undangan
             </Link>
+            <Link
+              to="/proyek/$id/digital"
+              params={{ id: project.id }}
+              {...stylex.props(styles.button)}
+            >
+              Undangan Digital
+            </Link>
           </div>
           <p>
-            Undangan digital dibangun pada tahap berikutnya.
+            Undangan digital: atur galeri, amplop, musik, RSVP, dan ucapan, pratinjau
+            seperti tamu tanpa login, lalu terbitkan sesudah masuk akun penerbit.
           </p>
 
           <h2 {...stylex.props(templateStyles.formSectionTitle)}>Pratinjau Halaman Undangan</h2>

@@ -34,7 +34,14 @@ export interface Project {
   theme: { primaryColor: string; fontFamily: string };
   /** Template terakhir yang dipakai; null/belum ada berarti belum memilih. */
   templateId?: string | null;
-  publish: { slug: string | null; publishedAt: string | null };
+  publish: {
+    slug: string | null;
+    publishedAt: string | null;
+    /** Id undangan terbit di server; hanya terisi sesudah menerbitkan. */
+    invitationId?: string | null;
+    /** True bila terbitan sedang ditarik (tidak bisa dibuka tamu). */
+    withdrawn?: boolean;
+  };
   createdAt: string;
   updatedAt: string;
 }

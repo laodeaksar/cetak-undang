@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
+import type { DigitalResponse, DigitalSettingsRow } from '@/domain/digital';
 import type {
   Guest,
   LabelSettings,
@@ -18,6 +19,8 @@ export class CetakUndangDb extends Dexie {
   labelSettings!: EntityTable<LabelSettings, 'id'>;
   printerProfiles!: EntityTable<PrinterProfile, 'id'>;
   assets!: EntityTable<ProjectAsset, 'id'>;
+  digitalSettings!: EntityTable<DigitalSettingsRow, 'id'>;
+  digitalResponses!: EntityTable<DigitalResponse, 'id'>;
   meta!: EntityTable<MetaEntry, 'key'>;
 
   constructor(name = 'cetak-undang') {
@@ -33,6 +36,19 @@ export class CetakUndangDb extends Dexie {
       printerProfiles: 'id, name',
       assets: 'id, projectId',
       meta: 'key',
+    });
+    // Tahap 6: pengaturan undangan digital + RSVP/ucapan contoh lokal.
+    this.version(2).stores({
+      projects: 'id, name, eventType, updatedAt',
+      pages: 'id, projectId, [projectId+order]',
+      elements: 'id, pageId',
+      guests: 'id, projectId, [projectId+order]',
+      labelSettings: 'id, projectId',
+      printerProfiles: 'id, name',
+      assets: 'id, projectId',
+      meta: 'key',
+      digitalSettings: 'id, projectId',
+      digitalResponses: 'id, projectId, [projectId+createdAt]',
     });
   }
 }

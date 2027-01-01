@@ -13,6 +13,8 @@ const TABLE_NAMES = [
   'labelSettings',
   'printerProfiles',
   'assets',
+  'digitalSettings',
+  'digitalResponses',
   'meta',
 ] as const;
 
