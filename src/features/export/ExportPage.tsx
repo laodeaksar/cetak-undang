@@ -336,7 +336,7 @@ export function ExportPage({ projectId }: { projectId: string }) {
             </Link>
           </div>
           <p {...stylex.props(styles.meta)}>
-            Font undangan Playfair Display, Great Vibes, dan Inter tersemat di PDF,
+            Font undangan Playfair Display, Inter, dan pilihan script Google Fonts (Great Vibes, Allura, Alex Brush, Dancing Script, Pinyon Script, Parisienne) tersemat di PDF,
             jadi tampilannya sama di layar, PDF, dan hasil cetak.
           </p>
           {error ? <p {...stylex.props(styles.error)} role="alert">{error}</p> : null}

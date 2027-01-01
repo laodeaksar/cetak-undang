@@ -35,6 +35,7 @@ import {
 } from '@/storage/editor';
 import { styles } from '@/styles/shared';
 import { editorStyles } from '@/styles/editor';
+import { FONT_DEFS } from '@/export/fonts';
 import { CanvasElement } from './CanvasElement';
 
 const PAD_MM = 6;
@@ -858,9 +859,11 @@ export function EditorPage({ projectId }: { projectId: string }) {
                               })
                             }
                           >
-                            <option value="serif">Playfair Display (serif elegan)</option>
-                            <option value="sans">Inter (sans modern)</option>
-                            <option value="script">Great Vibes (script)</option>
+                            {FONT_DEFS.map((def) => (
+                              <option key={def.id} value={def.id}>
+                                {def.label}
+                              </option>
+                            ))}
                           </select>
                         </div>
                         <div {...stylex.props(editorStyles.field, editorStyles.rowField)}>

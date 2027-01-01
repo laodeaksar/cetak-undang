@@ -28,6 +28,12 @@ const VARIAN = [
   ['inter', 'inter-latin-400-italic'],
   ['inter', 'inter-latin-700-italic'],
   ['great-vibes', 'great-vibes-latin-400-normal'],
+  ['allura', 'allura-latin-400-normal'],
+  ['alex-brush', 'alex-brush-latin-400-normal'],
+  ['dancing-script', 'dancing-script-latin-400-normal'],
+  ['dancing-script', 'dancing-script-latin-700-normal'],
+  ['pinyon-script', 'pinyon-script-latin-400-normal'],
+  ['parisienne', 'parisienne-latin-400-normal'],
 ];
 
 mkdirSync(tujuanDir, { recursive: true });

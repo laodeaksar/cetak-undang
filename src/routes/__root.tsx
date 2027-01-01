@@ -17,10 +17,30 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/700.css';
 import '@fontsource/inter/400-italic.css';
 import '@fontsource/inter/700-italic.css';
+
+// Font script Google Fonts dimuat dengan tautan stylesheet (pola
+// preconnect + css2) untuk tampilan web; font yang sama disematkan ke
+// PDF dari paket Fontsource (lihat src/export/fonts.ts dan ASET.md).
+// CSS Fontsource yang sama juga disertakan sebagai cadangan lokal agar
+// font script tetap tampil saat perangkat tidak terhubung internet,
+// sesuai sifat aplikasi yang lokal dulu.
 import '@fontsource/great-vibes/400.css';
+import '@fontsource/allura/400.css';
+import '@fontsource/alex-brush/400.css';
+import '@fontsource/dancing-script/400.css';
+import '@fontsource/dancing-script/700.css';
+import '@fontsource/pinyon-script/400.css';
+import '@fontsource/parisienne/400.css';
+const GOOGLE_SCRIPT_FONTS_URL =
+  'https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Dancing+Script:wght@400;700&family=Great+Vibes&family=Parisienne&family=Pinyon+Script&display=swap';
 
 export const Route = createRootRoute({
   head: () => ({
+    links: [
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+      { rel: 'stylesheet', href: GOOGLE_SCRIPT_FONTS_URL },
+    ],
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },

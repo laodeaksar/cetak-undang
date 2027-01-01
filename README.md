@@ -29,6 +29,11 @@ Data proyek tersimpan di IndexedDB browser yang dipakai membuka aplikasi, tanpa 
 
 Keputusan pemilik 2027-01-01: galeri foto, amplop digital, dan musik semuanya masuk Tahap 6.
 
+Font script undangan dari Google Fonts (Great Vibes, Allura, Alex Brush,
+Dancing Script, Pinyon Script, Parisienne) bisa dipilih di editor; tampilan
+web memuatnya dengan tautan Google Fonts dan PDF menyematkan font yang sama
+dari paket Fontsource (lisensi OFL, catatan di `src/templates/ASET.md`).
+
 ## Menyiapkan Supabase (untuk menerbitkan undangan digital)
 
 Tanpa langkah ini aplikasi tetap bisa dipakai penuh untuk desain, label, ekspor,

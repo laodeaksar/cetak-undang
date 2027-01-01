@@ -27,12 +27,25 @@ License 1.1 (OFL)**, bebas dipakai komersial termasuk disematkan ke PDF:
 | --- | --- | --- | --- |
 | Playfair Display | `@fontsource/playfair-display` | 6.0.2 | Serif elegan (id `serif`) |
 | Great Vibes | `@fontsource/great-vibes` | 6.0.3 | Script (id `script`) |
+| Allura | `@fontsource/allura` | 6.0.2 | Script (id `allura`) |
+| Alex Brush | `@fontsource/alex-brush` | 6.0.2 | Script (id `alex-brush`) |
+| Dancing Script | `@fontsource/dancing-script` | 6.0.2 | Script (id `dancing-script`) |
+| Pinyon Script | `@fontsource/pinyon-script` | 6.0.2 | Script (id `pinyon-script`) |
+| Parisienne | `@fontsource/parisienne` | 6.0.0 | Script (id `parisienne`) |
 | Inter | `@fontsource/inter` | 6.0.2 | Sans modern (id `sans`) |
 
-Sumber asal font adalah Google Fonts. Varian yang dipakai: 400 dan 700,
-tegak dan miring (Great Vibes hanya 400 tegak), subset latin.
+Sumber asal font adalah Google Fonts. Varian yang dipakai: Playfair
+Display dan Inter 400 dan 700 tegak dan miring, Dancing Script 400 dan
+700 tegak, font script lain hanya 400 tegak, subset latin.
 
-Editor dan pratinjau memuat WOFF2 dari paket Fontsource. Untuk PDF,
+Editor dan pratinjau memuat Playfair Display dan Inter sebagai WOFF2
+dari paket Fontsource, sedangkan font script dimuat dari Google Fonts
+dengan tautan stylesheet di head root (`preconnect` ke
+`fonts.googleapis.com` dan `fonts.gstatic.com`, lalu `css2` berisi
+Great Vibes, Allura, Alex Brush, Dancing Script 400;700, Pinyon Script,
+dan Parisienne dengan `display=swap`); CSS Fontsource font yang sama
+juga disertakan sebagai cadangan lokal agar tetap tampil tanpa internet.
+Untuk PDF,
 font yang sama dikonversi formatnya menjadi **TTF** (tanpa mengubah
 glyph) oleh `scripts/buat-font-pdf.mjs` memakai paket `wawoff2`, karena
 WOFF2 mentah tidak valid disematkan sebagai font PDF. Skrip itu jalan
@@ -40,7 +53,9 @@ otomatis lewat hook `predev`/`prebuild`/`pretest`, menulis ke
 `src/assets/fonts/`, dan berkas TTF hasil konversi **tidak disimpan di
 git** (lihat `.gitignore`). Berkas lisensi OFL tiap font tetap disertakan
 di folder yang sama (`LICENSE-playfair-display.txt`, `LICENSE-inter.txt`,
-`LICENSE-great-vibes.txt`).
+`LICENSE-great-vibes.txt`, `LICENSE-allura.txt`, `LICENSE-alex-brush.txt`,
+`LICENSE-dancing-script.txt`, `LICENSE-pinyon-script.txt`,
+`LICENSE-parisienne.txt`).
 
 Bila kelak menambah aset dari luar, catat di sini: nama aset, sumber,
 lisensi, dan template yang memakainya. Hanya aset berlisensi bebas komersial.

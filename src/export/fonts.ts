@@ -8,11 +8,19 @@ import inter700Url from '@/assets/fonts/inter-latin-700-normal.ttf?url';
 import inter400ItalicUrl from '@/assets/fonts/inter-latin-400-italic.ttf?url';
 import inter700ItalicUrl from '@/assets/fonts/inter-latin-700-italic.ttf?url';
 import greatVibes400Url from '@/assets/fonts/great-vibes-latin-400-normal.ttf?url';
+import allura400Url from '@/assets/fonts/allura-latin-400-normal.ttf?url';
+import alexBrush400Url from '@/assets/fonts/alex-brush-latin-400-normal.ttf?url';
+import dancingScript400Url from '@/assets/fonts/dancing-script-latin-400-normal.ttf?url';
+import dancingScript700Url from '@/assets/fonts/dancing-script-latin-700-normal.ttf?url';
+import pinyonScript400Url from '@/assets/fonts/pinyon-script-latin-400-normal.ttf?url';
+import parisienne400Url from '@/assets/fonts/parisienne-latin-400-normal.ttf?url';
 
 /**
  * Font undangan bebas lisensi (SIL Open Font License 1.1, lihat
  * src/templates/ASET.md). Font yang sama dipakai editor dan pratinjau
- * (WOFF2 lewat CSS @fontsource di root) dan disematkan ke PDF, supaya
+ * (Playfair Display dan Inter lewat CSS @fontsource di root, font
+ * script lewat tautan Google Fonts di head root) dan disematkan ke PDF
+ * dari paket Fontsource, supaya
  * yang terlihat di layar sama dengan yang tercetak. Untuk PDF dipakai
  * salinan TTF di src/assets/fonts (hasil konversi format dari WOFF2
  * Fontsource yang sama oleh scripts/buat-font-pdf.mjs, jalan otomatis
@@ -22,7 +30,9 @@ import greatVibes400Url from '@/assets/fonts/great-vibes-latin-400-normal.ttf?ur
  *
  * Id font lama tetap dipakai data proyek: serif -> Playfair Display,
  * sans -> Inter, script -> Great Vibes. Template lama langsung memakai
- * font tersemat tanpa migrasi data.
+ * font tersemat tanpa migrasi data. Pilihan script Google Fonts lain:
+ * Allura, Alex Brush, Dancing Script (400 dan 700), Pinyon Script, dan
+ * Parisienne; selain Dancing Script semuanya hanya punya varian 400.
  */
 
 export interface FontDef {
@@ -30,6 +40,9 @@ export interface FontDef {
   label: string;
   family: string;
   cssStack: string;
+  /** Ketebalan yang tersedia; miring hanya untuk serif dan sans. */
+  weights: number[];
+  italic: boolean;
 }
 
 export const FONT_DEFS: FontDef[] = [
@@ -38,18 +51,64 @@ export const FONT_DEFS: FontDef[] = [
     label: 'Playfair Display (serif elegan)',
     family: 'Playfair Display',
     cssStack: "'Playfair Display', Georgia, 'Times New Roman', serif",
+    weights: [400, 700],
+    italic: true,
   },
   {
     id: 'sans',
     label: 'Inter (sans modern)',
     family: 'Inter',
     cssStack: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
+    weights: [400, 700],
+    italic: true,
   },
   {
     id: 'script',
     label: 'Great Vibes (script)',
     family: 'Great Vibes',
     cssStack: "'Great Vibes', 'Segoe Script', 'Brush Script MT', cursive",
+    weights: [400],
+    italic: false,
+  },
+  {
+    id: 'allura',
+    label: 'Allura (script)',
+    family: 'Allura',
+    cssStack: "'Allura', 'Segoe Script', 'Brush Script MT', cursive",
+    weights: [400],
+    italic: false,
+  },
+  {
+    id: 'alex-brush',
+    label: 'Alex Brush (script)',
+    family: 'Alex Brush',
+    cssStack: "'Alex Brush', 'Segoe Script', 'Brush Script MT', cursive",
+    weights: [400],
+    italic: false,
+  },
+  {
+    id: 'dancing-script',
+    label: 'Dancing Script (script)',
+    family: 'Dancing Script',
+    cssStack: "'Dancing Script', 'Segoe Script', 'Brush Script MT', cursive",
+    weights: [400, 700],
+    italic: false,
+  },
+  {
+    id: 'pinyon-script',
+    label: 'Pinyon Script (script)',
+    family: 'Pinyon Script',
+    cssStack: "'Pinyon Script', 'Segoe Script', 'Brush Script MT', cursive",
+    weights: [400],
+    italic: false,
+  },
+  {
+    id: 'parisienne',
+    label: 'Parisienne (script)',
+    family: 'Parisienne',
+    cssStack: "'Parisienne', 'Segoe Script', 'Brush Script MT', cursive",
+    weights: [400],
+    italic: false,
   },
 ];
 
@@ -61,15 +120,21 @@ export function fontDef(id: TextFont | undefined): FontDef {
   return FONT_DEFS.find((def) => def.id === id) ?? FONT_DEFS[0]!;
 }
 
-/** Kunci varian font: "<id>-<tebal 0/1>-<miring 0/1>". Script hanya punya satu varian. */
+/**
+ * Kunci varian font: "<id>-<tebal 0/1>-<miring 0/1>".
+ * Font yang hanya punya satu varian (script selain Dancing Script)
+ * selalu memakai varian 400 tegak, dan font tanpa miring mengabaikan
+ * pilihan miring, supaya kunci selalu menunjuk berkas yang ada.
+ */
 export function fontVariantKey(
   id: TextFont | undefined,
   bold = false,
   italic = false,
 ): string {
-  const fontId = id ?? 'serif';
-  if (fontId === 'script') return 'script-0-0';
-  return `${fontId}-${bold ? 1 : 0}-${italic ? 1 : 0}`;
+  const def = fontDef(id);
+  const useBold = bold && def.weights.includes(700);
+  const useItalic = italic && def.italic;
+  return `${def.id}-${useBold ? 1 : 0}-${useItalic ? 1 : 0}`;
 }
 
 const FONT_URLS: Record<string, string> = {
@@ -82,6 +147,12 @@ const FONT_URLS: Record<string, string> = {
   'sans-0-1': inter400ItalicUrl,
   'sans-1-1': inter700ItalicUrl,
   'script-0-0': greatVibes400Url,
+  'allura-0-0': allura400Url,
+  'alex-brush-0-0': alexBrush400Url,
+  'dancing-script-0-0': dancingScript400Url,
+  'dancing-script-1-0': dancingScript700Url,
+  'pinyon-script-0-0': pinyonScript400Url,
+  'parisienne-0-0': parisienne400Url,
 };
 
 export const FONT_VARIANT_KEYS = Object.keys(FONT_URLS);
@@ -113,11 +184,11 @@ export async function ensureFontsReady(): Promise<void> {
   if (typeof document === 'undefined' || !document.fonts) return;
   const loads: Promise<unknown>[] = [];
   for (const def of FONT_DEFS) {
-    loads.push(document.fonts.load(`400 32px "${def.family}"`));
-    if (def.id !== 'script') {
-      loads.push(document.fonts.load(`700 32px "${def.family}"`));
-      loads.push(document.fonts.load(`italic 400 32px "${def.family}"`));
-      loads.push(document.fonts.load(`italic 700 32px "${def.family}"`));
+    for (const weight of def.weights) {
+      loads.push(document.fonts.load(`${weight} 32px "${def.family}"`));
+      if (def.italic) {
+        loads.push(document.fonts.load(`italic ${weight} 32px "${def.family}"`));
+      }
     }
   }
   await Promise.all(loads);

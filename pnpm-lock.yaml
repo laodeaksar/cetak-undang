@@ -8,10 +8,25 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/alex-brush':
+        specifier: 6.0.2
+        version: 6.0.2
+      '@fontsource/allura':
+        specifier: 6.0.2
+        version: 6.0.2
+      '@fontsource/dancing-script':
+        specifier: 6.0.2
+        version: 6.0.2
       '@fontsource/great-vibes':
         specifier: 6.0.3
         version: 6.0.3
       '@fontsource/inter':
+        specifier: 6.0.2
+        version: 6.0.2
+      '@fontsource/parisienne':
+        specifier: 6.0.0
+        version: 6.0.0
+      '@fontsource/pinyon-script':
         specifier: 6.0.2
         version: 6.0.2
       '@fontsource/playfair-display':
@@ -192,11 +207,26 @@ packages:
   '@dual-bundle/import-meta-resolve@4.2.1':
     resolution: {integrity: sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==}
 
+  '@fontsource/alex-brush@6.0.2':
+    resolution: {integrity: sha512-hQ2Dc/uonvLpbZTjD+tC18CuRJgOZpjy21cslN6AqrFCEXcfr+ZZoSwCM5CTo9ZbDZ0M4MJe6gTUpI9AtQEKFw==}
+
+  '@fontsource/allura@6.0.2':
+    resolution: {integrity: sha512-VshmRiLYScLjRDgvOveom6UT0dJzgFVB+SC66/OgD1iNdECC/a8EwDJBjZoHj+G00pd+Y2m9fyrFGuy2iEtoMQ==}
+
+  '@fontsource/dancing-script@6.0.2':
+    resolution: {integrity: sha512-SicSBzP73cWVMF7PEXRXxXMX3eqAiEZT/0DPaF3zUWI9UNfg9qdyRo1DPsS5YLeyYKCxYGRg4wZ3MkMawoCwqQ==}
+
   '@fontsource/great-vibes@6.0.3':
     resolution: {integrity: sha512-GIOM2JgUzKW95mRAhEEL3fdmW0BbRaudAoCREUBhhvAvY1lSTrpHwhnRsHj8Lsi6ci2uu9KVNFbBPBt5VtGFGA==}
 
   '@fontsource/inter@6.0.2':
     resolution: {integrity: sha512-lQb2D94cYgDZBCXDv8N9LUyogl7BaUOoCsn1moNssfGnNXQ0tb237OOjIor8CbF4j6i0QGPwn1pLi501eKofog==}
+
+  '@fontsource/parisienne@6.0.0':
+    resolution: {integrity: sha512-1uxiXxwqSz4LfgSggmVanakcId2m5g+srcK+gh3L66u7a2NDVkp5Y2pS0ODqJW+C4B+l1mjRaErqbfb/knY2LQ==}
+
+  '@fontsource/pinyon-script@6.0.2':
+    resolution: {integrity: sha512-CYJN0jS8vUOm+yBn3Zopn9DBRvS1sIKLeNycQxvxG6k1xIenKzPrWgh8oKVRuuFhPC2L4SsdUTPY4AzUrPIDqQ==}
 
   '@fontsource/playfair-display@6.0.2':
     resolution: {integrity: sha512-OFCgpdrBzd8ULeo39qC5/mvTqlfmiWdJ0ZRoJHAyrHDXI48IrqKRTCPdlRUMdwD/nJ9o1nG72LHq7gNip7x8Iw==}
@@ -1548,9 +1578,19 @@ snapshots:
 
   '@dual-bundle/import-meta-resolve@4.2.1': {}
 
+  '@fontsource/alex-brush@6.0.2': {}
+
+  '@fontsource/allura@6.0.2': {}
+
+  '@fontsource/dancing-script@6.0.2': {}
+
   '@fontsource/great-vibes@6.0.3': {}
 
   '@fontsource/inter@6.0.2': {}
+
+  '@fontsource/parisienne@6.0.0': {}
+
+  '@fontsource/pinyon-script@6.0.2': {}
 
   '@fontsource/playfair-display@6.0.2': {}
 
