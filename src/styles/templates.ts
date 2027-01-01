@@ -11,7 +11,7 @@ export const templateStyles = stylex.create({
   filterBar: {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 8,
     alignItems: 'flex-end',
     marginTop: 16,
     marginBottom: 16,
@@ -19,7 +19,7 @@ export const templateStyles = stylex.create({
   filterField: {
     display: 'flex',
     flexDirection: 'column',
-    gap: 6,
+    gap: 8,
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: 160,
@@ -41,7 +41,7 @@ export const templateStyles = stylex.create({
     minWidth: 0,
     alignItems: 'center',
   },
-  templateName: { fontSize: 18, margin: 0, textAlign: 'center' },
+  templateName: { fontSize: 18, fontWeight: 600, margin: 0, textAlign: 'center' },
   templateMeta: { color: colors.muted, fontSize: 14, margin: 0, textAlign: 'center' },
   templateDesc: { color: colors.muted, fontSize: 14, margin: 0, textAlign: 'center' },
   previewPage: {
@@ -89,13 +89,15 @@ export const templateStyles = stylex.create({
     padding: 20,
     marginTop: 16,
   },
-  formSectionTitle: { marginTop: 0, fontSize: 18 },
+  formSectionTitle: { marginTop: 0, fontSize: 18, fontWeight: 600 },
   checkboxRow: {
     display: 'flex',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 14,
+    gap: 8,
+    marginBottom: 16,
     flexWrap: 'wrap',
+    minHeight: 44,
+    cursor: 'pointer',
   },
   elementList: {
     display: 'flex',

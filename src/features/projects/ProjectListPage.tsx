@@ -29,7 +29,7 @@ import {
   renameProject,
   searchProjects,
 } from '@/storage/projects';
-import { Alert, Button, EmptyState, LinkButton, Modal, PageHeader, SelectField, TextField } from '@/components';
+import { Alert, Button, EmptyState, LinkButton, Modal, PageHeader, SelectField, TextField, UploadField, Wordmark } from '@/components';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
@@ -111,7 +111,7 @@ export function ProjectListPage() {
   return (
     <main {...stylex.props(styles.page)}>
       <PageHeader
-        title="CetakUndang"
+        title={<Wordmark>CetakUndang</Wordmark>}
         description="Desain undangan, label nama tamu, dan undangan digital dari satu proyek. Data tersimpan di browser perangkat ini, tanpa login."
         actions={
           <>
@@ -152,7 +152,7 @@ export function ProjectListPage() {
       ) : null}
 
       {notice ? (
-        <div {...stylex.props(styles.reminder)} role="status">
+        <div {...stylex.props(styles.successNotice)} role="status">
           <p {...stylex.props(styles.reminderText)}>{notice}</p>
           <Button  onClick={() => setNotice(null)}>
             Tutup
@@ -160,11 +160,12 @@ export function ProjectListPage() {
         </div>
       ) : null}
 
+      {mounted && projects.length === 0 ? null : (
       <div {...stylex.props(styles.toolbar)}>
         <input
           {...stylex.props(styles.input, styles.search)}
           type="search"
-          placeholder="Cari proyek…"
+          placeholder="Cari proyek"
           aria-label="Cari proyek"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -179,17 +180,21 @@ export function ProjectListPage() {
           Impor Cadangan
         </Button>
       </div>
+      )}
 
       {!mounted ? (
         <p>Memuat proyek…</p>
       ) : projects.length === 0 ? (
         <EmptyState
-          title="Belum ada proyek."
+          title="Belum ada proyek"
           description="Buat proyek undangan pertama, atau impor file cadangan yang sudah ada."
           action={
-            <Button variant="primary" onClick={() => setShowCreate(true)}>
-              Buat Proyek Baru
-            </Button>
+            <>
+              <Button variant="primary" onClick={() => setShowCreate(true)}>
+                Buat Proyek Baru
+              </Button>
+              <Button onClick={() => setShowImport(true)}>Impor Cadangan</Button>
+            </>
           }
         />
       ) : visible.length === 0 ? (
@@ -508,18 +513,15 @@ function ImportBackupDialog(props: {
     >
       <p>Pilih file cadangan CetakUndang (.json) yang pernah diekspor.</p>
       {error ? <Alert variant="error">{error}</Alert> : null}
-        <div {...stylex.props(styles.field)}>
-          <label {...stylex.props(styles.fieldLabel)} htmlFor="backup-file">File cadangan</label>
-          <input
-            id="backup-file"
-            type="file"
-            accept="application/json,.json"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) void handleFile(file);
-            }}
-          />
-        </div>
+        <UploadField
+          label="File cadangan"
+          buttonLabel="Pilih File Cadangan"
+          accept="application/json,.json"
+          onFiles={(files) => {
+            const file = files?.[0];
+            if (file) void handleFile(file);
+          }}
+        />
         {summary ? (
           <>
             <p>

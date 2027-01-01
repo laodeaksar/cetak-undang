@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
+import { componentStyles } from '@/styles/components';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -183,7 +184,7 @@ export function EventDataPage({ projectId }: { projectId: string }) {
     return (
       <main {...stylex.props(styles.page)}>
         <EmptyState
-          title="Proyek tidak ditemukan."
+          title="Proyek tidak ditemukan"
           action={<BackLink to="/">← Kembali ke daftar proyek</BackLink>}
         />
       </main>
@@ -237,6 +238,7 @@ export function EventDataPage({ projectId }: { projectId: string }) {
                     <input
                       id={fieldId}
                       type="checkbox"
+                        {...stylex.props(componentStyles.checkbox)}
                       checked={value === true}
                       onChange={(event) => handleChange(field.key, event.target.checked)}
                     />

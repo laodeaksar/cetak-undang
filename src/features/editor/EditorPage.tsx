@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
+import { componentStyles } from '@/styles/components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Group, Layer, Line, Rect, Stage, Transformer } from 'react-konva';
 import type Konva from 'konva';
@@ -223,7 +224,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
         <p>
           <BackLink to="/" >← Kembali ke daftar proyek</BackLink>
         </p>
-        <EmptyState title="Proyek tidak ditemukan." />
+        <EmptyState title="Proyek tidak ditemukan" />
       </main>
     );
   }
@@ -486,7 +487,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
 
       {pages.length === 0 ? (
         <EmptyState
-          title="Belum ada halaman desain."
+          title="Belum ada halaman desain"
           description="Pilih template dulu, atau mulai dari halaman kosong."
           action={
             <>
@@ -584,7 +585,8 @@ export function EditorPage({ projectId }: { projectId: string }) {
                 
                 onClick={() => setZoom(1)}
               >
-                Pas Layar
+                <span {...stylex.props(editorStyles.pasLabelFull)}>Pas Layar</span>
+                <span {...stylex.props(editorStyles.pasLabelShort)}>Pas</span>
               </Button>
               <Button size="sm"
                 
@@ -595,6 +597,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
               <label {...stylex.props(editorStyles.checkRow)} style={{ marginBottom: 0 }}>
                 <input
                   type="checkbox"
+                        {...stylex.props(componentStyles.checkbox)}
                   checked={showGuides}
                   onChange={(event) => setShowGuides(event.target.checked)}
                 />
@@ -881,6 +884,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
                         <label>
                           <input
                             type="checkbox"
+                        {...stylex.props(componentStyles.checkbox)}
                             checked={selectedProps.bold ?? false}
                             onChange={(event) =>
                               updateElement(selected.id, {}, { bold: event.target.checked })
@@ -891,6 +895,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
                         <label>
                           <input
                             type="checkbox"
+                        {...stylex.props(componentStyles.checkbox)}
                             checked={selectedProps.italic ?? false}
                             onChange={(event) =>
                               updateElement(selected.id, {}, { italic: event.target.checked })

@@ -18,7 +18,7 @@ export const helpStyles = stylex.create({
     paddingEnd: 20,
     marginBottom: 16,
   },
-  sectionTitle: { marginTop: 0, marginBottom: 10, fontSize: 20 },
+  sectionTitle: { marginTop: 0, marginBottom: 8, fontSize: 20, fontWeight: 600 },
   steps: {
     marginTop: 0,
     marginBottom: 0,

@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
+import { componentStyles } from '@/styles/components';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import type { Guest } from '@/domain/project';
@@ -26,7 +27,7 @@ import {
 } from '@/storage/guests';
 import { labelStyles } from '@/styles/labels';
 import { styles } from '@/styles/shared';
-import { Alert, BackLink, Badge, Button, Card, EmptyState, LinkButton, Modal, PageHeader, SelectField, TextAreaField, TextField } from '@/components';
+import { Alert, BackLink, Badge, Button, Card, EmptyState, LinkButton, Modal, PageHeader, SelectField, TextAreaField, TextField, UploadField } from '@/components';
 
 interface GuestForm {
   name: string;
@@ -101,7 +102,7 @@ export function GuestsPage({ projectId }: { projectId: string }) {
       {!mounted || project === undefined || guests === undefined ? (
         <p>Memuat daftar tamu…</p>
       ) : project === null ? (
-        <EmptyState title="Proyek tidak ditemukan." />
+        <EmptyState title="Proyek tidak ditemukan" />
       ) : (
         <>
           <PageHeader
@@ -187,13 +188,13 @@ export function GuestsPage({ projectId }: { projectId: string }) {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Cari nama atau alamat tamu…"
+                placeholder="Cari nama atau alamat tamu"
                 aria-label="Cari tamu"
               />
             </div>
             {guests.length === 0 ? (
               <EmptyState
-                title="Belum ada tamu."
+                title="Belum ada tamu"
                 description="Tambahkan satu per satu di atas, atau impor dari Excel, CSV, dan tempel daftar lewat tombol Impor Tamu."
               />
             ) : visibleGuests.length === 0 ? (
@@ -224,6 +225,7 @@ export function GuestsPage({ projectId }: { projectId: string }) {
                     <label {...stylex.props(labelStyles.checkboxRow)}>
                       <input
                         type="checkbox"
+                        {...stylex.props(componentStyles.checkbox)}
                         checked={guest.printed}
                         onChange={(event) =>
                           void setGuestPrinted(db, guest.id, event.target.checked)
@@ -383,21 +385,17 @@ function ImportGuestsDialog({
           />
         ) : (
           <>
-            <div {...stylex.props(labelStyles.field)}>
-              <label htmlFor="import-file" {...stylex.props(labelStyles.fieldLabel)}>
-                Pilih file Excel (.xlsx) atau CSV. Baris pertama adalah judul kolom.
-              </label>
-              <input
-                id="import-file"
-                type="file"
-                accept=".xlsx,.csv"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) void handleFile(file);
-                }}
-              />
-              {fileName ? <p {...stylex.props(labelStyles.hint)}>File: {fileName}</p> : null}
-            </div>
+            <UploadField
+              label="File Excel (.xlsx) atau CSV"
+              buttonLabel="Pilih File Tamu"
+              accept=".xlsx,.csv"
+              helperText="Baris pertama adalah judul kolom."
+              fileName={fileName || undefined}
+              onFiles={(files) => {
+                const file = files?.[0];
+                if (file) void handleFile(file);
+              }}
+            />
             {table ? (
               <div {...stylex.props(labelStyles.formGrid)}>
                 <SelectField compact label="Kolom nama tamu" id="map-name" value={mapping.nameColumn} onChange={(event) =>

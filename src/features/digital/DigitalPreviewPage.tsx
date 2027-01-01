@@ -116,7 +116,7 @@ export function DigitalPreviewPage({
           <BackLink to="/" >← Kembali ke daftar proyek</BackLink>
         </p>
         <EmptyState
-          title="Proyek tidak ditemukan di browser ini."
+          title="Proyek tidak ditemukan di browser ini"
           description={error ?? undefined}
         />
       </main>

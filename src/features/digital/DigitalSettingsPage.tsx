@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
+import { componentStyles } from '@/styles/components';
 import { useEffect, useMemo, useState } from 'react';
 import {
   attendanceLabel,
@@ -47,7 +48,7 @@ import { listGuests } from '@/storage/guests';
 import { styles } from '@/styles/shared';
 import { digitalStyles } from '@/styles/digital';
 import { templateStyles } from '@/styles/templates';
-import { Alert, AnchorButton, BackLink, Badge, Button, Card, EmptyState, LinkButton, PageHeader, TextField } from '@/components';
+import { Alert, AnchorButton, BackLink, Badge, Button, Card, CheckboxField, EmptyState, LinkButton, PageHeader, TextField, UploadField } from '@/components';
 
 const SECTION_LABELS: { key: keyof DigitalSections; label: string; hint: string }[] = [
   { key: 'gallery', label: 'Galeri foto', hint: 'Foto-foto pilihan tampil di halaman tamu.' },
@@ -321,7 +322,7 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
         <p>
           <BackLink to="/" >← Kembali ke daftar proyek</BackLink>
         </p>
-        <EmptyState title="Proyek tidak ditemukan." />
+        <EmptyState title="Proyek tidak ditemukan" />
       </main>
     );
   }
@@ -354,7 +355,7 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
         }
       />
       {error ? <Alert variant="error">{error}</Alert> : null}
-      {message ? <Alert variant="warning">{message}</Alert> : null}
+      {message ? <Alert variant="success">{message}</Alert> : null}
 
       <Card title="Bagian yang Tampil">
         <p {...stylex.props(digitalStyles.sectionText)}>
@@ -365,6 +366,7 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
             <label key={item.key} {...stylex.props(digitalStyles.checkRow)}>
               <input
                 type="checkbox"
+                        {...stylex.props(componentStyles.checkbox)}
                 checked={settings.sections[item.key]}
                 onChange={(event) =>
                   void updateSettings({
@@ -388,16 +390,13 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
           Unggah foto pilihan; foto diperkecil otomatis agar halaman tamu ringan dan ikut
           file cadangan.
         </p>
-        <input
-          type="file"
+        <UploadField
+          label="Foto galeri"
+          buttonLabel="Pilih Foto"
           accept="image/*"
           multiple
-          aria-label="Unggah foto galeri"
           disabled={busy === 'galeri'}
-          onChange={(event) => {
-            void handleGalleryFiles(event.target.files);
-            event.target.value = '';
-          }}
+          onFiles={(files) => void handleGalleryFiles(files)}
         />
         {settings.galleryAssetIds.length > 0 ? (
           <div {...stylex.props(digitalStyles.thumbGrid)}>
@@ -495,19 +494,13 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
             Tambah Rekening
           </Button>
         </div>
-        <label {...stylex.props(styles.field)}>
-          <span {...stylex.props(styles.fieldLabel)}>Gambar QRIS (boleh kosong)</span>
-          <input
-            type="file"
-            accept="image/*"
-            aria-label="Unggah gambar QRIS"
-            disabled={busy === 'qris'}
-            onChange={(event) => {
-              void handleQrisFile(event.target.files?.[0]);
-              event.target.value = '';
-            }}
-          />
-        </label>
+        <UploadField
+          label="Gambar QRIS (boleh kosong)"
+          buttonLabel="Pilih Gambar QRIS"
+          accept="image/*"
+          disabled={busy === 'qris'}
+          onFiles={(files) => void handleQrisFile(files?.[0])}
+        />
         {qrisAsset ? (
           <>
             <img src={qrisAsset.dataUrl} alt="Gambar QRIS tersimpan" {...stylex.props(digitalStyles.qrisImage)} />
@@ -535,15 +528,12 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
           CetakUndang tidak menyediakan musik berhak cipta bawaan. Musik mulai sesudah tamu
           menekan Buka Undangan dan bisa dibisukan.
         </p>
-        <input
-          type="file"
+        <UploadField
+          label="Musik latar"
+          buttonLabel="Pilih Musik"
           accept="audio/*"
-          aria-label="Unggah musik latar"
           disabled={busy === 'musik'}
-          onChange={(event) => {
-            void handleMusicFile(event.target.files?.[0]);
-            event.target.value = '';
-          }}
+          onFiles={(files) => void handleMusicFile(files?.[0])}
         />
         {musicAsset ? (
           <>

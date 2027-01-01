@@ -11,5 +11,8 @@ export const colors = stylex.defineVars({
   danger: '#b3261e',
   warningBg: '#fdf3e0',
   warningBorder: '#e8cf9f',
+  successBg: '#e6f2e4',
+  successBorder: '#a9cfa4',
+  successText: '#2e5b2a',
   backdrop: 'rgba(41, 32, 25, 0.45)',
 });

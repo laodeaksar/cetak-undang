@@ -73,7 +73,7 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
     return (
       <main {...stylex.props(styles.page)}>
         <EmptyState
-          title="Proyek tidak ditemukan."
+          title="Proyek tidak ditemukan"
           action={<BackLink to="/">← Kembali ke daftar proyek</BackLink>}
         />
       </main>
@@ -143,7 +143,7 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
 
       {templates.length === 0 ? (
         <EmptyState
-          title="Tidak ada template yang cocok."
+          title="Tidak ada template yang cocok"
           description="Coba longgarkan filter gaya atau warna."
         />
       ) : (
@@ -177,7 +177,7 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
                   >
                     Pratinjau
                   </Button>
-                  <Button variant="primary" size="sm"
+                  <Button size="sm"
                     
                     disabled={!sameEvent}
                     title={
