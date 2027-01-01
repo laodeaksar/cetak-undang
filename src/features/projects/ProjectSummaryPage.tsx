@@ -48,6 +48,12 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
     [mounted, projectId],
     undefined,
   );
+  const assets = useLiveQuery(
+    async () =>
+      mounted ? await db.assets.where('projectId').equals(projectId).toArray() : undefined,
+    [mounted, projectId],
+    undefined,
+  );
 
   function handleNameChange(value: string) {
     setNameDraft(value);
@@ -135,6 +141,13 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
               Galeri Template
             </Link>
             <Link
+              to="/proyek/$id/editor"
+              params={{ id: project.id }}
+              {...stylex.props(styles.button)}
+            >
+              Editor Desain
+            </Link>
+            <Link
               to="/proyek/$id/data"
               params={{ id: project.id }}
               {...stylex.props(styles.button)}
@@ -157,7 +170,7 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
             </Link>
           </div>
           <p>
-            Editor desain dan undangan digital dibangun pada tahap berikutnya.
+            Ekspor undangan dan undangan digital dibangun pada tahap berikutnya.
           </p>
 
           <h2 {...stylex.props(templateStyles.formSectionTitle)}>Pratinjau Halaman Undangan</h2>
@@ -179,6 +192,9 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
                         ...element,
                         props: element.props as ElementProps,
                       }))}
+                      assetsById={
+                        new Map((assets ?? []).map((asset) => [asset.id, asset.dataUrl]))
+                      }
                       widthPx={250}
                     />
                     <figcaption {...stylex.props(templateStyles.previewCaption)}>

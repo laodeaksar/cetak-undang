@@ -9,6 +9,7 @@ export interface PreviewElement {
   widthMm: number;
   heightMm: number;
   layer: number;
+  rotation?: number;
   props: ElementProps;
 }
 
@@ -108,12 +109,15 @@ export function PagePreview({
   paperHeightMm,
   backgroundColor,
   elements,
+  assetsById,
   widthPx,
 }: {
   paperWidthMm: number;
   paperHeightMm: number;
   backgroundColor: string;
   elements: PreviewElement[];
+  /** Foto hasil editor: id aset -> data URL. */
+  assetsById?: Map<string, string>;
   widthPx: number;
 }) {
   const scale = widthPx / paperWidthMm;
@@ -134,7 +138,50 @@ export function PagePreview({
           top: element.yMm * scale,
           width: element.widthMm * scale,
           height: element.heightMm * scale,
+          transform: element.rotation ? `rotate(${element.rotation}deg)` : undefined,
         };
+        if (element.kind === 'gambar' || element.kind === 'qr') {
+          const src =
+            element.kind === 'qr'
+              ? props.qrDataUrl
+              : props.assetId
+                ? assetsById?.get(props.assetId)
+                : undefined;
+          const frame = props.frame ?? 'kotak';
+          return (
+            <div
+              key={index}
+              {...stylex.props(templateStyles.previewElement)}
+              style={{
+                ...base,
+                overflow: 'hidden',
+                backgroundColor: element.kind === 'qr' ? '#ffffff' : '#e8ded2',
+                borderRadius:
+                  element.kind === 'gambar' && frame === 'lingkaran'
+                    ? '50%'
+                    : element.kind === 'gambar' && frame === 'lengkung'
+                      ? '18%'
+                      : undefined,
+              }}
+            >
+              {src ? (
+                <img
+                  src={src}
+                  alt=""
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    transform:
+                      element.kind === 'gambar' && (props.cropZoom ?? 1) > 1
+                        ? `scale(${props.cropZoom}) translate(${-(props.cropOffsetX ?? 0) / 2}%, ${-(props.cropOffsetY ?? 0) / 2}%)`
+                        : undefined,
+                  }}
+                />
+              ) : null}
+            </div>
+          );
+        }
         if (element.kind === 'teks') {
           return (
             <div
@@ -181,7 +228,10 @@ export function PagePreview({
                   ? `${Math.max(1, (props.strokeWidthMm ?? 0.3) * scale)}px solid ${props.stroke ?? 'transparent'}`
                   : undefined,
               borderRadius: shape === 'lingkaran' ? '50%' : undefined,
-              transform: shape === 'belah-ketupat' ? 'rotate(45deg)' : undefined,
+              transform:
+                shape === 'belah-ketupat'
+                  ? `rotate(${45 + (element.rotation ?? 0)}deg)`
+                  : base.transform,
             }}
           />
         );

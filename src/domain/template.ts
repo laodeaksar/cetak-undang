@@ -38,6 +38,17 @@ export interface ElementProps {
   fill?: string;
   stroke?: string;
   strokeWidthMm?: number;
+  /** Foto: id aset di tabel assets. */
+  assetId?: string;
+  /** Foto: bentuk bingkai. */
+  frame?: 'kotak' | 'lingkaran' | 'lengkung';
+  /** Foto: potong sederhana; zoom >= 1, geser -50..50 persen. */
+  cropZoom?: number;
+  cropOffsetX?: number;
+  cropOffsetY?: number;
+  /** QR: isi kode (tautan peta) dan gambar hasil buatnya. */
+  qrValue?: string;
+  qrDataUrl?: string;
 }
 
 export interface TemplateElementDef {
