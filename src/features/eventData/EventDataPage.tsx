@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import * as stylex from '@stylexjs/stylex';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
@@ -14,6 +13,7 @@ import { db } from '@/storage/db';
 import { updateEventData } from '@/storage/design';
 import { styles } from '@/styles/shared';
 import { templateStyles } from '@/styles/templates';
+import { BackLink, EmptyState, PageHeader, SelectField, TextAreaField, TextField } from '@/components';
 
 type FieldKind = 'text' | 'date' | 'time' | 'textarea' | 'checkbox' | 'timezone';
 
@@ -182,10 +182,10 @@ export function EventDataPage({ projectId }: { projectId: string }) {
   if (project === null) {
     return (
       <main {...stylex.props(styles.page)}>
-        <div {...stylex.props(styles.emptyState)}>
-          <p><strong>Proyek tidak ditemukan.</strong></p>
-          <p><Link to="/" {...stylex.props(styles.link)}>← Kembali ke daftar proyek</Link></p>
-        </div>
+        <EmptyState
+          title="Proyek tidak ditemukan."
+          action={<BackLink to="/">← Kembali ke daftar proyek</BackLink>}
+        />
       </main>
     );
   }
@@ -199,25 +199,26 @@ export function EventDataPage({ projectId }: { projectId: string }) {
   return (
     <main {...stylex.props(styles.page)}>
       <p>
-        <Link to="/proyek/$id" params={{ id: project.id }} {...stylex.props(styles.link)}>
+        <BackLink to="/proyek/$id" params={{ id: project.id }} >
           ← Kembali ke ringkasan proyek
-        </Link>
+        </BackLink>
       </p>
-      <div {...stylex.props(styles.appHeader)}>
-        <h1 {...stylex.props(styles.appTitle)}>Data Acara</h1>
-        <span {...stylex.props(styles.spacer)} />
-        <span {...stylex.props(styles.saveStatus)} role="status">
-          {saveState === 'saving'
-            ? 'Menyimpan…'
-            : saveState === 'saved'
-              ? 'Tersimpan otomatis'
-              : 'Tersimpan otomatis di browser ini'}
-        </span>
-      </div>
-      <p {...stylex.props(styles.tagline)}>
-        Proyek {project.name} · {eventTypeLabel(project.eventType)}. Isian ini otomatis
-        mengisi teks template di semua halaman; teks yang ditimpa manual tidak ikut berubah.
-      </p>
+      <PageHeader
+        title="Data Acara"
+        description={`Proyek ${project.name} · ${eventTypeLabel(project.eventType)}. Isian ini otomatis mengisi teks template di semua halaman; teks yang ditimpa manual tidak ikut berubah.`}
+        actions={
+          <>
+            <span {...stylex.props(styles.spacer)} />
+            <span {...stylex.props(styles.saveStatus)} role="status">
+              {saveState === 'saving'
+                ? 'Menyimpan…'
+                : saveState === 'saved'
+                  ? 'Tersimpan otomatis'
+                  : 'Tersimpan otomatis di browser ini'}
+            </span>
+          </>
+        }
+      />
 
       {sectionsFor(project.eventType).map((section) => (
         <section key={section.title} {...stylex.props(templateStyles.formSection)}>
@@ -243,52 +244,52 @@ export function EventDataPage({ projectId }: { projectId: string }) {
                   </div>
                 );
               }
+              const helperText =
+                field.kind === 'date' && typeof value === 'string' && value
+                  ? `${formatTanggalIndonesia(value)}${
+                      showHijriah && formatTanggalHijriah(value)
+                        ? ` · ${formatTanggalHijriah(value)}`
+                        : ''
+                    }`
+                  : undefined;
               return (
                 <div
                   key={field.key}
-                  {...stylex.props(styles.field)}
                   style={field.wide ? { gridColumn: '1 / -1' } : undefined}
                 >
-                  <label htmlFor={fieldId} {...stylex.props(styles.fieldLabel)}>
-                    {field.label}
-                  </label>
                   {field.kind === 'textarea' ? (
-                    <textarea
+                    <TextAreaField
+                      compact
+                      label={field.label}
                       id={fieldId}
-                      {...stylex.props(templateStyles.textarea)}
                       rows={field.key === 'address' ? 2 : 4}
                       value={typeof value === 'string' ? value : ''}
                       onChange={(event) => handleChange(field.key, event.target.value)}
                     />
                   ) : field.kind === 'timezone' ? (
-                    <select
+                    <SelectField
+                      compact
+                      label={field.label}
                       id={fieldId}
-                      {...stylex.props(templateStyles.select)}
                       value={typeof value === 'string' ? value : 'WITA'}
                       onChange={(event) => handleChange(field.key, event.target.value)}
                     >
                       {TIME_ZONES.map((zone) => (
                         <option key={zone} value={zone}>{zone}</option>
                       ))}
-                    </select>
+                    </SelectField>
                   ) : (
-                    <input
+                    <TextField
+                      compact
+                      label={field.label}
                       id={fieldId}
-                      {...stylex.props(styles.input, templateStyles.fullInput)}
                       type={field.kind}
                       placeholder={field.placeholder}
+                      helperText={helperText}
                       value={typeof value === 'string' ? value : ''}
                       onChange={(event) => handleChange(field.key, event.target.value)}
                     />
                   )}
-                  {field.kind === 'date' && typeof value === 'string' && value ? (
-                    <span {...stylex.props(styles.meta)}>
-                      {formatTanggalIndonesia(value)}
-                      {showHijriah && formatTanggalHijriah(value)
-                        ? ` · ${formatTanggalHijriah(value)}`
-                        : ''}
-                    </span>
-                  ) : null}
                 </div>
               );
             })}

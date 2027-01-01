@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import * as stylex from '@stylexjs/stylex';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Group, Layer, Line, Rect, Stage, Transformer } from 'react-konva';
@@ -37,6 +36,7 @@ import { styles } from '@/styles/shared';
 import { editorStyles } from '@/styles/editor';
 import { FONT_DEFS } from '@/export/fonts';
 import { CanvasElement } from './CanvasElement';
+import { Alert, BackLink, Badge, Button, EmptyState, LinkButton, PageHeader, SelectField, TextAreaField, TextField } from '@/components';
 
 const PAD_MM = 6;
 const ORNAMENTS: { value: OrnamentKind; label: string }[] = [
@@ -221,11 +221,9 @@ export function EditorPage({ projectId }: { projectId: string }) {
     return (
       <main {...stylex.props(editorStyles.page)}>
         <p>
-          <Link to="/" {...stylex.props(styles.link)}>← Kembali ke daftar proyek</Link>
+          <BackLink to="/" >← Kembali ke daftar proyek</BackLink>
         </p>
-        <div {...stylex.props(styles.emptyState)}>
-          <p><strong>Proyek tidak ditemukan.</strong></p>
-        </div>
+        <EmptyState title="Proyek tidak ditemukan." />
       </main>
     );
   }
@@ -458,66 +456,61 @@ export function EditorPage({ projectId }: { projectId: string }) {
   return (
     <main {...stylex.props(editorStyles.page)}>
       <p>
-        <Link to="/proyek/$id" params={{ id: project.id }} {...stylex.props(styles.link)}>
+        <BackLink to="/proyek/$id" params={{ id: project.id }} >
           ← Kembali ke ringkasan proyek
-        </Link>
+        </BackLink>
       </p>
-      <div {...stylex.props(editorStyles.header)}>
-        <h1 {...stylex.props(editorStyles.title)}>Editor Desain</h1>
-        <span {...stylex.props(styles.meta)}>
-          {project.name} · {paper.label} ({paper.widthMm} × {paper.heightMm} mm)
-        </span>
-        <span {...stylex.props(styles.spacer)} />
-        <Link
-          to="/proyek/$id/ekspor"
-          params={{ id: project.id }}
-          {...stylex.props(styles.button, styles.buttonSmall)}
-        >
-          Ekspor Undangan
-        </Link>
-        <span {...stylex.props(styles.saveStatus)} role="status">
-          {saveState === 'saving'
-            ? 'Menyimpan…'
-            : saveState === 'saved'
-              ? 'Tersimpan otomatis'
-              : 'Tersimpan otomatis di browser ini'}
-        </span>
-      </div>
+      <PageHeader
+        title="Editor Desain"
+        actions={
+          <>
+            <span {...stylex.props(styles.meta)}>
+              {project.name} · {paper.label} ({paper.widthMm} × {paper.heightMm} mm)
+            </span>
+            <span {...stylex.props(styles.spacer)} />
+            <LinkButton size="sm" to="/proyek/$id/ekspor" params={{ id: project.id }}>
+              Ekspor Undangan
+            </LinkButton>
+            <span {...stylex.props(styles.saveStatus)} role="status">
+              {saveState === 'saving'
+                ? 'Menyimpan…'
+                : saveState === 'saved'
+                  ? 'Tersimpan otomatis'
+                  : 'Tersimpan otomatis di browser ini'}
+            </span>
+          </>
+        }
+      />
 
-      {message ? <p {...stylex.props(styles.warning)}>{message}</p> : null}
+      {message ? <Alert variant="warning">{message}</Alert> : null}
 
       {pages.length === 0 ? (
-        <div {...stylex.props(styles.emptyState)}>
-          <p><strong>Belum ada halaman desain.</strong></p>
-          <p>Pilih template dulu, atau mulai dari halaman kosong.</p>
-          <div {...stylex.props(styles.toolbar)}>
-            <Link
-              to="/proyek/$id/template"
-              params={{ id: project.id }}
-              {...stylex.props(styles.button, styles.buttonPrimary)}
-            >
-              Galeri Template
-            </Link>
-            <button type="button" {...stylex.props(styles.button)} onClick={() => void handleAddPage()}>
-              Buat Halaman Kosong
-            </button>
-          </div>
-        </div>
+        <EmptyState
+          title="Belum ada halaman desain."
+          description="Pilih template dulu, atau mulai dari halaman kosong."
+          action={
+            <>
+              <LinkButton variant="primary" to="/proyek/$id/template" params={{ id: project.id }}>
+                Galeri Template
+              </LinkButton>
+              <Button onClick={() => void handleAddPage()}>Buat Halaman Kosong</Button>
+            </>
+          }
+        />
       ) : (
         <>
           <div {...stylex.props(editorStyles.toolbar)}>
             <div {...stylex.props(editorStyles.toolbarGroup)}>
               <span {...stylex.props(editorStyles.toolbarLabel)}>Tambah</span>
-              <button type="button" {...stylex.props(styles.button, styles.buttonSmall)} onClick={addText}>
+              <Button size="sm"  onClick={addText}>
                 Teks
-              </button>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonSmall)}
+              </Button>
+              <Button size="sm"
+                
                 onClick={() => photoInputRef.current?.click()}
               >
                 Foto
-              </button>
+              </Button>
               <input
                 ref={photoInputRef}
                 type="file"
@@ -530,15 +523,15 @@ export function EditorPage({ projectId }: { projectId: string }) {
                   if (file) void handlePhoto(file);
                 }}
               />
-              <button type="button" {...stylex.props(styles.button, styles.buttonSmall)} onClick={() => addShape('garis')}>
+              <Button size="sm"  onClick={() => addShape('garis')}>
                 Garis
-              </button>
-              <button type="button" {...stylex.props(styles.button, styles.buttonSmall)} onClick={() => addShape('kotak')}>
+              </Button>
+              <Button size="sm"  onClick={() => addShape('kotak')}>
                 Kotak
-              </button>
-              <button type="button" {...stylex.props(styles.button, styles.buttonSmall)} onClick={() => addShape('lingkaran')}>
+              </Button>
+              <Button size="sm"  onClick={() => addShape('lingkaran')}>
                 Lingkaran
-              </button>
+              </Button>
               <select
                 aria-label="Pilih ornamen"
                 value={ornamentKind}
@@ -550,61 +543,55 @@ export function EditorPage({ projectId }: { projectId: string }) {
                   <option key={item.value} value={item.value}>{item.label}</option>
                 ))}
               </select>
-              <button type="button" {...stylex.props(styles.button, styles.buttonSmall)} onClick={addOrnament}>
+              <Button size="sm"  onClick={addOrnament}>
                 Ornamen
-              </button>
-              <button type="button" {...stylex.props(styles.button, styles.buttonSmall)} onClick={() => void addQr()}>
+              </Button>
+              <Button size="sm"  onClick={() => void addQr()}>
                 QR Peta
-              </button>
+              </Button>
             </div>
             <div {...stylex.props(editorStyles.toolbarGroup)}>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonSmall)}
+              <Button size="sm"
+                
                 disabled={history.past.length === 0}
                 onClick={doUndo}
               >
                 Urungkan
-              </button>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonSmall)}
+              </Button>
+              <Button size="sm"
+                
                 disabled={history.future.length === 0}
                 onClick={doRedo}
               >
                 Ulangi
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button size="sm"
                 aria-label="Perkecil tampilan"
-                {...stylex.props(styles.button, styles.buttonSmall)}
+                
                 onClick={() => setZoom((value) => Math.max(0.4, round2(value - 0.2)))}
               >
                 −
-              </button>
+              </Button>
               <span {...stylex.props(editorStyles.zoomValue)}>{Math.round(zoom * 100)}%</span>
-              <button
-                type="button"
+              <Button size="sm"
                 aria-label="Perbesar tampilan"
-                {...stylex.props(styles.button, styles.buttonSmall)}
+                
                 onClick={() => setZoom((value) => Math.min(3, round2(value + 0.2)))}
               >
                 +
-              </button>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonSmall)}
+              </Button>
+              <Button size="sm"
+                
                 onClick={() => setZoom(1)}
               >
                 Pas Layar
-              </button>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonSmall)}
+              </Button>
+              <Button size="sm"
+                
                 onClick={() => setPanelOpen((open) => !open)}
               >
                 {panelOpen ? 'Tutup Panel' : 'Panel Properti'}
-              </button>
+              </Button>
               <label {...stylex.props(editorStyles.checkRow)} style={{ marginBottom: 0 }}>
                 <input
                   type="checkbox"
@@ -768,13 +755,12 @@ export function EditorPage({ projectId }: { projectId: string }) {
                     {page.name}
                   </button>
                 ))}
-                <button
-                  type="button"
-                  {...stylex.props(styles.button, styles.buttonSmall)}
+                <Button size="sm"
+                  
                   onClick={() => void handleAddPage()}
                 >
                   + Halaman
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -799,9 +785,9 @@ export function EditorPage({ projectId }: { projectId: string }) {
                             : 'Bentuk'}
                   </h2>
                   {selectedProps.fieldKey ? (
-                    <span {...stylex.props(editorStyles.badge)}>
+                    <Badge variant={selectedProps.manualOverride ? 'warning' : 'neutral'}>
                       {selectedProps.manualOverride ? 'Diubah manual' : 'Isian otomatis'}
-                    </span>
+                    </Badge>
                   ) : null}
                   {selected.locked ? (
                     <p {...stylex.props(editorStyles.panelHint)}>
@@ -811,29 +797,23 @@ export function EditorPage({ projectId }: { projectId: string }) {
 
                   {selected.kind === 'teks' ? (
                     <>
-                      <div {...stylex.props(editorStyles.field)}>
-                        <label htmlFor="el-text" {...stylex.props(editorStyles.fieldLabel)}>
-                          Isi teks
-                        </label>
-                        <textarea
-                          id="el-text"
-                          rows={3}
-                          {...stylex.props(editorStyles.textarea)}
-                          value={selectedProps.text ?? ''}
-                          onChange={(event) =>
-                            updateElement(selected.id, {}, {
-                              text: event.target.value,
-                              manualOverride: selectedProps.fieldKey
-                                ? true
-                                : selectedProps.manualOverride,
-                            })
-                          }
-                        />
-                      </div>
+                      <TextAreaField
+                        label="Isi teks"
+                        id="el-text"
+                        rows={3}
+                        value={selectedProps.text ?? ''}
+                        onChange={(event) =>
+                          updateElement(selected.id, {}, {
+                            text: event.target.value,
+                            manualOverride: selectedProps.fieldKey
+                              ? true
+                              : selectedProps.manualOverride,
+                          })
+                        }
+                      />
                       {selectedProps.fieldKey && selectedProps.manualOverride ? (
-                        <button
-                          type="button"
-                          {...stylex.props(styles.button, styles.buttonSmall)}
+                        <Button size="sm"
+                          
                           onClick={() =>
                             void resetElementText(db, project.id, selected.id).then(async () => {
                               const design = await getProjectDesign(db, projectId);
@@ -842,16 +822,14 @@ export function EditorPage({ projectId }: { projectId: string }) {
                           }
                         >
                           Kembalikan Otomatis
-                        </button>
+                        </Button>
                       ) : null}
                       <div {...stylex.props(editorStyles.row)}>
-                        <div {...stylex.props(editorStyles.field, editorStyles.rowField)}>
-                          <label htmlFor="el-font" {...stylex.props(editorStyles.fieldLabel)}>
-                            Font
-                          </label>
-                          <select
+                        <div {...stylex.props(editorStyles.rowField)}>
+                          <SelectField
+                            compact
+                            label="Font"
                             id="el-font"
-                            {...stylex.props(editorStyles.input)}
                             value={selectedProps.fontFamily ?? 'serif'}
                             onChange={(event) =>
                               updateElement(selected.id, {}, {
@@ -864,7 +842,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
                                 {def.label}
                               </option>
                             ))}
-                          </select>
+                          </SelectField>
                         </div>
                         <div {...stylex.props(editorStyles.field, editorStyles.rowField)}>
                           <label htmlFor="el-font-size" {...stylex.props(editorStyles.fieldLabel)}>
@@ -1039,25 +1017,20 @@ export function EditorPage({ projectId }: { projectId: string }) {
 
                   {selected.kind === 'gambar' ? (
                     <>
-                      <div {...stylex.props(editorStyles.field)}>
-                        <label htmlFor="el-frame" {...stylex.props(editorStyles.fieldLabel)}>
-                          Bingkai foto
-                        </label>
-                        <select
-                          id="el-frame"
-                          {...stylex.props(editorStyles.input)}
-                          value={selectedProps.frame ?? 'kotak'}
-                          onChange={(event) =>
-                            updateElement(selected.id, {}, {
-                              frame: event.target.value as ElementProps['frame'],
-                            })
-                          }
-                        >
-                          <option value="kotak">Kotak</option>
-                          <option value="lingkaran">Lingkaran</option>
-                          <option value="lengkung">Lengkung</option>
-                        </select>
-                      </div>
+                      <SelectField
+                        label="Bingkai foto"
+                        id="el-frame"
+                        value={selectedProps.frame ?? 'kotak'}
+                        onChange={(event) =>
+                          updateElement(selected.id, {}, {
+                            frame: event.target.value as ElementProps['frame'],
+                          })
+                        }
+                      >
+                        <option value="kotak">Kotak</option>
+                        <option value="lingkaran">Lingkaran</option>
+                        <option value="lengkung">Lengkung</option>
+                      </SelectField>
                       <div {...stylex.props(editorStyles.field)}>
                         <label htmlFor="el-crop-zoom" {...stylex.props(editorStyles.fieldLabel)}>
                           Potong: perbesar ({(selectedProps.cropZoom ?? 1).toFixed(1)}×)
@@ -1118,15 +1091,11 @@ export function EditorPage({ projectId }: { projectId: string }) {
                   ) : null}
 
                   {selected.kind === 'qr' ? (
-                    <div {...stylex.props(editorStyles.field)}>
-                      <label htmlFor="el-qr" {...stylex.props(editorStyles.fieldLabel)}>
-                        Isi kode QR (tautan peta)
-                      </label>
-                      <input
-                        id="el-qr"
-                        type="url"
-                        {...stylex.props(editorStyles.input)}
-                        value={selectedProps.qrValue ?? ''}
+                    <TextField
+                      label="Isi kode QR (tautan peta)"
+                      id="el-qr"
+                      type="url"
+                      value={selectedProps.qrValue ?? ''}
                         onChange={(event) => {
                           const value = event.target.value;
                           updateElement(selected.id, {}, { qrValue: value });
@@ -1137,8 +1106,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
                             );
                           }
                         }}
-                      />
-                    </div>
+                    />
                   ) : null}
 
                   <div {...stylex.props(editorStyles.row)}>
@@ -1172,9 +1140,8 @@ export function EditorPage({ projectId }: { projectId: string }) {
                   </div>
 
                   <div {...stylex.props(editorStyles.toolbar)}>
-                    <button
-                      type="button"
-                      {...stylex.props(styles.button, styles.buttonSmall)}
+                    <Button size="sm"
+                      
                       onClick={() =>
                         commit(
                           elements.map((element) =>
@@ -1186,33 +1153,29 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       }
                     >
                       Ratakan ke Tengah
-                    </button>
-                    <button
-                      type="button"
-                      {...stylex.props(styles.button, styles.buttonSmall)}
+                    </Button>
+                    <Button size="sm"
+                      
                       onClick={() => commit(moveLayer(elements, selected.id, 'depan'))}
                     >
                       Lapisan ke Depan
-                    </button>
-                    <button
-                      type="button"
-                      {...stylex.props(styles.button, styles.buttonSmall)}
+                    </Button>
+                    <Button size="sm"
+                      
                       onClick={() => commit(moveLayer(elements, selected.id, 'belakang'))}
                     >
                       Lapisan ke Belakang
-                    </button>
-                    <button
-                      type="button"
-                      {...stylex.props(styles.button, styles.buttonSmall)}
+                    </Button>
+                    <Button size="sm"
+                      
                       onClick={() =>
                         updateElement(selected.id, { locked: !selected.locked })
                       }
                     >
                       {selected.locked ? 'Buka Kunci' : 'Kunci Elemen'}
-                    </button>
-                    <button
-                      type="button"
-                      {...stylex.props(styles.button, styles.buttonSmall)}
+                    </Button>
+                    <Button size="sm"
+                      
                       onClick={() => {
                         const copy = duplicateElement(
                           selected,
@@ -1224,17 +1187,16 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       }}
                     >
                       Duplikat
-                    </button>
-                    <button
-                      type="button"
-                      {...stylex.props(styles.button, styles.buttonSmall, styles.buttonDanger)}
+                    </Button>
+                    <Button variant="danger" size="sm"
+                      
                       onClick={() => {
                         commit(elements.filter((element) => element.id !== selected.id));
                         setSelectedId(null);
                       }}
                     >
                       Hapus Elemen
-                    </button>
+                    </Button>
                   </div>
                 </>
               ) : (
@@ -1249,26 +1211,21 @@ export function EditorPage({ projectId }: { projectId: string }) {
                   </p>
                   {activePage ? (
                     <>
-                      <div {...stylex.props(editorStyles.field)}>
-                        <label htmlFor="page-name" {...stylex.props(editorStyles.fieldLabel)}>
-                          Nama halaman
-                        </label>
-                        <input
-                          id="page-name"
-                          type="text"
-                          {...stylex.props(editorStyles.input)}
-                          value={activePage.name}
-                          onChange={(event) => {
-                            const name = event.target.value;
-                            setPages((list) =>
-                              list.map((page) =>
-                                page.id === activePage.id ? { ...page, name } : page,
-                              ),
-                            );
-                            void renamePage(db, activePage.id, name);
-                          }}
-                        />
-                      </div>
+                      <TextField
+                        label="Nama halaman"
+                        id="page-name"
+                        type="text"
+                        value={activePage.name}
+                        onChange={(event) => {
+                          const name = event.target.value;
+                          setPages((list) =>
+                            list.map((page) =>
+                              page.id === activePage.id ? { ...page, name } : page,
+                            ),
+                          );
+                          void renamePage(db, activePage.id, name);
+                        }}
+                      />
                       <div {...stylex.props(editorStyles.field)}>
                         <label htmlFor="page-bg" {...stylex.props(editorStyles.fieldLabel)}>
                           Warna latar halaman
@@ -1292,27 +1249,24 @@ export function EditorPage({ projectId }: { projectId: string }) {
                         />
                       </div>
                       <div {...stylex.props(editorStyles.toolbar)}>
-                        <button
-                          type="button"
-                          {...stylex.props(styles.button, styles.buttonSmall)}
+                        <Button size="sm"
+                          
                           onClick={() => void handleMovePage('sebelum')}
                         >
                           Geser Halaman ke Depan
-                        </button>
-                        <button
-                          type="button"
-                          {...stylex.props(styles.button, styles.buttonSmall)}
+                        </Button>
+                        <Button size="sm"
+                          
                           onClick={() => void handleMovePage('sesudah')}
                         >
                           Geser Halaman ke Belakang
-                        </button>
-                        <button
-                          type="button"
-                          {...stylex.props(styles.button, styles.buttonSmall, styles.buttonDanger)}
+                        </Button>
+                        <Button variant="danger" size="sm"
+                          
                           onClick={() => void handleDeletePage()}
                         >
                           Hapus Halaman
-                        </button>
+                        </Button>
                       </div>
                     </>
                   ) : null}

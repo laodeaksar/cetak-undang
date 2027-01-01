@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import * as stylex from '@stylexjs/stylex';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -32,6 +31,7 @@ import {
 } from '@/storage/labels';
 import { labelStyles } from '@/styles/labels';
 import { styles } from '@/styles/shared';
+import { Alert, BackLink, Button, Card, EmptyState, LinkButton, PageHeader, SelectField, TextField } from '@/components';
 
 type PrintSelection = 'all' | 'page' | 'unprinted';
 
@@ -204,11 +204,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
   if (project === null) {
     return (
       <main {...stylex.props(styles.page)}>
-        <div {...stylex.props(styles.emptyState)}>
-          <p>
-            <strong>Proyek tidak ditemukan.</strong>
-          </p>
-        </div>
+        <EmptyState title="Proyek tidak ditemukan." />
       </main>
     );
   }
@@ -229,16 +225,14 @@ export function LabelPage({ projectId }: { projectId: string }) {
     onChange: (value: number) => void,
     step = 0.5,
   ) => (
-    <div {...stylex.props(labelStyles.field)}>
-      <label {...stylex.props(labelStyles.fieldLabel)}>{label}</label>
-      <input
-        {...stylex.props(styles.input)}
-        type="number"
-        step={step}
-        value={Number.isFinite(value) ? value : ''}
-        onChange={(event) => onChange(Number(event.target.value))}
-      />
-    </div>
+    <TextField
+      compact
+      label={label}
+      type="number"
+      step={step}
+      value={Number.isFinite(value) ? value : ''}
+      onChange={(event) => onChange(Number(event.target.value))}
+    />
   );
 
   return (
@@ -249,30 +243,32 @@ export function LabelPage({ projectId }: { projectId: string }) {
         }}
       />
       <p>
-        <Link to="/proyek/$id" params={{ id: projectId }} {...stylex.props(styles.link)}>
+        <BackLink to="/proyek/$id" params={{ id: projectId }} >
           ← Kembali ke ringkasan proyek
-        </Link>
+        </BackLink>
       </p>
-      <div {...stylex.props(styles.appHeader)}>
-        <h1 {...stylex.props(styles.appTitle)}>Cetak Label Tamu</h1>
-        <span {...stylex.props(styles.spacer)} />
-        <span {...stylex.props(styles.saveStatus)} role="status">
-          {guests.length} tamu · {labelsPerSheet(geometry)} label per lembar ·{' '}
-          {sheets.length} lembar
-        </span>
-        <p {...stylex.props(styles.tagline)}>
-          Proyek {project.name}. Pratinjau di bawah persis posisi stiker pada lembar.
-        </p>
-      </div>
+      <PageHeader
+        title="Cetak Label Tamu"
+        description={`Proyek ${project.name}. Pratinjau di bawah persis posisi stiker pada lembar.`}
+        actions={
+          <>
+            <span {...stylex.props(styles.spacer)} />
+            <span {...stylex.props(styles.saveStatus)} role="status">
+              {guests.length} tamu · {labelsPerSheet(geometry)} label per lembar ·{' '}
+              {sheets.length} lembar
+            </span>
+          </>
+        }
+      />
 
       <div {...stylex.props(labelStyles.navRow)}>
-        <Link
+        <LinkButton
           to="/proyek/$id/tamu"
           params={{ id: projectId }}
-          {...stylex.props(styles.button)}
+          
         >
           Kelola Daftar Tamu
-        </Link>
+        </LinkButton>
       </div>
 
       {notice ? (
@@ -281,17 +277,17 @@ export function LabelPage({ projectId }: { projectId: string }) {
         </div>
       ) : null}
       {duplicateNames.length > 0 ? (
-        <div {...stylex.props(styles.warning)} role="alert">
+        <Alert variant="warning">
           <strong>Ada nama ganda:</strong> {duplicateNames.join(', ')}. Periksa daftar
           tamu sebelum mencetak.
-        </div>
+        </Alert>
       ) : null}
       {notFitCount > 0 ? (
-        <div {...stylex.props(styles.warning)} role="alert">
+        <Alert variant="warning">
           <strong>{notFitCount} label tidak muat</strong> walau huruf sudah dikecilkan
           maksimal, ditandai merah pada pratinjau. Pendekkan nama/alamatnya atau pakai
           label yang lebih besar.
-        </div>
+        </Alert>
       ) : null}
       {pendingPrintedIds.length > 0 ? (
         <div {...stylex.props(labelStyles.success)}>
@@ -300,9 +296,8 @@ export function LabelPage({ projectId }: { projectId: string }) {
             dicetak?
           </p>
           <div {...stylex.props(styles.toolbar)}>
-            <button
-              type="button"
-              {...stylex.props(styles.button, styles.buttonPrimary)}
+            <Button variant="primary"
+              
               onClick={() => {
                 void markGuestsPrinted(db, pendingPrintedIds).then(() => {
                   setPendingPrintedIds([]);
@@ -311,59 +306,49 @@ export function LabelPage({ projectId }: { projectId: string }) {
               }}
             >
               Ya, Tandai Sudah Dicetak
-            </button>
-            <button
-              type="button"
-              {...stylex.props(styles.button)}
+            </Button>
+            <Button
+              
               onClick={() => setPendingPrintedIds([])}
             >
               Tidak Usah
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}
 
       {guests.length === 0 ? (
-        <div {...stylex.props(styles.emptyState)}>
-          <p>
-            <strong>Belum ada tamu.</strong>
-          </p>
-          <p>Tambahkan atau impor daftar tamu dulu, lalu kembali ke halaman ini.</p>
-          <p>
-            <Link
-              to="/proyek/$id/tamu"
-              params={{ id: projectId }}
-              {...stylex.props(styles.button, styles.buttonPrimary)}
-            >
+        <EmptyState
+          title="Belum ada tamu."
+          description="Tambahkan atau impor daftar tamu dulu, lalu kembali ke halaman ini."
+          action={
+            <LinkButton variant="primary" to="/proyek/$id/tamu" params={{ id: projectId }}>
               Buka Daftar Tamu
-            </Link>
-          </p>
-        </div>
+            </LinkButton>
+          }
+        />
       ) : (
         <>
-          <section {...stylex.props(labelStyles.card)}>
-            <h2 {...stylex.props(labelStyles.cardTitle)}>Pratinjau Lembar</h2>
+          <Card title="Pratinjau Lembar">
             <div {...stylex.props(labelStyles.sheetNav)}>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonSmall)}
+              <Button size="sm"
+                
                 disabled={sheetIndex <= 0}
                 onClick={() => setSheetIndex(Math.max(0, sheetIndex - 1))}
               >
                 ← Lembar Sebelumnya
-              </button>
+              </Button>
               <span>
                 Lembar {sheets.length === 0 ? 0 : Math.min(sheetIndex + 1, sheets.length)}{' '}
                 dari {sheets.length}
               </span>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonSmall)}
+              <Button size="sm"
+                
                 disabled={sheetIndex >= sheets.length - 1}
                 onClick={() => setSheetIndex(Math.min(sheets.length - 1, sheetIndex + 1))}
               >
                 Lembar Berikutnya →
-              </button>
+              </Button>
             </div>
             <div {...stylex.props(labelStyles.previewWrap)}>
               {currentSheet ? (
@@ -410,18 +395,11 @@ export function LabelPage({ projectId }: { projectId: string }) {
               Kotak putus-putus adalah posisi stiker. Label bertanda merah berarti teks
               tidak muat.
             </p>
-          </section>
+          </Card>
 
-          <section {...stylex.props(labelStyles.card)}>
-            <h2 {...stylex.props(labelStyles.cardTitle)}>Cetak</h2>
+          <Card title="Cetak">
             <div {...stylex.props(labelStyles.formGrid)}>
-              <div {...stylex.props(labelStyles.field)}>
-                <label htmlFor="print-selection" {...stylex.props(labelStyles.fieldLabel)}>
-                  Yang dicetak
-                </label>
-                <select
-                  {...stylex.props(labelStyles.select)}
-                  id="print-selection"
+              <SelectField compact label="Yang dicetak" id="print-selection"
                   value={selection}
                   onChange={(event) => {
                     setSelection(event.target.value as PrintSelection);
@@ -431,15 +409,8 @@ export function LabelPage({ projectId }: { projectId: string }) {
                   <option value="all">Semua tamu</option>
                   <option value="page">Lembar yang sedang dibuka saja</option>
                   <option value="unprinted">Yang belum dicetak saja</option>
-                </select>
-              </div>
-              <div {...stylex.props(labelStyles.field)}>
-                <label htmlFor="printer-profile" {...stylex.props(labelStyles.fieldLabel)}>
-                  Profil printer (kalibrasi)
-                </label>
-                <select
-                  {...stylex.props(labelStyles.select)}
-                  id="printer-profile"
+                </SelectField>
+              <SelectField compact label="Profil printer (kalibrasi)" id="printer-profile"
                   value={settings.printerProfileId ?? ''}
                   onChange={(event) =>
                     updateSettings({
@@ -455,8 +426,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
                       {profile.correctionYMm} mm)
                     </option>
                   ))}
-                </select>
-              </div>
+                </SelectField>
               {numberField(
                 'Mulai dari posisi label ke- (1 = label pertama)',
                 settings.startPosition + 1,
@@ -478,40 +448,29 @@ export function LabelPage({ projectId }: { projectId: string }) {
               agar posisi label tidak bergeser.
             </p>
             {error ? (
-              <p {...stylex.props(labelStyles.error)} role="alert">
-                {error}
-              </p>
+              <Alert variant="error">{error}</Alert>
             ) : null}
             <div {...stylex.props(styles.toolbar)}>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonPrimary)}
+              <Button variant="primary"
+                
                 disabled={Boolean(geometryError)}
                 onClick={handlePrint}
               >
                 Cetak Langsung
-              </button>
-              <button
-                type="button"
-                {...stylex.props(styles.button)}
+              </Button>
+              <Button
+                
                 disabled={Boolean(geometryError)}
                 onClick={() => void handleDownloadPdf()}
               >
                 Unduh PDF Label
-              </button>
+              </Button>
             </div>
-          </section>
+          </Card>
 
-          <section {...stylex.props(labelStyles.card)}>
-            <h2 {...stylex.props(labelStyles.cardTitle)}>Ukuran Label dan Lembar</h2>
+          <Card title="Ukuran Label dan Lembar">
             <div {...stylex.props(labelStyles.formGrid)}>
-              <div {...stylex.props(labelStyles.field)}>
-                <label htmlFor="label-preset" {...stylex.props(labelStyles.fieldLabel)}>
-                  Preset stiker
-                </label>
-                <select
-                  {...stylex.props(labelStyles.select)}
-                  id="label-preset"
+              <SelectField compact label="Preset stiker" id="label-preset"
                   value={geometry.presetId}
                   onChange={(event) => {
                     const presetId = event.target.value;
@@ -532,8 +491,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
                     </option>
                   ))}
                   <option value="bebas">Ukuran bebas</option>
-                </select>
-              </div>
+                </SelectField>
               {numberField('Lebar label (mm)', geometry.labelWidthMm, (value) =>
                 updateSettings({
                   ...settings,
@@ -602,27 +560,18 @@ export function LabelPage({ projectId }: { projectId: string }) {
               )}
             </div>
             {geometryError ? (
-              <p {...stylex.props(labelStyles.error)} role="alert">
-                {geometryError}
-              </p>
+              <Alert variant="error">{geometryError}</Alert>
             ) : (
               <p {...stylex.props(labelStyles.hint)}>
                 Ukuran preset adalah titik awal; sesuaikan margin dan jarak dengan
                 lembar stiker yang kamu beli, karena antar merek bisa berbeda.
               </p>
             )}
-          </section>
+          </Card>
 
-          <section {...stylex.props(labelStyles.card)}>
-            <h2 {...stylex.props(labelStyles.cardTitle)}>Tampilan Label</h2>
+          <Card title="Tampilan Label">
             <div {...stylex.props(labelStyles.formGrid)}>
-              <div {...stylex.props(labelStyles.field)}>
-                <label htmlFor="opening-text" {...stylex.props(labelStyles.fieldLabel)}>
-                  Teks pembuka
-                </label>
-                <input
-                  {...stylex.props(styles.input)}
-                  id="opening-text"
+              <TextField compact label="Teks pembuka" id="opening-text"
                   type="text"
                   value={appearance.openingText}
                   onChange={(event) =>
@@ -631,15 +580,8 @@ export function LabelPage({ projectId }: { projectId: string }) {
                       appearance: { ...appearance, openingText: event.target.value },
                     })
                   }
-                />
-              </div>
-              <div {...stylex.props(labelStyles.field)}>
-                <label htmlFor="greeting-text" {...stylex.props(labelStyles.fieldLabel)}>
-                  Sapaan bawaan
-                </label>
-                <input
-                  {...stylex.props(styles.input)}
-                  id="greeting-text"
+                 />
+              <TextField compact label="Sapaan bawaan" id="greeting-text"
                   type="text"
                   value={appearance.greetingText}
                   onChange={(event) =>
@@ -648,15 +590,8 @@ export function LabelPage({ projectId }: { projectId: string }) {
                       appearance: { ...appearance, greetingText: event.target.value },
                     })
                   }
-                />
-              </div>
-              <div {...stylex.props(labelStyles.field)}>
-                <label htmlFor="label-font" {...stylex.props(labelStyles.fieldLabel)}>
-                  Font
-                </label>
-                <select
-                  {...stylex.props(labelStyles.select)}
-                  id="label-font"
+                 />
+              <SelectField compact label="Font" id="label-font"
                   value={appearance.fontId}
                   onChange={(event) =>
                     updateSettings({
@@ -673,8 +608,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
                       {item.label}
                     </option>
                   ))}
-                </select>
-              </div>
+                </SelectField>
               {numberField(
                 'Ukuran huruf nama (pt)',
                 appearance.baseFontSizePt,
@@ -685,13 +619,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
                   }),
                 0.5,
               )}
-              <div {...stylex.props(labelStyles.field)}>
-                <label htmlFor="label-align" {...stylex.props(labelStyles.fieldLabel)}>
-                  Rata teks
-                </label>
-                <select
-                  {...stylex.props(labelStyles.select)}
-                  id="label-align"
+              <SelectField compact label="Rata teks" id="label-align"
                   value={appearance.align}
                   onChange={(event) =>
                     updateSettings({
@@ -705,15 +633,8 @@ export function LabelPage({ projectId }: { projectId: string }) {
                 >
                   <option value="center">Tengah</option>
                   <option value="left">Kiri</option>
-                </select>
-              </div>
-              <div {...stylex.props(labelStyles.field)}>
-                <label htmlFor="label-frame" {...stylex.props(labelStyles.fieldLabel)}>
-                  Bingkai
-                </label>
-                <select
-                  {...stylex.props(labelStyles.select)}
-                  id="label-frame"
+                </SelectField>
+              <SelectField compact label="Bingkai" id="label-frame"
                   value={appearance.frame}
                   onChange={(event) =>
                     updateSettings({
@@ -729,8 +650,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
                   <option value="simple">Garis tunggal</option>
                   <option value="double">Garis ganda</option>
                   <option value="ornament">Garis dengan titik sudut</option>
-                </select>
-              </div>
+                </SelectField>
               <div {...stylex.props(labelStyles.field)}>
                 <label htmlFor="label-color" {...stylex.props(labelStyles.fieldLabel)}>
                   Warna teks
@@ -752,7 +672,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
             <p {...stylex.props(labelStyles.hint)}>
               Nama dan alamat yang panjang hurufnya mengecil otomatis sampai muat.
             </p>
-          </section>
+          </Card>
 
           <CalibrationSection
             profiles={profiles ?? []}
@@ -1005,8 +925,7 @@ function CalibrationSection({
   }
 
   return (
-    <section {...stylex.props(labelStyles.card)}>
-      <h2 {...stylex.props(labelStyles.cardTitle)}>Kalibrasi Printer</h2>
+    <Card title="Kalibrasi Printer">
       <p>
         Cetak lembar uji di kertas biasa, tumpuk dengan lembar stiker kosong, lalu
         lihat gesernya. Bila kotak uji terlalu ke kanan, isi koreksi mendatar negatif;
@@ -1014,71 +933,46 @@ function CalibrationSection({
         dipakai setiap mencetak dengan printer itu.
       </p>
       <div {...stylex.props(styles.toolbar)}>
-        <button type="button" {...stylex.props(styles.button)} onClick={onPrintTest}>
+        <Button  onClick={onPrintTest}>
           Cetak Lembar Uji
-        </button>
-        <button type="button" {...stylex.props(styles.button)} onClick={onDownloadTest}>
+        </Button>
+        <Button  onClick={onDownloadTest}>
           Unduh PDF Lembar Uji
-        </button>
+        </Button>
       </div>
       <div {...stylex.props(labelStyles.formGrid)}>
-        <div {...stylex.props(labelStyles.field)}>
-          <label htmlFor="profile-name" {...stylex.props(labelStyles.fieldLabel)}>
-            Nama profil printer
-          </label>
-          <input
-            {...stylex.props(styles.input)}
-            id="profile-name"
+        <TextField compact label="Nama profil printer" id="profile-name"
             type="text"
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Contoh: Epson L3210 ruang kerja"
-          />
-        </div>
-        <div {...stylex.props(labelStyles.field)}>
-          <label htmlFor="correction-x" {...stylex.props(labelStyles.fieldLabel)}>
-            Koreksi mendatar (mm, + ke kanan)
-          </label>
-          <input
-            {...stylex.props(styles.input)}
-            id="correction-x"
+           />
+        <TextField compact label="Koreksi mendatar (mm, + ke kanan)" id="correction-x"
             type="number"
             step={0.1}
             value={correctionX}
             onChange={(event) => setCorrectionX(Number(event.target.value))}
-          />
-        </div>
-        <div {...stylex.props(labelStyles.field)}>
-          <label htmlFor="correction-y" {...stylex.props(labelStyles.fieldLabel)}>
-            Koreksi menurun (mm, + ke bawah)
-          </label>
-          <input
-            {...stylex.props(styles.input)}
-            id="correction-y"
+           />
+        <TextField compact label="Koreksi menurun (mm, + ke bawah)" id="correction-y"
             type="number"
             step={0.1}
             value={correctionY}
             onChange={(event) => setCorrectionY(Number(event.target.value))}
-          />
-        </div>
+           />
       </div>
       {error ? (
-        <p {...stylex.props(labelStyles.error)} role="alert">
-          {error}
-        </p>
+        <Alert variant="error">{error}</Alert>
       ) : null}
       {message ? <p role="status">{message}</p> : null}
       <div {...stylex.props(styles.toolbar)}>
-        <button
-          type="button"
-          {...stylex.props(styles.button, styles.buttonPrimary)}
+        <Button variant="primary"
+          
           onClick={() => void handleSave()}
         >
           Simpan Profil Printer
-        </button>
-        <button
-          type="button"
-          {...stylex.props(styles.button)}
+        </Button>
+        <Button
+          
           onClick={() => {
             setEditingId(null);
             setName('');
@@ -1088,7 +982,7 @@ function CalibrationSection({
           }}
         >
           Profil Baru
-        </button>
+        </Button>
       </div>
       {profiles.length > 0 ? (
         <div>
@@ -1102,9 +996,8 @@ function CalibrationSection({
                   {activeProfile?.id === profile.id ? ' · sedang dipakai' : ''}
                 </div>
               </div>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonSmall)}
+              <Button size="sm"
+                
                 onClick={() => {
                   onSelect(profile.id);
                   setEditingId(profile.id);
@@ -1114,10 +1007,9 @@ function CalibrationSection({
                 }}
               >
                 Pakai &amp; Ubah
-              </button>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonSmall, styles.buttonDanger)}
+              </Button>
+              <Button variant="danger" size="sm"
+                
                 onClick={() => {
                   if (!window.confirm(`Hapus profil printer "${profile.name}"?`)) return;
                   void deletePrinterProfile(db, profile.id).then(() => {
@@ -1126,7 +1018,7 @@ function CalibrationSection({
                 }}
               >
                 Hapus
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -1135,6 +1027,6 @@ function CalibrationSection({
           Belum ada profil printer. Profil ikut tersimpan dalam file cadangan.
         </p>
       )}
-    </section>
+    </Card>
   );
 }

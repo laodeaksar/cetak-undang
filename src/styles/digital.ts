@@ -237,18 +237,6 @@ export const digitalStyles = stylex.create({
   wishName: { margin: 0, fontWeight: 700, overflowWrap: 'anywhere' },
   wishMeta: { margin: 0, color: colors.muted, fontSize: 13 },
   wishMessage: { marginTop: 6, marginBottom: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
-  localBadge: {
-    display: 'inline-block',
-    paddingTop: 3,
-    paddingBottom: 3,
-    paddingStart: 10,
-    paddingEnd: 10,
-    borderRadius: 999,
-    backgroundColor: colors.warningBg,
-    ...border(colors.warningBorder),
-    fontSize: 13,
-    fontWeight: 600,
-  },
   musicButton: {
     position: 'fixed',
     end: 16,
@@ -266,15 +254,6 @@ export const digitalStyles = stylex.create({
   footerNote: { textAlign: 'center', color: colors.muted, fontSize: 13, margin: 0 },
 
   /* ---------- Halaman pengaturan ---------- */
-  settingsSection: {
-    backgroundColor: colors.surface,
-    ...border(colors.border),
-    borderRadius: 14,
-    padding: 20,
-    marginTop: 16,
-    boxSizing: 'border-box',
-  },
-  sectionTitleSettings: { fontSize: 20, marginTop: 0, marginBottom: 8 },
   sectionText: { color: colors.muted, marginTop: 0, marginBottom: 14 },
   checkGrid: {
     display: 'grid',

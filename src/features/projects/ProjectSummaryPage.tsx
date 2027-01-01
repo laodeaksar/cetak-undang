@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import * as stylex from '@stylexjs/stylex';
 import { styles } from '@/styles/shared';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -11,6 +10,7 @@ import { getProjectDesign, overrideElementText, resetElementText } from '@/stora
 import { renameProject } from '@/storage/projects';
 import { findTemplate } from '@/templates/templates';
 import { templateStyles } from '@/styles/templates';
+import { BackLink, Badge, Button, Card, EmptyState, LinkButton, Modal, PageHeader, TextAreaField, TextField } from '@/components';
 
 function formatDateTime(iso: string): string {
   return new Intl.DateTimeFormat('id-ID', {
@@ -70,44 +70,40 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
   return (
     <main {...stylex.props(styles.page)}>
       <p>
-        <Link to="/" {...stylex.props(styles.link)}>← Kembali ke daftar proyek</Link>
+        <BackLink to="/" >← Kembali ke daftar proyek</BackLink>
       </p>
       {!mounted || project === undefined ? (
         <p>Memuat proyek…</p>
       ) : project === null ? (
-        <div {...stylex.props(styles.emptyState)}>
-          <p>
-            <strong>Proyek tidak ditemukan.</strong>
-          </p>
-          <p>
-            Proyek ini mungkin sudah dihapus, atau data browser ini berbeda dari
-            tempat proyek dibuat.
-          </p>
-        </div>
+        <EmptyState
+          title="Proyek tidak ditemukan."
+          description="Proyek ini mungkin sudah dihapus, atau data browser ini berbeda dari tempat proyek dibuat."
+        />
       ) : (
-        <section {...stylex.props(styles.summaryCard)}>
-          <div {...stylex.props(styles.appHeader)}>
-            <h1 {...stylex.props(styles.appTitle)}>{project.name}</h1>
-            <span {...stylex.props(styles.spacer)} />
-            <span {...stylex.props(styles.saveStatus)} role="status">
-              {saveState === 'saving'
-                ? 'Menyimpan…'
-                : saveState === 'saved'
-                  ? 'Tersimpan otomatis'
-                  : 'Tersimpan otomatis di browser ini'}
-            </span>
-          </div>
-          <div {...stylex.props(styles.summaryField)}>
-            <label htmlFor="summary-name" {...stylex.props(styles.fieldLabel)}>
-              Nama proyek
-            </label>
-            <input {...stylex.props(styles.input)}
-              id="summary-name"
-              type="text"
-              value={nameDraft ?? project.name}
-              onChange={(event) => handleNameChange(event.target.value)}
-            />
-          </div>
+        <Card>
+          <PageHeader
+            title={project.name}
+            actions={
+              <>
+                <span {...stylex.props(styles.spacer)} />
+                <span {...stylex.props(styles.saveStatus)} role="status">
+                  {saveState === 'saving'
+                    ? 'Menyimpan…'
+                    : saveState === 'saved'
+                      ? 'Tersimpan otomatis'
+                      : 'Tersimpan otomatis di browser ini'}
+                </span>
+              </>
+            }
+          />
+          <TextField
+            compact
+            label="Nama proyek"
+            id="summary-name"
+            type="text"
+            value={nameDraft ?? project.name}
+            onChange={(event) => handleNameChange(event.target.value)}
+          />
           <dl {...stylex.props(styles.summaryList)}>
             <dt {...stylex.props(styles.summaryTerm)}>Jenis acara</dt>
             <dd {...stylex.props(styles.summaryValue)}>{eventTypeLabel(project.eventType)}</dd>
@@ -127,63 +123,73 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
             </dd>
             <dt {...stylex.props(styles.summaryTerm)}>Undangan digital</dt>
             <dd {...stylex.props(styles.summaryValue)}>
-              {project.publish.slug
-                ? project.publish.withdrawn
-                  ? `Terbitan dicabut (${project.publish.slug})`
-                  : `Sudah diterbitkan (${project.publish.slug})`
-                : 'Belum diterbitkan'}
+              <Badge
+                variant={
+                  project.publish.slug
+                    ? project.publish.withdrawn
+                      ? 'warning'
+                      : 'success'
+                    : 'neutral'
+                }
+              >
+                {project.publish.slug
+                  ? project.publish.withdrawn
+                    ? `Terbitan dicabut (${project.publish.slug})`
+                    : `Sudah diterbitkan (${project.publish.slug})`
+                  : 'Belum diterbitkan'}
+              </Badge>
             </dd>
           </dl>
           <div {...stylex.props(styles.toolbar)}>
-            <Link
+            <LinkButton variant="primary"
               to="/proyek/$id/template"
               params={{ id: project.id }}
-              {...stylex.props(styles.button, styles.buttonPrimary)}
+              
             >
               Galeri Template
-            </Link>
-            <Link
+            </LinkButton>
+            <LinkButton
               to="/proyek/$id/editor"
               params={{ id: project.id }}
-              {...stylex.props(styles.button)}
+              
             >
               Editor Desain
-            </Link>
-            <Link
+            </LinkButton>
+            <LinkButton
               to="/proyek/$id/data"
               params={{ id: project.id }}
-              {...stylex.props(styles.button)}
+              
             >
               Data Acara
-            </Link>
-            <Link
+            </LinkButton>
+            <LinkButton
               to="/proyek/$id/tamu"
               params={{ id: project.id }}
-              {...stylex.props(styles.button)}
+              
             >
               Daftar Tamu
-            </Link>
-            <Link
+            </LinkButton>
+            <LinkButton
               to="/proyek/$id/label"
               params={{ id: project.id }}
-              {...stylex.props(styles.button)}
+              
             >
               Cetak Label Tamu
-            </Link>
-            <Link
+            </LinkButton>
+            <LinkButton
               to="/proyek/$id/ekspor"
               params={{ id: project.id }}
-              {...stylex.props(styles.button)}
+              
             >
               Ekspor Undangan
-            </Link>
-            <Link
+            </LinkButton>
+            <LinkButton
               to="/proyek/$id/digital"
               params={{ id: project.id }}
-              {...stylex.props(styles.button)}
+              
             >
               Undangan Digital
-            </Link>
+            </LinkButton>
           </div>
           <p>
             Undangan digital: atur galeri, amplop, musik, RSVP, dan ucapan, pratinjau
@@ -192,10 +198,10 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
 
           <h2 {...stylex.props(templateStyles.formSectionTitle)}>Pratinjau Halaman Undangan</h2>
           {!design || design.pages.length === 0 ? (
-            <div {...stylex.props(styles.emptyState)}>
-              <p><strong>Belum ada halaman desain.</strong></p>
-              <p>Pilih template dulu, lalu isi data acara agar teksnya terisi otomatis.</p>
-            </div>
+            <EmptyState
+              title="Belum ada halaman desain."
+              description="Pilih template dulu, lalu isi data acara agar teksnya terisi otomatis."
+            />
           ) : (
             <>
               <div {...stylex.props(templateStyles.previewRow)}>
@@ -243,30 +249,28 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
                               {props.text || '(kosong)'}
                             </span>
                             {props.fieldKey ? (
-                              <span {...stylex.props(templateStyles.manualBadge)}>
+                              <Badge variant={props.manualOverride ? 'warning' : 'neutral'}>
                                 {props.manualOverride ? 'Diubah manual' : 'Isian otomatis'}
-                              </span>
+                              </Badge>
                             ) : null}
-                            <button
-                              type="button"
-                              {...stylex.props(styles.button, styles.buttonSmall)}
+                            <Button size="sm"
+                              
                               onClick={() => {
                                 setEditingElement(element);
                                 setElementDraft(props.text ?? '');
                               }}
                             >
                               Ubah Teks
-                            </button>
+                            </Button>
                             {props.fieldKey && props.manualOverride ? (
-                              <button
-                                type="button"
-                                {...stylex.props(styles.button, styles.buttonSmall)}
+                              <Button size="sm"
+                                
                                 onClick={() =>
                                   void resetElementText(db, project.id, element.id)
                                 }
                               >
                                 Kembalikan Otomatis
-                              </button>
+                              </Button>
                             ) : null}
                           </div>
                         );
@@ -277,35 +281,19 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
               })}
             </>
           )}
-        </section>
+        </Card>
       )}
 
       {editingElement ? (
-        <div {...stylex.props(styles.dialogBackdrop)} role="dialog" aria-modal="true">
-          <div {...stylex.props(styles.dialog)}>
-            <h2 {...stylex.props(styles.dialogTitle)}>Ubah Teks</h2>
-            <p>
-              Teks ini akan ditandai diubah manual dan tidak lagi mengikuti formulir
-              data acara.
-            </p>
-            <textarea
-              {...stylex.props(templateStyles.textarea)}
-              rows={4}
-              value={elementDraft}
-              onChange={(event) => setElementDraft(event.target.value)}
-              aria-label="Isi teks"
-            />
-            <div {...stylex.props(styles.dialogActions)}>
-              <button
-                type="button"
-                {...stylex.props(styles.button)}
-                onClick={() => setEditingElement(null)}
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonPrimary)}
+        <Modal
+          open
+          title="Ubah Teks"
+          onClose={() => setEditingElement(null)}
+          footer={
+            <>
+              <Button onClick={() => setEditingElement(null)}>Batal</Button>
+              <Button
+                variant="primary"
                 onClick={() => {
                   void overrideElementText(db, editingElement.id, elementDraft).then(() =>
                     setEditingElement(null),
@@ -313,10 +301,22 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
                 }}
               >
                 Simpan Teks
-              </button>
-            </div>
-          </div>
-        </div>
+              </Button>
+            </>
+          }
+        >
+          <p>
+            Teks ini akan ditandai diubah manual dan tidak lagi mengikuti formulir data
+            acara.
+          </p>
+          <TextAreaField
+            compact
+            label="Isi teks"
+            rows={4}
+            value={elementDraft}
+            onChange={(event) => setElementDraft(event.target.value)}
+          />
+        </Modal>
       ) : null}
     </main>
   );

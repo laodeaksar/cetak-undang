@@ -12,13 +12,18 @@ Butuh Node.js 22+ dan pnpm 10.34.10 (terkunci di `package.json`).
 pnpm install
 pnpm dev        # buka http://localhost:3000
 pnpm typecheck  # periksa tipe TypeScript
-pnpm test       # uji unit penyimpanan, cadangan, label, impor tamu, template, data acara, editor, ekspor, dan undangan digital
+pnpm test       # uji unit penyimpanan, cadangan, label, impor tamu, template, data acara, editor, ekspor, undangan digital, dan komponen bersama
 pnpm build      # build produksi
 ```
 
 Bila pnpm belum terpasang global, pakai `npx pnpm@10.34.10 <perintah>`.
 
 Data proyek tersimpan di IndexedDB browser yang dipakai membuka aplikasi, tanpa login. Gunakan tombol **Ekspor Cadangan** secara berkala; file JSON hasilnya bisa diimpor kembali lewat **Impor Cadangan** (impor mengganti seluruh data lokal, dengan peringatan lebih dulu).
+
+Komponen tampilan bersama (tombol, field, dialog, kartu, lencana, keadaan
+kosong, judul halaman, tautan kembali, peringatan) ada di `src/components/`
+dengan gaya di `src/styles/components.ts`; pakai itu dulu sebelum menulis
+elemen mentah baru (aturan lengkap di `AGENTS.md`).
 
 ## Dokumen
 

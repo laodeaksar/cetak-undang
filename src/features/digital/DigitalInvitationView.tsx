@@ -18,6 +18,7 @@ import { PagePreview } from '@/features/templates/PagePreview';
 import { styles } from '@/styles/shared';
 import { digitalStyles } from '@/styles/digital';
 import { templateStyles } from '@/styles/templates';
+import { Alert, AnchorButton, Badge, Button, TextAreaField, TextField } from '@/components';
 
 export interface InvitationWish {
   id: string;
@@ -218,9 +219,9 @@ export function DigitalInvitationView({
           <p {...stylex.props(digitalStyles.coverGuestName)}>{guestName.trim() || 'Tamu Undangan'}</p>
           <p {...stylex.props(digitalStyles.coverPlace)}>di Tempat</p>
           {mode === 'lokal' ? (
-            <span {...stylex.props(digitalStyles.localBadge)}>
+            <Badge variant="warning">
               Pratinjau lokal — belum diterbitkan
-            </span>
+            </Badge>
           ) : null}
           {!opened ? (
             <button
@@ -322,19 +323,13 @@ export function DigitalInvitationView({
               ) : null}
               <div {...stylex.props(digitalStyles.actionRow)}>
                 {summary.mapLink ? (
-                  <a
-                    href={summary.mapLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    {...stylex.props(styles.button, styles.buttonPrimary)}
-                  >
+                  <AnchorButton variant="primary" href={summary.mapLink} target="_blank" rel="noreferrer">
                     Buka Peta
-                  </a>
+                  </AnchorButton>
                 ) : null}
                 {mainDateTime ? (
-                  <button
-                    type="button"
-                    {...stylex.props(styles.button)}
+                  <Button
+                    
                     onClick={() =>
                       downloadTextFile(
                         `${snapshot.slug || 'undangan'}.ics`,
@@ -352,7 +347,7 @@ export function DigitalInvitationView({
                     }
                   >
                     Simpan Tanggal
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             </section>
@@ -394,9 +389,8 @@ export function DigitalInvitationView({
                       a.n. {account.accountName}
                     </p>
                     <div {...stylex.props(digitalStyles.actionRow)}>
-                      <button
-                        type="button"
-                        {...stylex.props(styles.button, styles.buttonSmall)}
+                      <Button size="sm"
+                        
                         onClick={() =>
                           void copyText(envelopeCopyText(account)).then((ok) =>
                             setCopiedId(ok ? account.id : ''),
@@ -404,7 +398,7 @@ export function DigitalInvitationView({
                         }
                       >
                         {copiedId === account.id ? 'Nomor Tersalin' : 'Salin Nomor'}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -430,9 +424,7 @@ export function DigitalInvitationView({
                 </h2>
                 {mode === 'lokal' ? (
                   <p>
-                    <span {...stylex.props(digitalStyles.localBadge)}>
-                      Contoh pratinjau lokal — belum terkirim
-                    </span>
+                    <Badge variant="warning">Contoh pratinjau lokal — belum terkirim</Badge>
                   </p>
                 ) : null}
                 <form
@@ -454,16 +446,13 @@ export function DigitalInvitationView({
                     );
                   }}
                 >
-                  <label {...stylex.props(styles.field)}>
-                    <span {...stylex.props(styles.fieldLabel)}>Nama</span>
-                    <input
-                      {...stylex.props(styles.input)}
+                  <TextField compact label="Nama"
+                      
                       value={rsvpName}
                       onChange={(event) => setRsvpName(event.target.value)}
                       required
                       maxLength={80}
-                    />
-                  </label>
+                     />
                   <div {...stylex.props(digitalStyles.radioRow)} role="radiogroup" aria-label="Kehadiran">
                     {(
                       [
@@ -485,36 +474,30 @@ export function DigitalInvitationView({
                     ))}
                   </div>
                   {attendance !== 'tidak' ? (
-                    <label {...stylex.props(styles.field)}>
-                      <span {...stylex.props(styles.fieldLabel)}>Jumlah orang yang datang</span>
-                      <input
-                        {...stylex.props(styles.input)}
+                    <TextField compact label="Jumlah orang yang datang"
+                        
                         type="number"
                         min={1}
                         max={10}
                         value={guestCount}
                         onChange={(event) => setGuestCount(Number(event.target.value))}
                         required
-                      />
-                    </label>
+                       />
                   ) : null}
-                  <label {...stylex.props(styles.field)}>
-                    <span {...stylex.props(styles.fieldLabel)}>Pesan (boleh kosong)</span>
-                    <textarea
-                      {...stylex.props(templateStyles.textarea)}
+                  <TextAreaField compact label="Pesan (boleh kosong)"
+                      
                       rows={3}
                       value={rsvpMessage}
                       onChange={(event) => setRsvpMessage(event.target.value)}
                       maxLength={500}
-                    />
-                  </label>
-                  <button
+                    ></TextAreaField>
+                  <Button variant="primary"
                     type="submit"
-                    {...stylex.props(styles.button, styles.buttonPrimary)}
+                    
                     disabled={busy === 'rsvp'}
                   >
                     {busy === 'rsvp' ? 'Mengirim…' : 'Kirim Konfirmasi'}
-                  </button>
+                  </Button>
                 </form>
               </section>
             ) : null}
@@ -526,9 +509,7 @@ export function DigitalInvitationView({
                 </h2>
                 {mode === 'lokal' ? (
                   <p>
-                    <span {...stylex.props(digitalStyles.localBadge)}>
-                      Contoh pratinjau lokal — belum terkirim
-                    </span>
+                    <Badge variant="warning">Contoh pratinjau lokal — belum terkirim</Badge>
                   </p>
                 ) : null}
                 <form
@@ -547,34 +528,28 @@ export function DigitalInvitationView({
                     );
                   }}
                 >
-                  <label {...stylex.props(styles.field)}>
-                    <span {...stylex.props(styles.fieldLabel)}>Nama</span>
-                    <input
-                      {...stylex.props(styles.input)}
+                  <TextField compact label="Nama"
+                      
                       value={wishName}
                       onChange={(event) => setWishName(event.target.value)}
                       required
                       maxLength={80}
-                    />
-                  </label>
-                  <label {...stylex.props(styles.field)}>
-                    <span {...stylex.props(styles.fieldLabel)}>Ucapan</span>
-                    <textarea
-                      {...stylex.props(templateStyles.textarea)}
+                     />
+                  <TextAreaField compact label="Ucapan"
+                      
                       rows={3}
                       value={wishMessage}
                       onChange={(event) => setWishMessage(event.target.value)}
                       required
                       maxLength={500}
-                    />
-                  </label>
-                  <button
+                    ></TextAreaField>
+                  <Button variant="primary"
                     type="submit"
-                    {...stylex.props(styles.button, styles.buttonPrimary)}
+                    
                     disabled={busy === 'ucapan'}
                   >
                     {busy === 'ucapan' ? 'Mengirim…' : 'Kirim Ucapan'}
-                  </button>
+                  </Button>
                 </form>
                 {wishes.length > 0 ? (
                   <div {...stylex.props(digitalStyles.wishList)}>
@@ -603,10 +578,10 @@ export function DigitalInvitationView({
             ) : null}
 
             {formError ? (
-              <p {...stylex.props(styles.error)} role="alert">{formError}</p>
+              <Alert variant="error">{formError}</Alert>
             ) : null}
             {formMessage ? (
-              <p {...stylex.props(styles.warning)} role="status">{formMessage}</p>
+              <Alert variant="warning">{formMessage}</Alert>
             ) : null}
 
             <section {...stylex.props(digitalStyles.section)}>

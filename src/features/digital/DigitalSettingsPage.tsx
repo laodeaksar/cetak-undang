@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -48,6 +47,7 @@ import { listGuests } from '@/storage/guests';
 import { styles } from '@/styles/shared';
 import { digitalStyles } from '@/styles/digital';
 import { templateStyles } from '@/styles/templates';
+import { Alert, AnchorButton, BackLink, Badge, Button, Card, EmptyState, LinkButton, PageHeader, TextField } from '@/components';
 
 const SECTION_LABELS: { key: keyof DigitalSections; label: string; hint: string }[] = [
   { key: 'gallery', label: 'Galeri foto', hint: 'Foto-foto pilihan tampil di halaman tamu.' },
@@ -319,11 +319,9 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
     return (
       <main {...stylex.props(styles.page)}>
         <p>
-          <Link to="/" {...stylex.props(styles.link)}>← Kembali ke daftar proyek</Link>
+          <BackLink to="/" >← Kembali ke daftar proyek</BackLink>
         </p>
-        <div {...stylex.props(styles.emptyState)}>
-          <p><strong>Proyek tidak ditemukan.</strong></p>
-        </div>
+        <EmptyState title="Proyek tidak ditemukan." />
       </main>
     );
   }
@@ -335,30 +333,30 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
   return (
     <main {...stylex.props(styles.page)}>
       <p>
-        <Link to="/proyek/$id" params={{ id: project.id }} {...stylex.props(styles.link)}>
+        <BackLink to="/proyek/$id" params={{ id: project.id }} >
           ← Kembali ke ringkasan proyek
-        </Link>
+        </BackLink>
       </p>
-      <div {...stylex.props(styles.appHeader)}>
-        <h1 {...stylex.props(styles.appTitle)}>Undangan Digital</h1>
-        <span {...stylex.props(styles.spacer)} />
-        <span {...stylex.props(styles.saveStatus)} role="status">
-          {isPublished
-            ? `Terbit: ${project.publish.slug}`
-            : project.publish.withdrawn
-              ? 'Terbitan dicabut'
-              : 'Belum diterbitkan'}
-        </span>
-      </div>
-      <p {...stylex.props(styles.tagline)}>
-        {project.name} — atur galeri, amplop, musik, RSVP, dan ucapan. Semua pengaturan
-        tersimpan di browser ini tanpa login; login hanya diminta saat menerbitkan.
-      </p>
-      {error ? <p {...stylex.props(styles.error)} role="alert">{error}</p> : null}
-      {message ? <p {...stylex.props(styles.warning)} role="status">{message}</p> : null}
+      <PageHeader
+        title="Undangan Digital"
+        description={`${project.name} — atur galeri, amplop, musik, RSVP, dan ucapan. Semua pengaturan tersimpan di browser ini tanpa login; login hanya diminta saat menerbitkan.`}
+        actions={
+          <>
+            <span {...stylex.props(styles.spacer)} />
+            <Badge variant={isPublished ? 'success' : project.publish.withdrawn ? 'warning' : 'neutral'}>
+              {isPublished
+                ? `Terbit: ${project.publish.slug}`
+                : project.publish.withdrawn
+                  ? 'Terbitan dicabut'
+                  : 'Belum diterbitkan'}
+            </Badge>
+          </>
+        }
+      />
+      {error ? <Alert variant="error">{error}</Alert> : null}
+      {message ? <Alert variant="warning">{message}</Alert> : null}
 
-      <section {...stylex.props(digitalStyles.settingsSection)}>
-        <h2 {...stylex.props(digitalStyles.sectionTitleSettings)}>Bagian yang Tampil</h2>
+      <Card title="Bagian yang Tampil">
         <p {...stylex.props(digitalStyles.sectionText)}>
           Matikan bagian yang tidak dipakai. Bagian aktif tetapi kosong tidak tampil ke tamu.
         </p>
@@ -383,10 +381,9 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
             </label>
           ))}
         </div>
-      </section>
+      </Card>
 
-      <section {...stylex.props(digitalStyles.settingsSection)}>
-        <h2 {...stylex.props(digitalStyles.sectionTitleSettings)}>Galeri Foto</h2>
+      <Card title="Galeri Foto">
         <p {...stylex.props(digitalStyles.sectionText)}>
           Unggah foto pilihan; foto diperkecil otomatis agar halaman tamu ringan dan ikut
           file cadangan.
@@ -411,9 +408,8 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                 <div key={id} {...stylex.props(digitalStyles.thumbCard)}>
                   <img src={asset.dataUrl} alt={asset.originalFileName} {...stylex.props(digitalStyles.thumbImage)} />
                   <span {...stylex.props(styles.meta)}>{asset.originalFileName}</span>
-                  <button
-                    type="button"
-                    {...stylex.props(styles.button, styles.buttonSmall, styles.buttonDanger)}
+                  <Button variant="danger" size="sm"
+                    
                     onClick={() =>
                       void runBusy('hapus-foto', async () => {
                         await deleteDigitalAsset(db, id);
@@ -426,7 +422,7 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                     }
                   >
                     Hapus Foto
-                  </button>
+                  </Button>
                 </div>
               );
             })}
@@ -434,10 +430,9 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
         ) : (
           <p {...stylex.props(styles.meta)}>Belum ada foto galeri.</p>
         )}
-      </section>
+      </Card>
 
-      <section {...stylex.props(digitalStyles.settingsSection)}>
-        <h2 {...stylex.props(digitalStyles.sectionTitleSettings)}>Amplop Digital</h2>
+      <Card title="Amplop Digital">
         <p {...stylex.props(digitalStyles.sectionText)}>
           Isi rekening bank/e-wallet. Tamu bisa menyalin nomornya dengan satu ketukan.
         </p>
@@ -446,37 +441,27 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
           return (
             <div key={account.id} {...stylex.props(digitalStyles.envelopeCard)}>
               <div {...stylex.props(digitalStyles.accountGrid)}>
-                <label {...stylex.props(styles.field)}>
-                  <span {...stylex.props(styles.fieldLabel)}>Bank / e-wallet</span>
-                  <input
-                    {...stylex.props(styles.input)}
+                <TextField compact label="Bank / e-wallet"
+                    
                     value={account.provider}
                     placeholder="Contoh: BRI / DANA"
                     onChange={(event) => updateAccount(account.id, { provider: event.target.value })}
-                  />
-                </label>
-                <label {...stylex.props(styles.field)}>
-                  <span {...stylex.props(styles.fieldLabel)}>Nomor rekening / e-wallet</span>
-                  <input
-                    {...stylex.props(styles.input)}
+                   />
+                <TextField compact label="Nomor rekening / e-wallet"
+                    
                     value={account.accountNumber}
                     inputMode="numeric"
                     placeholder="Contoh: 1234567890"
                     onChange={(event) => updateAccount(account.id, { accountNumber: event.target.value })}
-                  />
-                </label>
-                <label {...stylex.props(styles.field)}>
-                  <span {...stylex.props(styles.fieldLabel)}>Nama pemilik</span>
-                  <input
-                    {...stylex.props(styles.input)}
+                   />
+                <TextField compact label="Nama pemilik"
+                    
                     value={account.accountName}
                     placeholder="Nama sesuai rekening"
                     onChange={(event) => updateAccount(account.id, { accountName: event.target.value })}
-                  />
-                </label>
-                <button
-                  type="button"
-                  {...stylex.props(styles.button, styles.buttonDanger)}
+                   />
+                <Button variant="danger"
+                  
                   onClick={() =>
                     void updateSettings({
                       ...settings,
@@ -487,16 +472,15 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                   }
                 >
                   Hapus Rekening
-                </button>
+                </Button>
               </div>
               {accountError ? <p {...stylex.props(styles.meta)}>{accountError}</p> : null}
             </div>
           );
         })}
         <div {...stylex.props(styles.toolbar)}>
-          <button
-            type="button"
-            {...stylex.props(styles.button)}
+          <Button
+            
             onClick={() =>
               void updateSettings({
                 ...settings,
@@ -509,7 +493,7 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
             }
           >
             Tambah Rekening
-          </button>
+          </Button>
         </div>
         <label {...stylex.props(styles.field)}>
           <span {...stylex.props(styles.fieldLabel)}>Gambar QRIS (boleh kosong)</span>
@@ -528,9 +512,8 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
           <>
             <img src={qrisAsset.dataUrl} alt="Gambar QRIS tersimpan" {...stylex.props(digitalStyles.qrisImage)} />
             <div {...stylex.props(styles.toolbar)}>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonSmall, styles.buttonDanger)}
+              <Button variant="danger" size="sm"
+                
                 onClick={() =>
                   void runBusy('hapus-qris', async () => {
                     await deleteDigitalAsset(db, qrisAsset.id);
@@ -540,14 +523,13 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                 }
               >
                 Hapus QRIS
-              </button>
+              </Button>
             </div>
           </>
         ) : null}
-      </section>
+      </Card>
 
-      <section {...stylex.props(digitalStyles.settingsSection)}>
-        <h2 {...stylex.props(digitalStyles.sectionTitleSettings)}>Musik Latar</h2>
+      <Card title="Musik Latar">
         <p {...stylex.props(digitalStyles.sectionText)}>
           Unggah musik milik Anda sendiri atau yang berlisensi bebas (maksimal 10 MB).
           CetakUndang tidak menyediakan musik berhak cipta bawaan. Musik mulai sesudah tamu
@@ -567,19 +549,15 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
           <>
             <p {...stylex.props(styles.meta)}>{musicAsset.originalFileName}</p>
             <audio controls src={musicAsset.dataUrl} {...stylex.props(digitalStyles.audioPlayer)} />
-            <label {...stylex.props(styles.field)}>
-              <span {...stylex.props(styles.fieldLabel)}>Judul musik (boleh kosong)</span>
-              <input
-                {...stylex.props(styles.input)}
+            <TextField label="Judul musik (boleh kosong)"
+                
                 value={settings.musicTitle}
                 onChange={(event) =>
                   void updateSettings({ ...settings, musicTitle: event.target.value })
                 }
-              />
-            </label>
-            <button
-              type="button"
-              {...stylex.props(styles.button, styles.buttonSmall, styles.buttonDanger)}
+               />
+            <Button variant="danger" size="sm"
+              
               onClick={() =>
                 void runBusy('hapus-musik', async () => {
                   await deleteDigitalAsset(db, musicAsset.id);
@@ -589,59 +567,51 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
               }
             >
               Hapus Musik
-            </button>
+            </Button>
           </>
         ) : (
           <p {...stylex.props(styles.meta)}>Belum ada musik.</p>
         )}
-      </section>
+      </Card>
 
-      <section {...stylex.props(digitalStyles.settingsSection)}>
-        <h2 {...stylex.props(digitalStyles.sectionTitleSettings)}>Alamat Tautan &amp; Pratinjau</h2>
-        <label {...stylex.props(styles.field)}>
-          <span {...stylex.props(styles.fieldLabel)}>Alamat tautan (slug)</span>
-          <input
-            {...stylex.props(styles.input)}
+      <Card title="Alamat Tautan & Pratinjau">
+        <TextField label="Alamat tautan (slug)"
+            
             value={settings.slug}
             placeholder="andi-sari"
             onChange={(event) =>
               void updateSettings({ ...settings, slug: event.target.value.toLowerCase() })
             }
-          />
-        </label>
+           />
         {slugError ? (
-          <p {...stylex.props(styles.error)}>{slugError}</p>
+          <Alert variant="error">{slugError}</Alert>
         ) : (
           <p {...stylex.props(digitalStyles.slugPreview)}>Tautan publik: {publicLink}</p>
         )}
-        <label {...stylex.props(styles.field)}>
-          <span {...stylex.props(styles.fieldLabel)}>Nama tamu untuk pratinjau</span>
-          <input
-            {...stylex.props(styles.input)}
+        <TextField label="Nama tamu untuk pratinjau"
+            
             value={previewGuest}
             placeholder="Contoh: Bapak Ahmad"
             onChange={(event) => setPreviewGuest(event.target.value)}
-          />
-        </label>
+           />
         <div {...stylex.props(styles.toolbar)}>
-          <Link
+          <LinkButton variant="primary"
             to="/proyek/$id/digital/pratinjau"
             params={{ id: project.id }}
             search={{ to: previewGuest || undefined }}
-            {...stylex.props(styles.button, styles.buttonPrimary)}
+            
           >
             Pratinjau seperti Tamu
-          </Link>
+          </LinkButton>
           {previewSnapshot ? (
             <span {...stylex.props(styles.meta)}>
               Pratinjau lokal tanpa login dan tanpa server, persis tampilan tamu.
             </span>
           ) : null}
         </div>
-      </section>
+      </Card>
 
-      <section {...stylex.props(digitalStyles.settingsSection)}>
-        <h2 {...stylex.props(digitalStyles.sectionTitleSettings)}>Tautan per Tamu</h2>
+      <Card title="Tautan per Tamu">
         <p {...stylex.props(digitalStyles.sectionText)}>
           {isPublished
             ? 'Salin tautan tiap tamu atau kirim lewat WhatsApp. Nama tamu terisi otomatis di sampul.'
@@ -653,7 +623,7 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
             otomatis.
           </p>
         ) : slugError ? (
-          <p {...stylex.props(styles.error)}>{slugError}</p>
+          <Alert variant="error">{slugError}</Alert>
         ) : (
           <div {...stylex.props(digitalStyles.linkList)}>
             {guests.map((guest) => {
@@ -665,48 +635,45 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                     <br />
                     {link}
                   </span>
-                  <button
-                    type="button"
-                    {...stylex.props(styles.button, styles.buttonSmall)}
+                  <Button size="sm"
+                    
                     onClick={() =>
                       void copyText(link).then((ok) => setCopied(ok ? guest.id : ''))
                     }
                   >
                     {copied === guest.id ? 'Tersalin' : 'Salin Tautan'}
-                  </button>
-                  <a
+                  </Button>
+                  <AnchorButton
+                    size="sm"
                     href={whatsappShareLink(link, summary?.title ?? project.name, guest.name)}
                     target="_blank"
                     rel="noreferrer"
-                    {...stylex.props(styles.button, styles.buttonSmall)}
                   >
                     Kirim WhatsApp
-                  </a>
-                  <Link
+                  </AnchorButton>
+                  <LinkButton size="sm"
                     to="/proyek/$id/digital/pratinjau"
                     params={{ id: project.id }}
                     search={{ to: guest.name }}
-                    {...stylex.props(styles.button, styles.buttonSmall)}
+                    
                   >
                     Pratinjau
-                  </Link>
+                  </LinkButton>
                 </div>
               );
             })}
           </div>
         )}
-      </section>
+      </Card>
 
-      <section {...stylex.props(digitalStyles.settingsSection)}>
-        <h2 {...stylex.props(digitalStyles.sectionTitleSettings)}>Terbitkan Undangan</h2>
+      <Card title="Terbitkan Undangan">
         {!config ? (
-          <p {...stylex.props(styles.warning)}>{SUPABASE_NOT_CONFIGURED_MESSAGE}</p>
+          <Alert variant="warning">{SUPABASE_NOT_CONFIGURED_MESSAGE}</Alert>
         ) : user ? (
           <p {...stylex.props(styles.meta)}>
             Masuk sebagai <strong>{user.email}</strong>.{' '}
-            <button
-              type="button"
-              {...stylex.props(styles.button, styles.buttonSmall)}
+            <Button size="sm"
+              
               onClick={() =>
                 void runBusy('keluar', async () => {
                   await signOutPublisher(config);
@@ -717,7 +684,7 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
               }
             >
               Keluar
-            </button>
+            </Button>
           </p>
         ) : (
           <>
@@ -726,31 +693,24 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
               tanpa login.
             </p>
             <div {...stylex.props(templateStyles.formGrid)}>
-              <label {...stylex.props(styles.field)}>
-                <span {...stylex.props(styles.fieldLabel)}>Email</span>
-                <input
-                  {...stylex.props(styles.input)}
+              <TextField compact label="Email"
+                  
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   autoComplete="email"
-                />
-              </label>
-              <label {...stylex.props(styles.field)}>
-                <span {...stylex.props(styles.fieldLabel)}>Kata sandi</span>
-                <input
-                  {...stylex.props(styles.input)}
+                 />
+              <TextField compact label="Kata sandi"
+                  
                   type="password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   autoComplete="current-password"
-                />
-              </label>
+                 />
             </div>
             <div {...stylex.props(styles.toolbar)}>
-              <button
-                type="button"
-                {...stylex.props(styles.button, styles.buttonPrimary)}
+              <Button variant="primary"
+                
                 disabled={busy === 'masuk'}
                 onClick={() =>
                   void runBusy('masuk', async () => {
@@ -760,10 +720,9 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                 }
               >
                 Masuk
-              </button>
-              <button
-                type="button"
-                {...stylex.props(styles.button)}
+              </Button>
+              <Button
+                
                 disabled={busy === 'daftar'}
                 onClick={() =>
                   void runBusy('daftar', async () => {
@@ -773,10 +732,9 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                 }
               >
                 Daftar Akun
-              </button>
-              <button
-                type="button"
-                {...stylex.props(styles.button)}
+              </Button>
+              <Button
+                
                 disabled={busy === 'tautan-email'}
                 onClick={() =>
                   void runBusy('tautan-email', async () => {
@@ -787,14 +745,13 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                 }
               >
                 Kirim Tautan Masuk ke Email
-              </button>
+              </Button>
             </div>
           </>
         )}
         <div {...stylex.props(styles.toolbar)}>
-          <button
-            type="button"
-            {...stylex.props(styles.button, styles.buttonPrimary)}
+          <Button variant="primary"
+            
             disabled={busy === 'terbit'}
             onClick={() => void handlePublish()}
           >
@@ -803,31 +760,29 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
               : isPublished
                 ? 'Perbarui Terbitan'
                 : 'Terbitkan'}
-          </button>
+          </Button>
           {project.publish.slug && !project.publish.withdrawn ? (
-            <button
-              type="button"
-              {...stylex.props(styles.button, styles.buttonDanger)}
+            <Button variant="danger"
+              
               disabled={busy === 'cabut'}
               onClick={() => void handleWithdraw()}
             >
               Cabut Terbitan
-            </button>
+            </Button>
           ) : null}
           {publicLink && isPublished ? (
             <>
-              <button
-                type="button"
-                {...stylex.props(styles.button)}
+              <Button
+                
                 onClick={() =>
                   void copyText(publicLink).then((ok) => setCopied(ok ? 'publik' : ''))
                 }
               >
                 {copied === 'publik' ? 'Tautan Tersalin' : 'Salin Tautan Publik'}
-              </button>
-              <a href={publicLink} target="_blank" rel="noreferrer" {...stylex.props(styles.button)}>
+              </Button>
+              <AnchorButton href={publicLink} target="_blank" rel="noreferrer">
                 Buka Tautan Publik
-              </a>
+              </AnchorButton>
             </>
           ) : null}
         </div>
@@ -835,20 +790,18 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
           Terbit adalah salinan: mengubah proyek sesudah terbit tidak mengubah halaman tamu
           sampai Anda menekan Perbarui Terbitan.
         </p>
-      </section>
+      </Card>
 
-      <section {...stylex.props(digitalStyles.settingsSection)}>
-        <h2 {...stylex.props(digitalStyles.sectionTitleSettings)}>RSVP &amp; Ucapan Masuk</h2>
+      <Card title="RSVP & Ucapan Masuk">
         {config && user && project.publish.invitationId ? (
           <>
-            <button
-              type="button"
-              {...stylex.props(styles.button)}
+            <Button
+              
               disabled={busy === 'respons'}
               onClick={() => void loadOwnerResponses()}
             >
               Muat RSVP &amp; Ucapan dari Server
-            </button>
+            </Button>
             {ownerResponses ? (
               ownerResponses.length > 0 ? (
                 <div {...stylex.props(digitalStyles.responseList)}>
@@ -901,9 +854,8 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                 {response.message ? (
                   <p {...stylex.props(digitalStyles.wishMessage)}>{response.message}</p>
                 ) : null}
-                <button
-                  type="button"
-                  {...stylex.props(styles.button, styles.buttonSmall, styles.buttonDanger)}
+                <Button variant="danger" size="sm"
+                  
                   onClick={() =>
                     void runBusy('hapus-contoh', async () => {
                       await deleteLocalResponse(db, response.id);
@@ -912,14 +864,14 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                   }
                 >
                   Hapus Contoh
-                </button>
+                </Button>
               </article>
             ))}
           </div>
         ) : (
           <p {...stylex.props(styles.meta)}>Belum ada contoh lokal.</p>
         )}
-      </section>
+      </Card>
     </main>
   );
 }

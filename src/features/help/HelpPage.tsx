@@ -1,20 +1,16 @@
-import { Link } from '@tanstack/react-router';
 import * as stylex from '@stylexjs/stylex';
 import { styles } from '@/styles/shared';
 import { helpStyles } from '@/styles/help';
 import { HELP_SECTIONS } from './helpContent';
+import { Alert, LinkButton, PageHeader } from '@/components';
 
 export function HelpPage() {
   return (
     <main {...stylex.props(styles.page)}>
-      <header {...stylex.props(styles.appHeader)}>
-        <h1 {...stylex.props(styles.appTitle)}>Bantuan CetakUndang</h1>
-      </header>
-      <p {...stylex.props(helpStyles.intro)}>
-        Panduan singkat membuat undangan cetak, mencetak label nama tamu yang
-        presisi, dan menerbitkan undangan digital. Semua bisa dikerjakan
-        tanpa login, kecuali langkah menerbitkan undangan digital.
-      </p>
+      <PageHeader
+        title="Bantuan CetakUndang"
+        description="Panduan singkat membuat undangan cetak, mencetak label nama tamu yang presisi, dan menerbitkan undangan digital. Semua bisa dikerjakan tanpa login, kecuali langkah menerbitkan undangan digital."
+      />
 
       {HELP_SECTIONS.map((section) => (
         <section
@@ -30,14 +26,14 @@ export function HelpPage() {
               <li key={step}>{step}</li>
             ))}
           </ol>
-          {section.note ? <p {...stylex.props(helpStyles.note)}>{section.note}</p> : null}
+          {section.note ? <Alert variant="warning">{section.note}</Alert> : null}
         </section>
       ))}
 
       <p {...stylex.props(helpStyles.backRow)}>
-        <Link to="/" {...stylex.props(styles.button)}>
+        <LinkButton to="/" >
           Kembali ke Daftar Proyek
-        </Link>
+        </LinkButton>
       </p>
     </main>
   );

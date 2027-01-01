@@ -7,6 +7,7 @@ import {
 import type { ReactNode } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { styles } from '@/styles/shared';
+import { BackLink } from '@/components';
 import '../styles/global.css';
 // Font undangan bebas lisensi (OFL); berkas yang sama disematkan ke PDF.
 import '@fontsource/playfair-display/400.css';
@@ -59,7 +60,7 @@ export const Route = createRootRoute({
     <main {...stylex.props(styles.page)}>
       <h1>Halaman tidak ditemukan</h1>
       <p>
-        <a href="/" {...stylex.props(styles.link)}>Kembali ke daftar proyek</a>
+        <BackLink to="/">Kembali ke daftar proyek</BackLink>
       </p>
     </main>
   ),

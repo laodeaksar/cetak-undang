@@ -8,7 +8,6 @@ const border = (color: string) => ({
 });
 
 export const helpStyles = stylex.create({
-  intro: { color: colors.muted, marginTop: 8, marginBottom: 20, maxWidth: 720 },
   section: {
     backgroundColor: colors.surface,
     ...border(colors.border),
@@ -27,17 +26,6 @@ export const helpStyles = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     gap: 8,
-  },
-  note: {
-    backgroundColor: colors.warningBg,
-    ...border(colors.warningBorder),
-    borderRadius: 10,
-    paddingTop: 10,
-    paddingBottom: 10,
-    paddingStart: 12,
-    paddingEnd: 12,
-    marginTop: 14,
-    marginBottom: 0,
   },
   backRow: { marginTop: 20 },
 });
