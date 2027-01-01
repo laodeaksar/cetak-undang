@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProyekIdRouteImport } from './routes/proyek.$id'
 import { Route as ProyekIdDataRouteImport } from './routes/proyek.$id_.data'
 import { Route as ProyekIdEditorRouteImport } from './routes/proyek.$id_.editor'
+import { Route as ProyekIdEksporRouteImport } from './routes/proyek.$id_.ekspor'
 import { Route as ProyekIdLabelRouteImport } from './routes/proyek.$id_.label'
 import { Route as ProyekIdTamuRouteImport } from './routes/proyek.$id_.tamu'
 import { Route as ProyekIdTemplateRouteImport } from './routes/proyek.$id_.template'
@@ -37,6 +38,11 @@ const ProyekIdEditorRoute = ProyekIdEditorRouteImport.update({
   path: '/proyek/$id/editor',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProyekIdEksporRoute = ProyekIdEksporRouteImport.update({
+  id: '/proyek/$id_/ekspor',
+  path: '/proyek/$id/ekspor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProyekIdLabelRoute = ProyekIdLabelRouteImport.update({
   id: '/proyek/$id_/label',
   path: '/proyek/$id/label',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/proyek/$id': typeof ProyekIdRoute
   '/proyek/$id/data': typeof ProyekIdDataRoute
   '/proyek/$id/editor': typeof ProyekIdEditorRoute
+  '/proyek/$id/ekspor': typeof ProyekIdEksporRoute
   '/proyek/$id/label': typeof ProyekIdLabelRoute
   '/proyek/$id/tamu': typeof ProyekIdTamuRoute
   '/proyek/$id/template': typeof ProyekIdTemplateRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/proyek/$id': typeof ProyekIdRoute
   '/proyek/$id/data': typeof ProyekIdDataRoute
   '/proyek/$id/editor': typeof ProyekIdEditorRoute
+  '/proyek/$id/ekspor': typeof ProyekIdEksporRoute
   '/proyek/$id/label': typeof ProyekIdLabelRoute
   '/proyek/$id/tamu': typeof ProyekIdTamuRoute
   '/proyek/$id/template': typeof ProyekIdTemplateRoute
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/proyek/$id': typeof ProyekIdRoute
   '/proyek/$id_/data': typeof ProyekIdDataRoute
   '/proyek/$id_/editor': typeof ProyekIdEditorRoute
+  '/proyek/$id_/ekspor': typeof ProyekIdEksporRoute
   '/proyek/$id_/label': typeof ProyekIdLabelRoute
   '/proyek/$id_/tamu': typeof ProyekIdTamuRoute
   '/proyek/$id_/template': typeof ProyekIdTemplateRoute
@@ -88,6 +97,7 @@ export interface FileRouteTypes {
     | '/proyek/$id'
     | '/proyek/$id/data'
     | '/proyek/$id/editor'
+    | '/proyek/$id/ekspor'
     | '/proyek/$id/label'
     | '/proyek/$id/tamu'
     | '/proyek/$id/template'
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/proyek/$id'
     | '/proyek/$id/data'
     | '/proyek/$id/editor'
+    | '/proyek/$id/ekspor'
     | '/proyek/$id/label'
     | '/proyek/$id/tamu'
     | '/proyek/$id/template'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/proyek/$id'
     | '/proyek/$id_/data'
     | '/proyek/$id_/editor'
+    | '/proyek/$id_/ekspor'
     | '/proyek/$id_/label'
     | '/proyek/$id_/tamu'
     | '/proyek/$id_/template'
@@ -116,6 +128,7 @@ export interface RootRouteChildren {
   ProyekIdRoute: typeof ProyekIdRoute
   ProyekIdDataRoute: typeof ProyekIdDataRoute
   ProyekIdEditorRoute: typeof ProyekIdEditorRoute
+  ProyekIdEksporRoute: typeof ProyekIdEksporRoute
   ProyekIdLabelRoute: typeof ProyekIdLabelRoute
   ProyekIdTamuRoute: typeof ProyekIdTamuRoute
   ProyekIdTemplateRoute: typeof ProyekIdTemplateRoute
@@ -151,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProyekIdEditorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/proyek/$id_/ekspor': {
+      id: '/proyek/$id_/ekspor'
+      path: '/proyek/$id/ekspor'
+      fullPath: '/proyek/$id/ekspor'
+      preLoaderRoute: typeof ProyekIdEksporRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/proyek/$id_/label': {
       id: '/proyek/$id_/label'
       path: '/proyek/$id/label'
@@ -180,6 +200,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProyekIdRoute: ProyekIdRoute,
   ProyekIdDataRoute: ProyekIdDataRoute,
   ProyekIdEditorRoute: ProyekIdEditorRoute,
+  ProyekIdEksporRoute: ProyekIdEksporRoute,
   ProyekIdLabelRoute: ProyekIdLabelRoute,
   ProyekIdTamuRoute: ProyekIdTamuRoute,
   ProyekIdTemplateRoute: ProyekIdTemplateRoute,

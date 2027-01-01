@@ -168,9 +168,16 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
             >
               Cetak Label Tamu
             </Link>
+            <Link
+              to="/proyek/$id/ekspor"
+              params={{ id: project.id }}
+              {...stylex.props(styles.button)}
+            >
+              Ekspor Undangan
+            </Link>
           </div>
           <p>
-            Ekspor undangan dan undangan digital dibangun pada tahap berikutnya.
+            Undangan digital dibangun pada tahap berikutnya.
           </p>
 
           <h2 {...stylex.props(templateStyles.formSectionTitle)}>Pratinjau Halaman Undangan</h2>

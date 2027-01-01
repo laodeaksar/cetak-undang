@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import type { ElementProps, OrnamentKind } from '@/domain/template';
+import { FONT_STACKS } from '@/export/fonts';
 import { templateStyles } from '@/styles/templates';
 
 export interface PreviewElement {
@@ -12,12 +13,6 @@ export interface PreviewElement {
   rotation?: number;
   props: ElementProps;
 }
-
-const FONT_STACKS: Record<string, string> = {
-  serif: "Georgia, 'Times New Roman', serif",
-  sans: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-  script: "'Segoe Script', 'Brush Script MT', 'Apple Chancery', cursive",
-};
 
 /** Ornamen geometris sederhana yang digambar sendiri di kode (lihat src/templates/ASET.md). */
 function OrnamentSvg({ kind, color }: { kind: OrnamentKind; color: string }) {

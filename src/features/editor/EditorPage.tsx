@@ -467,6 +467,13 @@ export function EditorPage({ projectId }: { projectId: string }) {
           {project.name} · {paper.label} ({paper.widthMm} × {paper.heightMm} mm)
         </span>
         <span {...stylex.props(styles.spacer)} />
+        <Link
+          to="/proyek/$id/ekspor"
+          params={{ id: project.id }}
+          {...stylex.props(styles.button, styles.buttonSmall)}
+        >
+          Ekspor Undangan
+        </Link>
         <span {...stylex.props(styles.saveStatus)} role="status">
           {saveState === 'saving'
             ? 'Menyimpan…'
@@ -851,9 +858,9 @@ export function EditorPage({ projectId }: { projectId: string }) {
                               })
                             }
                           >
-                            <option value="serif">Serif klasik</option>
-                            <option value="sans">Sans modern</option>
-                            <option value="script">Script</option>
+                            <option value="serif">Playfair Display (serif elegan)</option>
+                            <option value="sans">Inter (sans modern)</option>
+                            <option value="script">Great Vibes (script)</option>
                           </select>
                         </div>
                         <div {...stylex.props(editorStyles.field, editorStyles.rowField)}>
