@@ -7,3 +7,8 @@ dist
 
 # Font TTF PDF hasil konversi skrip scripts/buat-font-pdf.mjs (tidak disimpan di git)
 src/assets/fonts/*.ttf
+
+# Kunci lokal Supabase (contoh aman ada di .env.example)
+.env
+.env.*
+!.env.example

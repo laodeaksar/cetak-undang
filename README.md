@@ -2,7 +2,7 @@
 
 Aplikasi web desain undangan siap cetak, cetak label nama tamu, dan undangan digital dari satu proyek yang sama. Repo: `laodeaksar/cetak-undang` (publik, dibuat 2027-01-01).
 
-Status: **Tahap 5 selesai** — kerangka aplikasi dan proyek lokal (Tahap 1), label tamu (Tahap 2), galeri template dan formulir data acara (Tahap 3), editor desain kanvas Konva berukuran milimeter (Tahap 4), ditambah ekspor undangan (Tahap 5): font bebas lisensi Playfair Display, Great Vibes, dan Inter tersemat dan dipakai sama di editor/pratinjau/PDF, PDF siap cetak ukuran persis dengan bleed 3 mm dan tanda potong opsional, PNG per halaman 300 DPI, cetak langsung dari browser, susun hemat kertas di lembar A4/F4/A3 dengan garis potong, pratinjau sebelum unduh, dan peringatan teks di luar area aman/foto resolusi rendah. Undangan digital dibangun pada tahap berikutnya sesuai `PROMPT.md`.
+Status: **Tahap 6 selesai lokal** — kerangka dan proyek lokal (Tahap 1), label tamu (Tahap 2), galeri template dan formulir data acara (Tahap 3), editor desain Konva milimeter (Tahap 4), ekspor undangan PDF/PNG/cetak/susun hemat kertas (Tahap 5), ditambah undangan digital (Tahap 6): sampul nama tamu dari tautan, isi acara dan halaman desain, hitung mundur, simpan tanggal (.ics), peta + QR, galeri foto, amplop digital (rekening bank/e-wallet + QRIS), musik latar dari unggahan pengguna, RSVP, dan ucapan — semuanya bisa dimatikan per bagian. Pengaturan dan pratinjau persis tampilan tamu berjalan tanpa login dan tanpa server; login Supabase hanya diminta saat menerbitkan, terbit adalah salinan, ada tautan per tamu siap salin/WhatsApp, perbarui/cabut terbitan, dan pemilik melihat RSVP/ucapan masuk. Terbit nyata menunggu proyek Supabase dan deploy atas pilihan pemilik (langkahnya di bawah).
 
 ## Menjalankan lokal
 
@@ -12,7 +12,7 @@ Butuh Node.js 22+ dan pnpm 10.34.10 (terkunci di `package.json`).
 pnpm install
 pnpm dev        # buka http://localhost:3000
 pnpm typecheck  # periksa tipe TypeScript
-pnpm test       # uji unit penyimpanan, cadangan, label, impor tamu, template, data acara, editor, dan ekspor
+pnpm test       # uji unit penyimpanan, cadangan, label, impor tamu, template, data acara, editor, ekspor, dan undangan digital
 pnpm build      # build produksi
 ```
 
@@ -27,4 +27,37 @@ Data proyek tersimpan di IndexedDB browser yang dipakai membuka aplikasi, tanpa 
 - `AGENTS.md` — aturan kerja AI builder.
 - `PROMPT.md` — prompt pembuka dan prompt tahap 1–8 untuk AI builder.
 
-Satu keputusan masih terbuka dan ditanyakan builder sebelum tahap 6: galeri foto, amplop digital, dan musik pada undangan digital masuk MVP atau menyusul.
+Keputusan pemilik 2027-01-01: galeri foto, amplop digital, dan musik semuanya masuk Tahap 6.
+
+## Menyiapkan Supabase (untuk menerbitkan undangan digital)
+
+Tanpa langkah ini aplikasi tetap bisa dipakai penuh untuk desain, label, ekspor,
+pengaturan undangan digital, dan pratinjau. Langkah ini hanya mengaktifkan tombol
+**Terbitkan** dan tautan publik `/u/<slug>`.
+
+1. Buat proyek gratis di [supabase.com](https://supabase.com) (New project). Catat
+   kata sandi database yang Anda buat di tempat aman.
+2. Buka **SQL Editor** di proyek Supabase itu, tempel seluruh isi berkas
+   `supabase/migrations/20270101000000_undangan_digital.sql`, lalu tekan **Run**.
+   Ini membuat tabel undangan terbit/RSVP/ucapan, aturan keamanan baris (RLS:
+   publik hanya membaca undangan aktif dan menambah RSVP/ucapan, pemilik hanya
+   mengelola miliknya), dan bucket storage `invitation-assets` untuk foto
+   galeri, QRIS, dan musik.
+3. Buka **Authentication → Providers → Email**, pastikan Email aktif. Bila ingin
+   masuk lewat tautan email, tambahkan alamat aplikasi Anda di
+   **Authentication → URL Configuration → Redirect URLs**.
+4. Buka **Project Settings → API**. Salin **Project URL** dan **anon public key**.
+   Kunci anon memang untuk browser dan dilindungi RLS. Jangan pernah memakai
+   atau menyebarkan **service_role key**.
+5. Salin `.env.example` menjadi `.env`, lalu isi:
+
+   ```bash
+   VITE_SUPABASE_URL=https://proyek-anda.supabase.co
+   VITE_SUPABASE_ANON_KEY=anon-public-key-anda
+   ```
+
+   Berkas `.env` tidak ikut git. Untuk deploy (mis. Cloudflare), isi dua variabel
+   yang sama di pengaturan environment layanan deploy, lalu build ulang.
+6. Jalankan ulang `pnpm dev` (atau deploy), buka proyek → **Undangan Digital**,
+   daftar/masuk akun penerbit, lalu tekan **Terbitkan**. Tautan publik dan tautan
+   per tamu langsung bisa disalin atau dikirim lewat WhatsApp.

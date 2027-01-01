@@ -35,7 +35,8 @@ Halaman/rute utama:
 - `/proyek/:id/editor` — editor desain.
 - `/proyek/:id/tamu` — daftar tamu dan impor.
 - `/proyek/:id/label` — pengaturan label, pratinjau lembar, kalibrasi, cetak.
-- `/proyek/:id/terbit` — login (bila belum), terbitkan, kelola tautan, RSVP, ucapan.
+- `/proyek/:id/digital` — pengaturan undangan digital (galeri, amplop, musik, RSVP, ucapan), login khusus terbit, terbitkan/cabut, tautan per tamu, RSVP/ucapan masuk.
+- `/proyek/:id/digital/pratinjau` — pratinjau lokal persis tampilan tamu tanpa login/server.
 - `/u/:slug` — halaman publik undangan digital; nama tamu dari parameter tautan.
 - `/pengaturan` — profil printer, cadangan, akun.
 
@@ -58,7 +59,9 @@ Modul inti (nama folder mengikuti konvensi repo saat dibuat):
 - **guests**: id, projectId, nama, sapaan, alamat/keterangan, urutan, sudahDicetak, kode tautan digital.
 - **labelSettings**: projectId, preset atau ukuran bebas (lebar/tinggi label, kolom, baris, margin, jarak — mm), tampilan teks label, posisi mulai.
 - **printerProfiles**: id, nama, koreksiX/koreksiY (mm), preset terakhir.
-- **assets**: id, projectId, jenis, data gambar hasil perkecil, nama file asal.
+- **assets**: id, projectId, jenis (foto desain/galeri/qris/musik), data hasil perkecil/unggahan, nama file asal.
+- **digitalSettings**: id, projectId, pengaturan bagian aktif, slug, id aset galeri/QRIS/musik, rekening amplop.
+- **digitalResponses**: id, projectId, RSVP/ucapan contoh pratinjau lokal (belum terkirim).
 
 Aturan: id dibuat di klien (UUID), tidak bergantung server. Skema lokal berversi; setiap perubahan skema wajib disertai migrasi Dexie dan uji impor cadangan lama.
 
@@ -69,7 +72,8 @@ Hanya untuk undangan terbit:
 - **published_invitations**: id, ownerId, slug unik, salinan data proyek yang diterbitkan (data acara, tema, halaman ringkas untuk tampilan digital), status aktif/ditarik, diterbitkan/diubah.
 - **rsvps**: id, invitationId, nama tamu, hadir/tidak, jumlah orang, pesan, waktu.
 - **wishes**: id, invitationId, nama, ucapan, waktu, tampil/disembunyikan pemilik.
-- Foto undangan terbit di Supabase Storage, hanya foto yang dipakai halaman digital.
+- Foto galeri, gambar QRIS, musik, dan foto desain terbit di Supabase Storage bucket `invitation-assets` (baca publik, tulis hanya pemilik pada folder id-nya), hanya berkas yang dipakai halaman digital.
+- Migrasi server ada di `supabase/migrations/`; tanpa konfigurasi Supabase fitur lokal tetap jalan dan Terbitkan menjelaskan penyiapan belum ada.
 
 Keamanan baris (RLS): pemilik hanya membaca/mengubah undangannya sendiri dan RSVP/ucapannya; publik hanya membaca undangan aktif dan menulis RSVP/ucapan dengan batas laju dan validasi panjang/isi. Slug tidak boleh bisa ditebak berurutan untuk undangan yang ditarik.
 

@@ -34,7 +34,7 @@ Mengubah keputusan terkunci butuh izin eksplisit pemilik, dicatat di PRD pada pe
 - Hanya aset (font, ornamen, gambar) berlisensi bebas komersial; sumber dan lisensi dicatat di folder aset pada perubahan yang sama.
 - Tidak ada layanan berbayar, tidak ada kunci rahasia di repo, tidak ada data pengguna asli di data contoh/uji.
 - Fitur masa depan di PRD bab 6 tidak dibangun pada MVP, termasuk di balik saklar, tanpa izin pemilik.
-- Galeri foto, amplop digital, dan musik undangan digital menunggu keputusan pemilik.
+- Galeri foto, amplop digital, dan musik undangan digital masuk Tahap 6 (keputusan pemilik 2027-01-01); musik hanya dari unggahan pengguna, dilarang menyediakan musik berhak cipta bawaan.
 
 ## Cara bekerja
 
