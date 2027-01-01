@@ -2,3 +2,39 @@
 * {
   box-sizing: border-box;
 }
+
+/*
+ * Aturan cetak label: hanya area cetak label yang tampil di kertas.
+ * Ukuran halaman (@page size) disuntikkan halaman label mengikuti
+ * geometri lembar yang dipilih, karena ukurannya dinamis dalam mm
+ * dan tidak bisa dinyatakan sebagai gaya statis StyleX.
+ */
+.label-print-root {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .label-print-root,
+  .label-print-root * {
+    visibility: visible;
+  }
+  .label-print-root {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .label-print-sheet {
+    position: relative;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+  }
+  .label-print-sheet:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}

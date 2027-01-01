@@ -108,10 +108,25 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
                 : 'Belum diterbitkan'}
             </dd>
           </dl>
+          <div {...stylex.props(styles.toolbar)}>
+            <Link
+              to="/proyek/$id/tamu"
+              params={{ id: project.id }}
+              {...stylex.props(styles.button, styles.buttonPrimary)}
+            >
+              Daftar Tamu
+            </Link>
+            <Link
+              to="/proyek/$id/label"
+              params={{ id: project.id }}
+              {...stylex.props(styles.button)}
+            >
+              Cetak Label Tamu
+            </Link>
+          </div>
           <p>
-            Template, formulir data acara, editor desain, label tamu, dan undangan
-            digital dibangun pada tahap berikutnya. Tahap ini memastikan proyek
-            tersimpan aman di browser dan bisa dicadangkan.
+            Template, formulir data acara, editor desain, dan undangan digital
+            dibangun pada tahap berikutnya.
           </p>
         </section>
       )}
