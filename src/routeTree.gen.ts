@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProyekIdRouteImport } from './routes/proyek.$id'
+import { Route as ProyekIdDataRouteImport } from './routes/proyek.$id_.data'
 import { Route as ProyekIdLabelRouteImport } from './routes/proyek.$id_.label'
 import { Route as ProyekIdTamuRouteImport } from './routes/proyek.$id_.tamu'
+import { Route as ProyekIdTemplateRouteImport } from './routes/proyek.$id_.template'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const ProyekIdRoute = ProyekIdRouteImport.update({
   id: '/proyek/$id',
   path: '/proyek/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProyekIdDataRoute = ProyekIdDataRouteImport.update({
+  id: '/proyek/$id_/data',
+  path: '/proyek/$id/data',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProyekIdLabelRoute = ProyekIdLabelRouteImport.update({
@@ -34,44 +41,71 @@ const ProyekIdTamuRoute = ProyekIdTamuRouteImport.update({
   path: '/proyek/$id/tamu',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProyekIdTemplateRoute = ProyekIdTemplateRouteImport.update({
+  id: '/proyek/$id_/template',
+  path: '/proyek/$id/template',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/proyek/$id': typeof ProyekIdRoute
+  '/proyek/$id/data': typeof ProyekIdDataRoute
   '/proyek/$id/label': typeof ProyekIdLabelRoute
   '/proyek/$id/tamu': typeof ProyekIdTamuRoute
+  '/proyek/$id/template': typeof ProyekIdTemplateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/proyek/$id': typeof ProyekIdRoute
+  '/proyek/$id/data': typeof ProyekIdDataRoute
   '/proyek/$id/label': typeof ProyekIdLabelRoute
   '/proyek/$id/tamu': typeof ProyekIdTamuRoute
+  '/proyek/$id/template': typeof ProyekIdTemplateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/proyek/$id': typeof ProyekIdRoute
+  '/proyek/$id_/data': typeof ProyekIdDataRoute
   '/proyek/$id_/label': typeof ProyekIdLabelRoute
   '/proyek/$id_/tamu': typeof ProyekIdTamuRoute
+  '/proyek/$id_/template': typeof ProyekIdTemplateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/proyek/$id' | '/proyek/$id/label' | '/proyek/$id/tamu'
+  fullPaths:
+    | '/'
+    | '/proyek/$id'
+    | '/proyek/$id/data'
+    | '/proyek/$id/label'
+    | '/proyek/$id/tamu'
+    | '/proyek/$id/template'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/proyek/$id' | '/proyek/$id/label' | '/proyek/$id/tamu'
+  to:
+    | '/'
+    | '/proyek/$id'
+    | '/proyek/$id/data'
+    | '/proyek/$id/label'
+    | '/proyek/$id/tamu'
+    | '/proyek/$id/template'
   id:
     | '__root__'
     | '/'
     | '/proyek/$id'
+    | '/proyek/$id_/data'
     | '/proyek/$id_/label'
     | '/proyek/$id_/tamu'
+    | '/proyek/$id_/template'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProyekIdRoute: typeof ProyekIdRoute
+  ProyekIdDataRoute: typeof ProyekIdDataRoute
   ProyekIdLabelRoute: typeof ProyekIdLabelRoute
   ProyekIdTamuRoute: typeof ProyekIdTamuRoute
+  ProyekIdTemplateRoute: typeof ProyekIdTemplateRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -90,6 +124,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProyekIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/proyek/$id_/data': {
+      id: '/proyek/$id_/data'
+      path: '/proyek/$id/data'
+      fullPath: '/proyek/$id/data'
+      preLoaderRoute: typeof ProyekIdDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/proyek/$id_/label': {
       id: '/proyek/$id_/label'
       path: '/proyek/$id/label'
@@ -104,14 +145,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProyekIdTamuRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/proyek/$id_/template': {
+      id: '/proyek/$id_/template'
+      path: '/proyek/$id/template'
+      fullPath: '/proyek/$id/template'
+      preLoaderRoute: typeof ProyekIdTemplateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProyekIdRoute: ProyekIdRoute,
+  ProyekIdDataRoute: ProyekIdDataRoute,
   ProyekIdLabelRoute: ProyekIdLabelRoute,
   ProyekIdTamuRoute: ProyekIdTamuRoute,
+  ProyekIdTemplateRoute: ProyekIdTemplateRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
