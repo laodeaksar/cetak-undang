@@ -28,6 +28,7 @@ Mengubah keputusan terkunci butuh izin eksplisit pemilik, dicatat di PRD pada pe
 ## Aturan teknis
 
 - Semua geometri desain dan label dalam **milimeter**. Dilarang menyimpan posisi/ukuran elemen atau label dalam piksel.
+- Gaya tampilan memakai StyleX 0.19.2 (dipin persis); token dan gaya bersama di `src/styles/`, komponen memakai `stylex.props`. CSS global hanya untuk reset dasar.
 - Template adalah data daftar elemen, bukan gambar utuh.
 - Proyek lokal tidak diunggah ke server kecuali pemilik menekan Terbitkan setelah login.
 - Hanya aset (font, ornamen, gambar) berlisensi bebas komersial; sumber dan lisensi dicatat di folder aset pada perubahan yang sama.

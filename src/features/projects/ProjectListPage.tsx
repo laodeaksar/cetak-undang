@@ -1,4 +1,6 @@
 import { Link } from '@tanstack/react-router';
+import * as stylex from '@stylexjs/stylex';
+import { styles } from '@/styles/shared';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -107,35 +109,36 @@ export function ProjectListPage() {
   }
 
   return (
-    <main className="page">
-      <header className="app-header">
-        <h1>CetakUndang</h1>
-        <span className="spacer" />
-        <span className="save-status" role="status">
+    <main {...stylex.props(styles.page)}>
+      <header {...stylex.props(styles.appHeader)}>
+        <h1 {...stylex.props(styles.appTitle)}>CetakUndang</h1>
+        <span {...stylex.props(styles.spacer)} />
+        <span {...stylex.props(styles.saveStatus)} role="status">
           {saveState === 'saving'
             ? 'Menyimpan…'
             : saveState === 'saved' && savedAt
               ? `Tersimpan otomatis · ${formatDateTime(savedAt)}`
               : 'Tersimpan otomatis di browser ini'}
         </span>
-        <p className="tagline">
+        <p {...stylex.props(styles.tagline)}>
           Desain undangan, label nama tamu, dan undangan digital dari satu proyek.
           Data tersimpan di browser perangkat ini, tanpa login.
         </p>
       </header>
 
       {remindBackup ? (
-        <div className="reminder" role="note">
-          <p>
+        <div {...stylex.props(styles.reminder)} role="note">
+          <p {...stylex.props(styles.reminderText)}>
             <strong>Belum ada cadangan terbaru.</strong> Data proyek hanya ada di
             browser ini. Unduh file cadangan agar proyek tidak hilang bila data
             browser dibersihkan.
           </p>
-          <button type="button" className="primary" onClick={handleExport}>
+          <button type="button" {...stylex.props(styles.button, styles.buttonPrimary)} onClick={handleExport}>
             Unduh Cadangan
           </button>
           <button
             type="button"
+            {...stylex.props(styles.button)}
             onClick={() =>
               void setMeta(db, BACKUP_REMINDER_DISMISSED_META_KEY, new Date().toISOString())
             }
@@ -146,30 +149,30 @@ export function ProjectListPage() {
       ) : null}
 
       {notice ? (
-        <div className="reminder" role="status">
-          <p>{notice}</p>
-          <button type="button" onClick={() => setNotice(null)}>
+        <div {...stylex.props(styles.reminder)} role="status">
+          <p {...stylex.props(styles.reminderText)}>{notice}</p>
+          <button type="button" {...stylex.props(styles.button)} onClick={() => setNotice(null)}>
             Tutup
           </button>
         </div>
       ) : null}
 
-      <div className="toolbar">
+      <div {...stylex.props(styles.toolbar)}>
         <input
-          className="search"
+          {...stylex.props(styles.input, styles.search)}
           type="search"
           placeholder="Cari proyek…"
           aria-label="Cari proyek"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <button type="button" className="primary" onClick={() => setShowCreate(true)}>
+        <button type="button" {...stylex.props(styles.button, styles.buttonPrimary)} onClick={() => setShowCreate(true)}>
           Buat Proyek Baru
         </button>
-        <button type="button" onClick={handleExport}>
+        <button type="button" {...stylex.props(styles.button)} onClick={handleExport}>
           Ekspor Cadangan
         </button>
-        <button type="button" onClick={() => setShowImport(true)}>
+        <button type="button" {...stylex.props(styles.button)} onClick={() => setShowImport(true)}>
           Impor Cadangan
         </button>
       </div>
@@ -177,32 +180,32 @@ export function ProjectListPage() {
       {!mounted ? (
         <p>Memuat proyek…</p>
       ) : projects.length === 0 ? (
-        <div className="empty-state">
+        <div {...stylex.props(styles.emptyState)}>
           <p>
             <strong>Belum ada proyek.</strong>
           </p>
           <p>Buat proyek undangan pertama, atau impor file cadangan yang sudah ada.</p>
-          <button type="button" className="primary" onClick={() => setShowCreate(true)}>
+          <button type="button" {...stylex.props(styles.button, styles.buttonPrimary)} onClick={() => setShowCreate(true)}>
             Buat Proyek Baru
           </button>
         </div>
       ) : visible.length === 0 ? (
-        <div className="empty-state">
+        <div {...stylex.props(styles.emptyState)}>
           <p>Tidak ada proyek yang cocok dengan pencarian “{query}”.</p>
         </div>
       ) : (
-        <section className="project-grid" aria-label="Daftar proyek">
+        <section {...stylex.props(styles.projectGrid)} aria-label="Daftar proyek">
           {visible.map((project) => (
-            <article key={project.id} className="project-card">
-              <h2>{project.name}</h2>
-              <p className="meta">
+            <article key={project.id} {...stylex.props(styles.projectCard)}>
+              <h2 {...stylex.props(styles.projectName)}>{project.name}</h2>
+              <p {...stylex.props(styles.meta)}>
                 {eventTypeLabel(project.eventType)} · Kertas {project.paper.label} (
                 {project.paper.widthMm} × {project.paper.heightMm} mm)
               </p>
-              <p className="meta">Terakhir diubah {formatDateTime(project.updatedAt)}</p>
-              <div className="actions">
+              <p {...stylex.props(styles.meta)}>Terakhir diubah {formatDateTime(project.updatedAt)}</p>
+              <div {...stylex.props(styles.cardActions)}>
                 <Link
-                  className="button primary"
+                  {...stylex.props(styles.button, styles.buttonPrimary, styles.buttonSmall)}
                   to="/proyek/$id"
                   params={{ id: project.id }}
                 >
@@ -210,6 +213,7 @@ export function ProjectListPage() {
                 </Link>
                 <button
                   type="button"
+                  {...stylex.props(styles.button, styles.buttonSmall)}
                   onClick={() =>
                     void runSaving(async () => {
                       await duplicateProject(db, project.id);
@@ -218,10 +222,10 @@ export function ProjectListPage() {
                 >
                   Duplikat
                 </button>
-                <button type="button" onClick={() => setRenaming(project)}>
+                <button type="button" {...stylex.props(styles.button, styles.buttonSmall)} onClick={() => setRenaming(project)}>
                   Ganti Nama
                 </button>
-                <button type="button" className="danger" onClick={() => setDeleting(project)}>
+                <button type="button" {...stylex.props(styles.button, styles.buttonDanger, styles.buttonSmall)} onClick={() => setDeleting(project)}>
                   Hapus
                 </button>
               </div>
@@ -256,20 +260,20 @@ export function ProjectListPage() {
       ) : null}
 
       {deleting ? (
-        <div className="dialog-backdrop" role="presentation">
-          <div className="dialog" role="alertdialog" aria-modal="true" aria-label="Hapus proyek">
-            <h2>Hapus proyek ini?</h2>
+        <div {...stylex.props(styles.dialogBackdrop)} role="presentation">
+          <div {...stylex.props(styles.dialog)} role="alertdialog" aria-modal="true" aria-label="Hapus proyek">
+            <h2 {...stylex.props(styles.dialogTitle)}>Hapus proyek ini?</h2>
             <p>
               Proyek <strong>{deleting.name}</strong> beserta data terkaitnya akan
               dihapus dari browser ini. Tindakan ini tidak bisa dibatalkan.
             </p>
-            <div className="actions">
-              <button type="button" onClick={() => setDeleting(null)}>
+            <div {...stylex.props(styles.dialogActions)}>
+              <button type="button" {...stylex.props(styles.button)} onClick={() => setDeleting(null)}>
                 Batal
               </button>
               <button
                 type="button"
-                className="danger"
+                {...stylex.props(styles.button, styles.buttonDanger)}
                 onClick={() => {
                   const project = deleting;
                   setDeleting(null);
@@ -338,13 +342,13 @@ function CreateProjectDialog(props: {
   }
 
   return (
-    <div className="dialog-backdrop" role="presentation">
-      <div className="dialog" role="dialog" aria-modal="true" aria-label="Buat proyek baru">
-        <h2>Buat Proyek Baru</h2>
-        {error ? <p className="error">{error}</p> : null}
-        <div className="field">
-          <label htmlFor="project-name">Nama proyek</label>
-          <input
+    <div {...stylex.props(styles.dialogBackdrop)} role="presentation">
+      <div {...stylex.props(styles.dialog)} role="dialog" aria-modal="true" aria-label="Buat proyek baru">
+        <h2 {...stylex.props(styles.dialogTitle)}>Buat Proyek Baru</h2>
+        {error ? <p {...stylex.props(styles.error)}>{error}</p> : null}
+        <div {...stylex.props(styles.field)}>
+          <label {...stylex.props(styles.fieldLabel)} htmlFor="project-name">Nama proyek</label>
+          <input {...stylex.props(styles.input)}
             id="project-name"
             ref={nameRef}
             type="text"
@@ -353,9 +357,9 @@ function CreateProjectDialog(props: {
             onChange={(event) => setName(event.target.value)}
           />
         </div>
-        <div className="field">
-          <label htmlFor="event-type">Jenis acara</label>
-          <select
+        <div {...stylex.props(styles.field)}>
+          <label {...stylex.props(styles.fieldLabel)} htmlFor="event-type">Jenis acara</label>
+          <select {...stylex.props(styles.input)}
             id="event-type"
             value={eventType}
             onChange={(event) => setEventType(event.target.value as EventType)}
@@ -367,9 +371,9 @@ function CreateProjectDialog(props: {
             ))}
           </select>
         </div>
-        <div className="field">
-          <label htmlFor="paper-preset">Ukuran kertas undangan</label>
-          <select
+        <div {...stylex.props(styles.field)}>
+          <label {...stylex.props(styles.fieldLabel)} htmlFor="paper-preset">Ukuran kertas undangan</label>
+          <select {...stylex.props(styles.input)}
             id="paper-preset"
             value={presetId}
             onChange={(event) => setPresetId(event.target.value)}
@@ -383,10 +387,10 @@ function CreateProjectDialog(props: {
           </select>
         </div>
         {presetId === 'bebas' ? (
-          <div className="row">
-            <div className="field">
-              <label htmlFor="custom-width">Lebar (mm)</label>
-              <input
+          <div {...stylex.props(styles.dialogRow)}>
+            <div {...stylex.props(styles.field, styles.dialogRowField)}>
+              <label {...stylex.props(styles.fieldLabel)} htmlFor="custom-width">Lebar (mm)</label>
+              <input {...stylex.props(styles.input)}
                 id="custom-width"
                 type="number"
                 min="1"
@@ -394,9 +398,9 @@ function CreateProjectDialog(props: {
                 onChange={(event) => setCustomWidth(event.target.value)}
               />
             </div>
-            <div className="field">
-              <label htmlFor="custom-height">Tinggi (mm)</label>
-              <input
+            <div {...stylex.props(styles.field, styles.dialogRowField)}>
+              <label {...stylex.props(styles.fieldLabel)} htmlFor="custom-height">Tinggi (mm)</label>
+              <input {...stylex.props(styles.input)}
                 id="custom-height"
                 type="number"
                 min="1"
@@ -406,11 +410,11 @@ function CreateProjectDialog(props: {
             </div>
           </div>
         ) : null}
-        <div className="actions">
-          <button type="button" onClick={props.onClose}>
+        <div {...stylex.props(styles.dialogActions)}>
+          <button type="button" {...stylex.props(styles.button)} onClick={props.onClose}>
             Batal
           </button>
-          <button type="button" className="primary" onClick={() => void submit()}>
+          <button type="button" {...stylex.props(styles.button, styles.buttonPrimary)} onClick={() => void submit()}>
             Buat Proyek
           </button>
         </div>
@@ -427,26 +431,26 @@ function RenameProjectDialog(props: {
   const [name, setName] = useState(props.project.name);
   const [error, setError] = useState<string | null>(null);
   return (
-    <div className="dialog-backdrop" role="presentation">
-      <div className="dialog" role="dialog" aria-modal="true" aria-label="Ganti nama proyek">
-        <h2>Ganti Nama Proyek</h2>
-        {error ? <p className="error">{error}</p> : null}
-        <div className="field">
-          <label htmlFor="rename-name">Nama proyek</label>
-          <input
+    <div {...stylex.props(styles.dialogBackdrop)} role="presentation">
+      <div {...stylex.props(styles.dialog)} role="dialog" aria-modal="true" aria-label="Ganti nama proyek">
+        <h2 {...stylex.props(styles.dialogTitle)}>Ganti Nama Proyek</h2>
+        {error ? <p {...stylex.props(styles.error)}>{error}</p> : null}
+        <div {...stylex.props(styles.field)}>
+          <label {...stylex.props(styles.fieldLabel)} htmlFor="rename-name">Nama proyek</label>
+          <input {...stylex.props(styles.input)}
             id="rename-name"
             type="text"
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
         </div>
-        <div className="actions">
-          <button type="button" onClick={props.onClose}>
+        <div {...stylex.props(styles.dialogActions)}>
+          <button type="button" {...stylex.props(styles.button)} onClick={props.onClose}>
             Batal
           </button>
           <button
             type="button"
-            className="primary"
+            {...stylex.props(styles.button, styles.buttonPrimary)}
             onClick={() => {
               if (!name.trim()) {
                 setError('Nama proyek wajib diisi.');
@@ -485,13 +489,13 @@ function ImportBackupDialog(props: {
   const summary = backup ? summarizeBackup(backup) : null;
 
   return (
-    <div className="dialog-backdrop" role="presentation">
-      <div className="dialog" role="dialog" aria-modal="true" aria-label="Impor cadangan">
-        <h2>Impor Cadangan</h2>
+    <div {...stylex.props(styles.dialogBackdrop)} role="presentation">
+      <div {...stylex.props(styles.dialog)} role="dialog" aria-modal="true" aria-label="Impor cadangan">
+        <h2 {...stylex.props(styles.dialogTitle)}>Impor Cadangan</h2>
         <p>Pilih file cadangan CetakUndang (.json) yang pernah diekspor.</p>
-        {error ? <p className="error">{error}</p> : null}
-        <div className="field">
-          <label htmlFor="backup-file">File cadangan</label>
+        {error ? <p {...stylex.props(styles.error)}>{error}</p> : null}
+        <div {...stylex.props(styles.field)}>
+          <label {...stylex.props(styles.fieldLabel)} htmlFor="backup-file">File cadangan</label>
           <input
             id="backup-file"
             type="file"
@@ -509,7 +513,7 @@ function ImportBackupDialog(props: {
               <strong>{summary.projectCount} proyek</strong> dan {summary.guestCount} tamu.
             </p>
             {props.existingProjectCount > 0 ? (
-              <p className="warning">
+              <p {...stylex.props(styles.warning)}>
                 <strong>Perhatian:</strong> impor akan <strong>mengganti seluruh data</strong>{' '}
                 di browser ini, termasuk {props.existingProjectCount} proyek yang ada
                 sekarang. Ekspor cadangan dulu bila data sekarang masih dibutuhkan.
@@ -517,13 +521,13 @@ function ImportBackupDialog(props: {
             ) : null}
           </>
         ) : null}
-        <div className="actions">
-          <button type="button" onClick={props.onClose}>
+        <div {...stylex.props(styles.dialogActions)}>
+          <button type="button" {...stylex.props(styles.button)} onClick={props.onClose}>
             Batal
           </button>
           <button
             type="button"
-            className="primary"
+            {...stylex.props(styles.button, styles.buttonPrimary)}
             disabled={!backup}
             onClick={() => backup && void props.onImport(backup)}
           >

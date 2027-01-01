@@ -1,4 +1,6 @@
 import { Link } from '@tanstack/react-router';
+import * as stylex from '@stylexjs/stylex';
+import { styles } from '@/styles/shared';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 import { eventTypeLabel } from '@/domain/project';
@@ -48,14 +50,14 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
   }
 
   return (
-    <main className="page">
+    <main {...stylex.props(styles.page)}>
       <p>
-        <Link to="/">← Kembali ke daftar proyek</Link>
+        <Link to="/" {...stylex.props(styles.link)}>← Kembali ke daftar proyek</Link>
       </p>
       {!mounted || project === undefined ? (
         <p>Memuat proyek…</p>
       ) : project === null ? (
-        <div className="empty-state">
+        <div {...stylex.props(styles.emptyState)}>
           <p>
             <strong>Proyek tidak ditemukan.</strong>
           </p>
@@ -65,11 +67,11 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
           </p>
         </div>
       ) : (
-        <section className="summary-card">
-          <div className="app-header">
-            <h1>{project.name}</h1>
-            <span className="spacer" />
-            <span className="save-status" role="status">
+        <section {...stylex.props(styles.summaryCard)}>
+          <div {...stylex.props(styles.appHeader)}>
+            <h1 {...stylex.props(styles.appTitle)}>{project.name}</h1>
+            <span {...stylex.props(styles.spacer)} />
+            <span {...stylex.props(styles.saveStatus)} role="status">
               {saveState === 'saving'
                 ? 'Menyimpan…'
                 : saveState === 'saved'
@@ -77,30 +79,30 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
                   : 'Tersimpan otomatis di browser ini'}
             </span>
           </div>
-          <div className="field" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <label htmlFor="summary-name" style={{ fontWeight: 600, fontSize: 14 }}>
+          <div {...stylex.props(styles.summaryField)}>
+            <label htmlFor="summary-name" {...stylex.props(styles.fieldLabel)}>
               Nama proyek
             </label>
-            <input
+            <input {...stylex.props(styles.input)}
               id="summary-name"
               type="text"
               value={nameDraft ?? project.name}
               onChange={(event) => handleNameChange(event.target.value)}
             />
           </div>
-          <dl>
-            <dt>Jenis acara</dt>
-            <dd>{eventTypeLabel(project.eventType)}</dd>
-            <dt>Ukuran kertas</dt>
-            <dd>
+          <dl {...stylex.props(styles.summaryList)}>
+            <dt {...stylex.props(styles.summaryTerm)}>Jenis acara</dt>
+            <dd {...stylex.props(styles.summaryValue)}>{eventTypeLabel(project.eventType)}</dd>
+            <dt {...stylex.props(styles.summaryTerm)}>Ukuran kertas</dt>
+            <dd {...stylex.props(styles.summaryValue)}>
               {project.paper.label} ({project.paper.widthMm} × {project.paper.heightMm} mm)
             </dd>
-            <dt>Dibuat</dt>
-            <dd>{formatDateTime(project.createdAt)}</dd>
-            <dt>Terakhir diubah</dt>
-            <dd>{formatDateTime(project.updatedAt)}</dd>
-            <dt>Undangan digital</dt>
-            <dd>
+            <dt {...stylex.props(styles.summaryTerm)}>Dibuat</dt>
+            <dd {...stylex.props(styles.summaryValue)}>{formatDateTime(project.createdAt)}</dd>
+            <dt {...stylex.props(styles.summaryTerm)}>Terakhir diubah</dt>
+            <dd {...stylex.props(styles.summaryValue)}>{formatDateTime(project.updatedAt)}</dd>
+            <dt {...stylex.props(styles.summaryTerm)}>Undangan digital</dt>
+            <dd {...stylex.props(styles.summaryValue)}>
               {project.publish.slug
                 ? `Sudah diterbitkan (${project.publish.slug})`
                 : 'Belum diterbitkan'}

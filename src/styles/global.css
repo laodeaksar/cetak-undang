@@ -1,0 +1,4 @@
+/* Reset global minimal; seluruh gaya komponen memakai StyleX. */
+* {
+  box-sizing: border-box;
+}
