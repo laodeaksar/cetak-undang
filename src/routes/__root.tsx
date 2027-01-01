@@ -3,11 +3,18 @@ import {
   Outlet,
   Scripts,
   createRootRoute,
+  useRouterState,
 } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { styles } from '@/styles/shared';
-import { BackLink } from '@/components';
+import { AppShell, BackLink, ConfirmProvider, SaveStatusProvider, ToastProvider } from '@/components';
+import {
+  THEME_INIT_SCRIPT,
+  applyThemePreference,
+  getStoredThemePreference,
+  type ThemePreference,
+} from '@/lib/theme';
 import '../styles/global.css';
 // Font undangan bebas lisensi (OFL); berkas yang sama disematkan ke PDF.
 import '@fontsource/playfair-display/400.css';
@@ -56,7 +63,7 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
-  component: () => <Outlet />,
+  component: RootLayout,
   notFoundComponent: () => (
     <main {...stylex.props(styles.page)}>
       <h1>Halaman tidak ditemukan</h1>
@@ -67,10 +74,46 @@ export const Route = createRootRoute({
   ),
 });
 
+function RootLayout() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const [theme, setTheme] = useState<ThemePreference>('system');
+
+  useEffect(() => {
+    const stored = getStoredThemePreference();
+    setTheme(stored);
+    applyThemePreference(stored, { suppressTransitions: false });
+  }, []);
+
+  const handleThemeChange = (next: ThemePreference) => {
+    setTheme(next);
+    applyThemePreference(next);
+  };
+
+  // Halaman undangan publik untuk tamu (/u/:slug) tampil bersih tanpa bilah aplikasi.
+  const isPublicInvitation = pathname.startsWith('/u/');
+
+  return (
+    <ToastProvider>
+      <ConfirmProvider>
+        <SaveStatusProvider>
+          {isPublicInvitation ? (
+            <Outlet />
+          ) : (
+            <AppShell activePath={pathname} theme={theme} onThemeChange={handleThemeChange}>
+              <Outlet />
+            </AppShell>
+          )}
+        </SaveStatusProvider>
+      </ConfirmProvider>
+    </ToastProvider>
+  );
+}
+
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {import.meta.env.DEV ? (
           <style
             dangerouslySetInnerHTML={{

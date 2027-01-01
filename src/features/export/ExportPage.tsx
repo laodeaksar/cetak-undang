@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { componentStyles } from '@/styles/components';
 import { useEffect, useMemo, useState } from 'react';
 import type { Project, ProjectAsset } from '@/domain/project';
+import { safePositiveMm } from '@/domain/safety';
 import type { ElementProps } from '@/domain/template';
 import { ensureFontsReady, loadFontBytes } from '@/export/fonts';
 import {
@@ -24,7 +25,8 @@ import { getProjectDesign, type ProjectDesign } from '@/storage/design';
 import { getProjectAssets } from '@/storage/editor';
 import { styles } from '@/styles/shared';
 import { exportStyles } from '@/styles/export';
-import { Alert, BackLink, Button, Card, EmptyState, LinkButton, PageHeader, SelectField, TextField } from '@/components';
+import { ArrowLeft, Pencil } from 'lucide-react';
+import { Alert, BackLink, Button, Card, EmptyState, HeaderPage, LinkButton, SelectField, TextField } from '@/components';
 
 function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
@@ -306,33 +308,49 @@ export function ExportPage({ projectId }: { projectId: string }) {
 
   return (
     <main {...stylex.props(styles.page)}>
-      <p>
-        <BackLink to="/proyek/$id" params={{ id: projectId }} >
-          ← Kembali ke ringkasan proyek
-        </BackLink>
-      </p>
       {!mounted || project === undefined ? (
         <p>Memuat proyek…</p>
       ) : project === null || !paper ? (
-        <EmptyState
-          title="Proyek tidak ditemukan"
-          description="Proyek ini mungkin sudah dihapus, atau data browser ini berbeda."
-        />
+        <>
+          <HeaderPage
+            title="Ekspor"
+            description="Siapkan file cetak PDF atau gambar PNG dari halaman undangan."
+            back={
+              <BackLink to="/" aria-label="Kembali ke daftar proyek">
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span>Daftar Proyek</span>
+              </BackLink>
+            }
+          />
+          <EmptyState
+            title="Proyek tidak ditemukan"
+            description="Proyek ini mungkin sudah dihapus, atau data browser ini berbeda."
+          />
+        </>
       ) : (
         <>
-          <PageHeader
-            title="Ekspor Undangan"
-            description="Font undangan Playfair Display, Inter, dan pilihan script Google Fonts (Great Vibes, Allura, Alex Brush, Dancing Script, Pinyon Script, Parisienne) tersemat di PDF, jadi tampilannya sama di layar, PDF, dan hasil cetak."
+          <HeaderPage
+            title="Ekspor"
+            back={
+              <BackLink
+                to="/proyek/$id"
+                params={{ id: project.id }}
+                aria-label="Kembali ke ringkasan proyek"
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span>Ringkasan Proyek</span>
+              </BackLink>
+            }
+            description={`${project.name} · ${paper.label} (${paper.widthMm} × ${paper.heightMm} mm) · font tersemat di PDF.`}
             actions={
-              <>
-                <span {...stylex.props(styles.meta)}>
-                  {project.name} · {paper.label} ({paper.widthMm} × {paper.heightMm} mm)
-                </span>
-                <span {...stylex.props(styles.spacer)} />
-                <LinkButton size="sm" to="/proyek/$id/editor" params={{ id: project.id }}>
-                  Editor Desain
-                </LinkButton>
-              </>
+              <LinkButton
+                size="sm"
+                leftIcon={<Pencil size={16} aria-hidden="true" />}
+                to="/proyek/$id/editor"
+                params={{ id: project.id }}
+              >
+                Editor
+              </LinkButton>
             }
           />
           {error ? <Alert variant="error">{error}</Alert> : null}
@@ -562,7 +580,7 @@ export function ExportPage({ projectId }: { projectId: string }) {
           {/* Area cetak langsung: hanya tampil di kertas, ukuran persis mm. */}
           <style
             dangerouslySetInnerHTML={{
-              __html: `@page { size: ${paper.widthMm}mm ${paper.heightMm}mm; margin: 0; }`,
+              __html: `@page { size: ${safePositiveMm(paper.widthMm, 120)}mm ${safePositiveMm(paper.heightMm, 180)}mm; margin: 0; }`,
             }}
           />
           <div className="export-print-root" aria-hidden="true">

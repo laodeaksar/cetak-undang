@@ -1,4 +1,5 @@
 import { isEventType, type Project } from '@/domain/project';
+import { hasDangerousKeys, isSafeStorageId, safeMediaUrl } from '@/domain/safety';
 import { setMeta, type CetakUndangDb } from './db';
 
 export const BACKUP_FORMAT_VERSION = 1;
@@ -55,6 +56,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
 function validateProjectRow(row: unknown, index: number): asserts row is Project {
   const where = `Proyek ke-${index + 1}`;
   if (!isRecord(row)) throw new Error(`${where} pada file cadangan tidak valid.`);
@@ -67,8 +72,8 @@ function validateProjectRow(row: unknown, index: number): asserts row is Project
   }
   if (!isRecord(row.paper)) throw new Error(`${where} ukuran kertasnya tidak valid.`);
   if (
-    typeof row.paper.widthMm !== 'number' ||
-    typeof row.paper.heightMm !== 'number' ||
+    !isFiniteNumber(row.paper.widthMm) ||
+    !isFiniteNumber(row.paper.heightMm) ||
     !(row.paper.widthMm > 0) ||
     !(row.paper.heightMm > 0)
   ) {
@@ -77,6 +82,94 @@ function validateProjectRow(row: unknown, index: number): asserts row is Project
   if (typeof row.createdAt !== 'string' || typeof row.updatedAt !== 'string') {
     throw new Error(`${where} tanggal buat/ubahnya tidak valid.`);
   }
+}
+
+function validateTableRows(table: BackupTableName, rows: unknown[]): void {
+  const seenKeys = new Set<string>();
+  const recordKey = (row: Record<string, unknown>, field: 'id' | 'key', label: string) => {
+    const val = row[field];
+    if (typeof val !== 'string' || !val.trim()) {
+      throw new Error(`${label} tidak punya ${field} yang valid.`);
+    }
+    if (seenKeys.has(val)) {
+      throw new Error(`File cadangan punya ${label} dengan ${field} ganda.`);
+    }
+    seenKeys.add(val);
+    return val;
+  };
+
+  rows.forEach((row, index) => {
+    const label = `Data "${table}" baris ke-${index + 1}`;
+    if (!isRecord(row)) throw new Error(`${label} pada file cadangan tidak valid.`);
+
+    if (table === 'projects') {
+      validateProjectRow(row, index);
+      if (seenKeys.has(row.id)) throw new Error('File cadangan punya proyek dengan id ganda.');
+      seenKeys.add(row.id);
+      return;
+    }
+
+    if (table === 'meta') {
+      recordKey(row, 'key', label);
+      if (typeof row.value !== 'string') {
+        throw new Error(`${label} nilainya tidak valid.`);
+      }
+      return;
+    }
+
+    const id = recordKey(row, 'id', label);
+
+    if (table === 'pages') {
+      if (typeof row.projectId !== 'string' || !row.projectId || !isFiniteNumber(row.order)) {
+        throw new Error(`${label} struktur halamannya tidak valid.`);
+      }
+    } else if (table === 'elements') {
+      if (
+        typeof row.pageId !== 'string' ||
+        !row.pageId ||
+        !isFiniteNumber(row.xMm) ||
+        !isFiniteNumber(row.yMm) ||
+        !isFiniteNumber(row.widthMm) ||
+        !isFiniteNumber(row.heightMm) ||
+        !(row.widthMm > 0) ||
+        !(row.heightMm > 0) ||
+        !isFiniteNumber(row.rotation) ||
+        !isFiniteNumber(row.layer)
+      ) {
+        throw new Error(`${label} ukuran atau posisi milimeter elemen tidak valid.`);
+      }
+    } else if (table === 'guests') {
+      if (typeof row.projectId !== 'string' || !row.projectId || typeof row.name !== 'string') {
+        throw new Error(`${label} data tamunya tidak valid.`);
+      }
+    } else if (table === 'labelSettings' || table === 'digitalSettings' || table === 'digitalResponses') {
+      if (typeof row.projectId !== 'string' || !row.projectId) {
+        throw new Error(`${label} tidak terhubung ke proyek yang valid.`);
+      }
+    } else if (table === 'printerProfiles') {
+      if (
+        typeof row.name !== 'string' ||
+        !row.name.trim() ||
+        !isFiniteNumber(row.correctionXMm) ||
+        !isFiniteNumber(row.correctionYMm)
+      ) {
+        throw new Error(`${label} data profil printernya tidak valid.`);
+      }
+    } else if (table === 'assets') {
+      if (typeof row.projectId !== 'string' || !row.projectId) {
+        throw new Error(`${label} tidak terhubung ke proyek yang valid.`);
+      }
+      if (!isSafeStorageId(id)) {
+        throw new Error(`${label} memiliki identitas berkas yang tidak aman.`);
+      }
+      const dataUrl = typeof row.dataUrl === 'string' ? row.dataUrl : '';
+      const validMedia =
+        safeMediaUrl(dataUrl, 'image') !== null || safeMediaUrl(dataUrl, 'audio') !== null;
+      if (!validMedia) {
+        throw new Error(`${label} memuat format berkas media yang tidak aman atau tidak didukung.`);
+      }
+    }
+  });
 }
 
 /** Validasi isi file cadangan. Melempar Error berbahasa sederhana bila rusak. */
@@ -88,6 +181,9 @@ export function parseBackup(text: string): BackupFile {
     throw new Error('File ini bukan file cadangan CetakUndang yang valid (bukan JSON).');
   }
   if (!isRecord(parsed)) throw new Error('File cadangan tidak valid.');
+  if (hasDangerousKeys(parsed)) {
+    throw new Error('File cadangan memuat struktur kunci yang tidak diizinkan.');
+  }
   if (parsed.app !== 'cetakundang') {
     throw new Error('File ini bukan file cadangan CetakUndang.');
   }
@@ -111,15 +207,9 @@ export function parseBackup(text: string): BackupFile {
     if (!Array.isArray(rows)) {
       throw new Error(`Data "${table}" pada file cadangan tidak valid.`);
     }
+    validateTableRows(table, rows);
     data[table] = rows;
   }
-
-  const seenIds = new Set<string>();
-  data.projects.forEach((row, index) => {
-    validateProjectRow(row, index);
-    if (seenIds.has(row.id)) throw new Error('File cadangan punya proyek dengan id ganda.');
-    seenIds.add(row.id);
-  });
 
   return {
     app: 'cetakundang',

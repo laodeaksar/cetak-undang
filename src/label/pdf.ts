@@ -10,6 +10,7 @@ import {
   type Calibration,
   NO_CALIBRATION,
 } from './geometry';
+import { sanitizeTextForFont } from '@/export/textSanitize';
 import { layoutLabelText, type MeasureText } from './layout';
 
 const FONT_PAIRS: Record<LabelFontId, { regular: StandardFonts; bold: StandardFonts }> = {
@@ -38,8 +39,11 @@ async function embedFonts(
   const pair = FONT_PAIRS[fontId];
   const regular = await document.embedFont(pair.regular);
   const bold = await document.embedFont(pair.bold);
-  const measure: MeasureText = (text, fontSizePt, isBold) =>
-    ptToMm((isBold ? bold : regular).widthOfTextAtSize(text, fontSizePt));
+  const measure: MeasureText = (text, fontSizePt, isBold) => {
+    const font = isBold ? bold : regular;
+    const safe = sanitizeTextForFont(text, font);
+    return ptToMm(font.widthOfTextAtSize(safe, fontSizePt));
+  };
   return { regular, bold, measure };
 }
 
@@ -121,14 +125,16 @@ export async function generateLabelPdf(
       const layout = layoutLabelText(placed.item, appearance, geometry, fonts.measure);
       for (const line of layout.lines) {
         const font = line.bold ? fonts.bold : fonts.regular;
-        const textWidthMm = fonts.measure(line.text, line.fontSizePt, line.bold);
+        const safeText = sanitizeTextForFont(line.text, font);
+        if (!safeText) continue;
+        const textWidthMm = fonts.measure(safeText, line.fontSizePt, line.bold);
         const xMm =
           appearance.align === 'center'
             ? position.xMm + (geometry.labelWidthMm - textWidthMm) / 2
             : position.xMm + layout.paddingXMm;
         const baselineYMm =
           position.yMm + line.yOffsetMm + ptToMm(line.fontSizePt) * 0.95;
-        page.drawText(line.text, {
+        page.drawText(safeText, {
           x: mmToPt(xMm),
           y: mmToPt(geometry.sheetHeightMm - baselineYMm),
           size: line.fontSizePt,

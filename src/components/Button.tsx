@@ -3,11 +3,12 @@ import { createLink } from '@tanstack/react-router';
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 import { componentStyles } from '@/styles/components';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'md' | 'sm';
 
 function variantStyle(variant: ButtonVariant) {
   if (variant === 'primary') return componentStyles.buttonPrimary;
+  if (variant === 'ghost') return componentStyles.buttonGhost;
   if (variant === 'danger') return componentStyles.buttonDanger;
   return null;
 }
@@ -17,6 +18,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
   loading?: boolean;
   fullWidth?: boolean;
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
 }
 
 export function Button({
@@ -24,6 +27,8 @@ export function Button({
   size = 'md',
   loading = false,
   fullWidth = false,
+  leftIcon,
+  rightIcon,
   disabled,
   type = 'button',
   children,
@@ -42,7 +47,9 @@ export function Button({
       )}
       {...rest}
     >
+      {!loading ? leftIcon : null}
       {loading ? 'Memproses…' : children}
+      {!loading ? rightIcon : null}
     </button>
   );
 }
@@ -51,9 +58,19 @@ interface LinkButtonBaseProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
 }
 
-function LinkButtonBase({ variant = 'secondary', size = 'md', fullWidth = false, children, ...rest }: LinkButtonBaseProps) {
+function LinkButtonBase({
+  variant = 'secondary',
+  size = 'md',
+  fullWidth = false,
+  leftIcon,
+  rightIcon,
+  children,
+  ...rest
+}: LinkButtonBaseProps) {
   return (
     <a
       {...rest}
@@ -64,7 +81,9 @@ function LinkButtonBase({ variant = 'secondary', size = 'md', fullWidth = false,
         fullWidth ? componentStyles.buttonFull : null,
       )}
     >
+      {leftIcon}
       {children}
+      {rightIcon}
     </a>
   );
 }
@@ -76,10 +95,20 @@ export interface AnchorButtonProps extends AnchorHTMLAttributes<HTMLAnchorElemen
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
 }
 
 /** Tautan luar (href biasa) bergaya tombol. */
-export function AnchorButton({ variant = 'secondary', size = 'md', fullWidth = false, children, ...rest }: AnchorButtonProps) {
+export function AnchorButton({
+  variant = 'secondary',
+  size = 'md',
+  fullWidth = false,
+  leftIcon,
+  rightIcon,
+  children,
+  ...rest
+}: AnchorButtonProps) {
   return (
     <a
       {...rest}
@@ -90,7 +119,9 @@ export function AnchorButton({ variant = 'secondary', size = 'md', fullWidth = f
         fullWidth ? componentStyles.buttonFull : null,
       )}
     >
+      {leftIcon}
       {children}
+      {rightIcon}
     </a>
   );
 }

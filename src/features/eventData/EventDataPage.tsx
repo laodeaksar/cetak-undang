@@ -14,7 +14,18 @@ import { db } from '@/storage/db';
 import { updateEventData } from '@/storage/design';
 import { styles } from '@/styles/shared';
 import { templateStyles } from '@/styles/templates';
-import { BackLink, EmptyState, PageHeader, SelectField, TextAreaField, TextField } from '@/components';
+import { ArrowLeft, LayoutGrid } from 'lucide-react';
+import {
+  BackLink,
+  EmptyState,
+  HeaderPage,
+  LinkButton,
+  SelectField,
+  TextAreaField,
+  TextField,
+  useSyncSaveStatus,
+  type SaveStatusState,
+} from '@/components';
 
 type FieldKind = 'text' | 'date' | 'time' | 'textarea' | 'checkbox' | 'timezone';
 
@@ -135,17 +146,34 @@ function sectionsFor(eventType: EventType): SectionDef[] {
 export function EventDataPage({ projectId }: { projectId: string }) {
   const [mounted, setMounted] = useState(false);
   const [draft, setDraft] = useState<EventData | null>(null);
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [saveState, setSaveState] = useState<SaveStatusState>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingDraft = useRef<EventData | null>(null);
   const initializedFor = useRef<string | null>(null);
 
   useEffect(() => setMounted(true), []);
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
+  useSyncSaveStatus(
+    saveState,
+    saveState === 'saved' ? 'Tersimpan otomatis di browser ini' : undefined,
   );
+  useEffect(() => {
+    const flushPending = () => {
+      if (timer.current) {
+        clearTimeout(timer.current);
+        timer.current = null;
+      }
+      if (pendingDraft.current) {
+        const toSave = pendingDraft.current;
+        pendingDraft.current = null;
+        void updateEventData(db, projectId, toSave);
+      }
+    };
+    window.addEventListener('pagehide', flushPending);
+    return () => {
+      window.removeEventListener('pagehide', flushPending);
+      flushPending();
+    };
+  }, [projectId]);
 
   const project = useLiveQuery(
     async () => (mounted ? ((await db.projects.get(projectId)) ?? null) : undefined),
@@ -164,12 +192,17 @@ export function EventDataPage({ projectId }: { projectId: string }) {
     if (!draft) return;
     const next = { ...draft, [key]: value } as EventData;
     setDraft(next);
+    pendingDraft.current = next;
     setSaveState('saving');
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      void updateEventData(db, projectId, next)
+      timer.current = null;
+      const toSave = pendingDraft.current;
+      pendingDraft.current = null;
+      if (!toSave) return;
+      void updateEventData(db, projectId, toSave)
         .then(() => setSaveState('saved'))
-        .catch(() => setSaveState('idle'));
+        .catch(() => setSaveState('error'));
     }, 600);
   }
 
@@ -199,25 +232,29 @@ export function EventDataPage({ projectId }: { projectId: string }) {
 
   return (
     <main {...stylex.props(styles.page)}>
-      <p>
-        <BackLink to="/proyek/$id" params={{ id: project.id }} >
-          ← Kembali ke ringkasan proyek
-        </BackLink>
-      </p>
-      <PageHeader
+      <HeaderPage
         title="Data Acara"
-        description={`Proyek ${project.name} · ${eventTypeLabel(project.eventType)}. Isian ini otomatis mengisi teks template di semua halaman; teks yang ditimpa manual tidak ikut berubah.`}
+        back={
+          <BackLink
+            to="/proyek/$id"
+            params={{ id: project.id }}
+            aria-label="Kembali ke ringkasan proyek"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Ringkasan Proyek</span>
+          </BackLink>
+        }
+        description={`${project.name} · ${eventTypeLabel(project.eventType)}. Isian otomatis mengisi template di semua halaman.`}
         actions={
-          <>
-            <span {...stylex.props(styles.spacer)} />
-            <span {...stylex.props(styles.saveStatus)} role="status">
-              {saveState === 'saving'
-                ? 'Menyimpan…'
-                : saveState === 'saved'
-                  ? 'Tersimpan otomatis'
-                  : 'Tersimpan otomatis di browser ini'}
-            </span>
-          </>
+          <LinkButton
+            variant="primary"
+            size="sm"
+            leftIcon={<LayoutGrid size={16} aria-hidden="true" />}
+            to="/proyek/$id/template"
+            params={{ id: project.id }}
+          >
+            Template
+          </LinkButton>
         }
       />
 

@@ -37,6 +37,7 @@ import {
   type SheetSize,
 } from './geometry';
 import { ornamentPrimitives } from './ornaments';
+import { sanitizeTextForFont } from './textSanitize';
 
 /**
  * PDF undangan digambar vektor dari data elemen yang sama dengan editor:
@@ -329,7 +330,7 @@ function drawTextElement(
   props: ElementProps,
   font: PDFFont,
 ) {
-  const text = props.text ?? '';
+  const text = sanitizeTextForFont(props.text ?? '', font);
   if (text.trim() === '') return;
   const fontSizeMm = props.fontSizeMm ?? 3.6;
   const fontSizePt = mmToPt(fontSizeMm);

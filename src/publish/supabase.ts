@@ -9,6 +9,7 @@ import {
   type PublishedSnapshot,
 } from '@/domain/digital';
 import type { PageElement, Project, ProjectAsset, ProjectPage } from '@/domain/project';
+import { isSafeStorageId } from '@/domain/safety';
 
 /**
  * Klien Supabase khusus menerbitkan undangan digital.
@@ -133,17 +134,15 @@ const STORAGE_BUCKET = 'invitation-assets';
 function dataUrlToBlob(dataUrl: string): { blob: Blob; contentType: string; extension: string } {
   const match = /^data:([^;,]+)?(;base64)?,(.*)$/s.exec(dataUrl);
   if (!match) throw new Error('Berkas unggahan tidak bisa dibaca untuk diterbitkan.');
-  const contentType = match[1] || 'application/octet-stream';
-  const isBase64 = Boolean(match[2]);
-  const payload = match[3] ?? '';
-  let bytes: Uint8Array;
-  if (isBase64) {
-    const binary = atob(payload);
-    bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-  } else {
-    bytes = new TextEncoder().encode(decodeURIComponent(payload));
-  }
+  const rawType = (match[1] || '').toLowerCase();
+  const normalizedType =
+    rawType === 'audio/mp3'
+      ? 'audio/mpeg'
+      : rawType === 'audio/x-m4a' || rawType === 'audio/m4a'
+        ? 'audio/mp4'
+        : rawType === 'image/jpg'
+          ? 'image/jpeg'
+          : rawType;
   const extensionByType: Record<string, string> = {
     'image/jpeg': 'jpg',
     'image/png': 'png',
@@ -155,10 +154,26 @@ function dataUrlToBlob(dataUrl: string): { blob: Blob; contentType: string; exte
     'audio/wav': 'wav',
     'audio/x-wav': 'wav',
   };
+  const extension = extensionByType[normalizedType];
+  if (!extension) {
+    throw new Error(
+      `Format berkas "${rawType || 'tidak dikenal'}" tidak didukung untuk diterbitkan. Gunakan foto JPG/PNG/WebP/GIF atau audio MP3/M4A/OGG/WAV.`,
+    );
+  }
+  const isBase64 = Boolean(match[2]);
+  const payload = match[3] ?? '';
+  let bytes: Uint8Array;
+  if (isBase64) {
+    const binary = atob(payload);
+    bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  } else {
+    bytes = new TextEncoder().encode(decodeURIComponent(payload));
+  }
   return {
-    blob: new Blob([bytes.buffer as ArrayBuffer], { type: contentType }),
-    contentType,
-    extension: extensionByType[contentType] ?? 'bin',
+    blob: new Blob([bytes.buffer as ArrayBuffer], { type: normalizedType }),
+    contentType: normalizedType,
+    extension,
   };
 }
 
@@ -202,6 +217,9 @@ export async function publishInvitation(
   // Unggah foto galeri, QRIS, musik, dan foto desain yang dipakai.
   const assetUrlById = new Map<string, string>();
   for (const asset of assetsToPublish(input)) {
+    if (!isSafeStorageId(asset.id)) {
+      throw new Error(`Identitas berkas "${asset.originalFileName}" tidak valid untuk diunggah.`);
+    }
     const { blob, contentType, extension } = dataUrlToBlob(asset.dataUrl);
     const path = `${user.id}/${slug}/${asset.id}.${extension}`;
     const { error: uploadError } = await client.storage

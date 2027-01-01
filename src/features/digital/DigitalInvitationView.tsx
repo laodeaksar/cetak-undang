@@ -13,6 +13,12 @@ import {
   type PublishedSnapshot,
 } from '@/domain/digital';
 import { eventTypeLabel } from '@/domain/project';
+import {
+  formatDateTimeSafe,
+  safeHexColor,
+  safeHttpUrl,
+  safeMediaUrl,
+} from '@/domain/safety';
 import type { ElementProps } from '@/domain/template';
 import { PagePreview } from '@/features/templates/PagePreview';
 import { styles } from '@/styles/shared';
@@ -105,16 +111,47 @@ export function DigitalInvitationView({
     () => summarizeEvent(snapshot.eventType, snapshot.eventData),
     [snapshot],
   );
-  const sections = visibleSections(snapshot);
-  const themeColor = snapshot.theme.primaryColor || '#7c4a2d';
+  const safeMapLink = useMemo(() => safeHttpUrl(summary.mapLink), [summary.mapLink]);
+  const safeGalleryImages = useMemo(
+    () =>
+      snapshot.galleryImages
+        .map((image) => {
+          const url = safeMediaUrl(image.url, 'image');
+          return url ? { ...image, url } : null;
+        })
+        .filter((item): item is { id: string; url: string; alt: string } => item !== null),
+    [snapshot.galleryImages],
+  );
+  const safeQrisUrl = useMemo(
+    () => safeMediaUrl(snapshot.qrisImageUrl, 'image'),
+    [snapshot.qrisImageUrl],
+  );
+  const safeMusicUrl = useMemo(
+    () => safeMediaUrl(snapshot.music?.url, 'audio'),
+    [snapshot.music?.url],
+  );
+  const baseSections = visibleSections(snapshot);
+  const sections = {
+    ...baseSections,
+    gallery: baseSections.gallery && safeGalleryImages.length > 0,
+    envelope:
+      snapshot.sections.envelope &&
+      (snapshot.envelopeAccounts.length > 0 || Boolean(safeQrisUrl)),
+    music: baseSections.music && Boolean(safeMusicUrl),
+  };
+  const themeColor = safeHexColor(snapshot.theme.primaryColor, '#7c4a2d');
   const mainDateTime = summary.mainSession
     ? eventDateTime(summary.mainSession.date, summary.mainSession.time, summary.timeZone)
     : null;
   const countdown = countdownParts(mainDateTime, now);
-  const assetsById = useMemo(
-    () => new Map(Object.entries(snapshot.assetUrls)),
-    [snapshot.assetUrls],
-  );
+  const assetsById = useMemo(() => {
+    const entries: [string, string][] = [];
+    for (const [id, url] of Object.entries(snapshot.assetUrls)) {
+      const safeUrl = safeMediaUrl(url, 'image');
+      if (safeUrl) entries.push([id, safeUrl]);
+    }
+    return new Map(entries);
+  }, [snapshot.assetUrls]);
 
   useEffect(() => {
     const update = () => setPageWidth(Math.max(240, Math.min(448, window.innerWidth - 72)));
@@ -130,12 +167,12 @@ export function DigitalInvitationView({
   }, [opened]);
 
   useEffect(() => {
-    if (!summary.mapLink) {
+    if (!safeMapLink) {
       setMapQr('');
       return;
     }
     let cancelled = false;
-    void QRCode.toDataURL(summary.mapLink, { width: 320, margin: 1 })
+    void QRCode.toDataURL(safeMapLink, { width: 320, margin: 1 })
       .then((url) => {
         if (!cancelled) setMapQr(url);
       })
@@ -143,7 +180,7 @@ export function DigitalInvitationView({
     return () => {
       cancelled = true;
     };
-  }, [summary.mapLink]);
+  }, [safeMapLink]);
 
   async function playMusic() {
     if (!audioRef.current) return;
@@ -322,8 +359,8 @@ export function DigitalInvitationView({
                 />
               ) : null}
               <div {...stylex.props(digitalStyles.actionRow)}>
-                {summary.mapLink ? (
-                  <AnchorButton variant="primary" href={summary.mapLink} target="_blank" rel="noreferrer">
+                {safeMapLink ? (
+                  <AnchorButton variant="primary" href={safeMapLink} target="_blank" rel="noopener noreferrer">
                     Buka Peta
                   </AnchorButton>
                 ) : null}
@@ -358,7 +395,7 @@ export function DigitalInvitationView({
                   Galeri Foto
                 </h2>
                 <div {...stylex.props(digitalStyles.galleryGrid)}>
-                  {snapshot.galleryImages.map((image) => (
+                  {safeGalleryImages.map((image) => (
                     <img
                       key={image.id}
                       src={image.url}
@@ -402,11 +439,11 @@ export function DigitalInvitationView({
                     </div>
                   </div>
                 ))}
-                {snapshot.qrisImageUrl ? (
+                {safeQrisUrl ? (
                   <div {...stylex.props(digitalStyles.envelopeCard)}>
                     <p {...stylex.props(digitalStyles.envelopeProvider)}>QRIS</p>
                     <img
-                      src={snapshot.qrisImageUrl}
+                      src={safeQrisUrl}
                       alt="Gambar QRIS untuk amplop digital"
                       loading="lazy"
                       decoding="async"
@@ -558,13 +595,7 @@ export function DigitalInvitationView({
                         <p {...stylex.props(digitalStyles.wishName)}>{wish.name}</p>
                         <p {...stylex.props(digitalStyles.wishMeta)}>
                           {wish.attendance ? `${attendanceLabel(wish.attendance)} · ` : ''}
-                          {new Intl.DateTimeFormat('id-ID', {
-                            day: 'numeric',
-                            month: 'long',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          }).format(new Date(wish.createdAt))}
+                          {formatDateTimeSafe(wish.createdAt)}
                           {wish.localOnly ? ' · contoh lokal' : ''}
                         </p>
                         <p {...stylex.props(digitalStyles.wishMessage)}>{wish.message}</p>
@@ -595,9 +626,9 @@ export function DigitalInvitationView({
         ) : null}
       </div>
 
-      {sections.music && snapshot.music ? (
+      {sections.music && snapshot.music && safeMusicUrl ? (
         <>
-          <audio ref={audioRef} src={snapshot.music.url} loop preload="none" />
+          <audio ref={audioRef} src={safeMusicUrl} loop preload="none" />
           {opened ? (
             <button
               type="button"

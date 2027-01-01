@@ -7,7 +7,6 @@ import handler from '@tanstack/react-start/server-entry';
 const SECURITY_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'X-Frame-Options': 'DENY',
   'Permissions-Policy': 'camera=(self), microphone=(), geolocation=()',
   'Content-Security-Policy': [
     "default-src 'self'",
@@ -16,8 +15,7 @@ const SECURITY_HEADERS: Record<string, string> = {
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
-    "connect-src 'self' https:",
-    "frame-ancestors 'none'",
+    "connect-src 'self' ws: wss: https:",
     "base-uri 'self'",
     "form-action 'self'",
   ].join('; '),

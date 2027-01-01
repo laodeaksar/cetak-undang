@@ -9,8 +9,9 @@ import type {
 } from 'react';
 import { componentStyles } from '@/styles/components';
 import { Button } from './Button';
+import { ColorPickerControl, PopoverSelect } from './PopoverControls';
 
-interface FieldShellProps {
+export interface FieldShellProps {
   compact?: boolean;
   label: ReactNode;
   error?: string;
@@ -22,7 +23,7 @@ interface FieldShellProps {
   children: ReactNode;
 }
 
-function FieldShell({ label, error, helperText, required, id, errorId, helperId, compact, children }: FieldShellProps) {
+export function FieldShell({ label, error, helperText, required, id, errorId, helperId, compact, children }: FieldShellProps) {
   return (
     <div {...stylex.props(componentStyles.field, compact && componentStyles.fieldCompact)}>
       <label {...stylex.props(componentStyles.fieldLabel)} htmlFor={id}>
@@ -44,7 +45,7 @@ function FieldShell({ label, error, helperText, required, id, errorId, helperId,
   );
 }
 
-function useFieldIds(idProp?: string, error?: string, helperText?: ReactNode) {
+export function useFieldIds(idProp?: string, error?: string, helperText?: ReactNode) {
   const autoId = useId();
   const id = idProp ?? autoId;
   const errorId = `${id}-error`;
@@ -90,20 +91,84 @@ export interface SelectFieldProps extends Omit<SelectHTMLAttributes<HTMLSelectEl
   compact?: boolean;
 }
 
-export function SelectField({ label, error, helperText, id: idProp, required, compact, children, ...rest }: SelectFieldProps) {
+export function SelectField({
+  label,
+  error,
+  helperText,
+  id: idProp,
+  required,
+  compact,
+  children,
+  value,
+  defaultValue,
+  onChange,
+  disabled,
+  name,
+  title,
+  'aria-label': ariaLabel,
+}: SelectFieldProps) {
   const { id, errorId, helperId, describedBy } = useFieldIds(idProp, error, helperText);
+  const labelText = typeof label === 'string' ? label : undefined;
   return (
     <FieldShell label={label} error={error} helperText={helperText} required={required} compact={compact} id={id} errorId={errorId} helperId={helperId}>
-      <select
+      <PopoverSelect
         id={id}
+        name={name}
+        value={value}
+        defaultValue={defaultValue}
+        onChange={onChange}
+        disabled={disabled}
         required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        {...stylex.props(componentStyles.input, error ? componentStyles.inputError : null)}
-        {...rest}
+        error={Boolean(error)}
+        title={title}
+        ariaLabel={ariaLabel ?? labelText}
+        ariaInvalid={error ? true : undefined}
+        ariaDescribedBy={describedBy}
+        popoverTitle={labelText}
       >
         {children}
-      </select>
+      </PopoverSelect>
+    </FieldShell>
+  );
+}
+
+export interface ColorPickerFieldProps {
+  label: ReactNode;
+  value: string;
+  onChange: (hex: string) => void;
+  error?: string;
+  helperText?: ReactNode;
+  id?: string;
+  required?: boolean;
+  compact?: boolean;
+  disabled?: boolean;
+}
+
+export function ColorPickerField({
+  label,
+  value,
+  onChange,
+  error,
+  helperText,
+  id: idProp,
+  required,
+  compact,
+  disabled,
+}: ColorPickerFieldProps) {
+  const { id, errorId, helperId, describedBy } = useFieldIds(idProp, error, helperText);
+  const labelText = typeof label === 'string' ? label : 'Pilih warna';
+  return (
+    <FieldShell label={label} error={error} helperText={helperText} required={required} compact={compact} id={id} errorId={errorId} helperId={helperId}>
+      <ColorPickerControl
+        id={id}
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        error={Boolean(error)}
+        ariaLabel={labelText}
+        ariaDescribedBy={describedBy}
+        popoverTitle={labelText}
+      />
     </FieldShell>
   );
 }

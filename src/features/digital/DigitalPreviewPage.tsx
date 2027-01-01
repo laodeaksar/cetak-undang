@@ -24,7 +24,8 @@ import {
 } from '@/storage/digital';
 import { getProjectAssets } from '@/storage/editor';
 import { styles } from '@/styles/shared';
-import { BackLink, EmptyState } from '@/components';
+import { ArrowLeft, Settings } from 'lucide-react';
+import { BackLink, EmptyState, HeaderPage, LinkButton } from '@/components';
 
 /** Pratinjau lokal persis tampilan tamu, tanpa login dan tanpa server. */
 export function DigitalPreviewPage({
@@ -125,15 +126,32 @@ export function DigitalPreviewPage({
 
   return (
     <>
-      <p {...stylex.props(styles.page)} style={{ paddingBottom: 0 }}>
-        <BackLink
-          to="/proyek/$id/digital"
-          params={{ id: project.id }}
-          
-        >
-          ← Kembali ke pengaturan undangan digital
-        </BackLink>
-      </p>
+      <div {...stylex.props(styles.page)} style={{ paddingBottom: 0 }}>
+        <HeaderPage
+          title="Pratinjau"
+          back={
+            <BackLink
+              to="/proyek/$id/digital"
+              params={{ id: project.id }}
+              aria-label="Kembali ke pengaturan undangan digital"
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>Pengaturan Digital</span>
+            </BackLink>
+          }
+          description={`${project.name} · Tampilan lokal persis seperti yang dilihat tamu.`}
+          actions={
+            <LinkButton
+              size="sm"
+              leftIcon={<Settings size={16} aria-hidden="true" />}
+              to="/proyek/$id/digital"
+              params={{ id: project.id }}
+            >
+              Pengaturan
+            </LinkButton>
+          }
+        />
+      </div>
       <DigitalInvitationView
         snapshot={snapshot}
         guestName={guestName}

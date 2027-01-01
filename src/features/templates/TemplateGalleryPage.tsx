@@ -10,16 +10,17 @@ import { filterTemplates, templateColorNames } from '@/templates/templates';
 import { styles } from '@/styles/shared';
 import { templateStyles } from '@/styles/templates';
 import { PagePreview } from './PagePreview';
-import { Alert, BackLink, Badge, Button, EmptyState, Modal, PageHeader, SelectField } from '@/components';
+import { ArrowLeft, Pencil } from 'lucide-react';
+import { Alert, BackLink, Badge, Button, EmptyState, HeaderPage, LinkButton, Modal, SelectField, useConfirm } from '@/components';
 
 export function TemplateGalleryPage({ projectId }: { projectId: string }) {
   const navigate = useNavigate();
+  const confirm = useConfirm();
   const [mounted, setMounted] = useState(false);
   const [eventFilter, setEventFilter] = useState<EventType | 'semua' | null>(null);
   const [styleFilter, setStyleFilter] = useState('semua');
   const [colorFilter, setColorFilter] = useState('semua');
   const [previewTemplate, setPreviewTemplate] = useState<TemplateDef | null>(null);
-  const [confirmTemplate, setConfirmTemplate] = useState<TemplateDef | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [applying, setApplying] = useState(false);
 
@@ -49,11 +50,22 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
   );
 
   async function handleApply(template: TemplateDef) {
+    const ok = await confirm({
+      title: `Pakai template ${template.name}?`,
+      description:
+        pageCount && pageCount > 0
+          ? 'Halaman desain yang sekarang akan diganti dengan halaman template ini.'
+          : 'Halaman sampul, isi, dan penutup akan dibuat dari template ini.',
+      detail:
+        'Data acara dan daftar tamu tetap aman, dan teks template langsung terisi dari formulir data acara.',
+      confirmLabel: 'Ya, Pakai Template',
+      variant: 'primary',
+    });
+    if (!ok) return;
     setApplying(true);
     setError(null);
     try {
       await applyTemplate(db, projectId, template.id);
-      setConfirmTemplate(null);
       await navigate({ to: '/proyek/$id', params: { id: projectId } });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memakai template.');
@@ -82,21 +94,30 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
 
   return (
     <main {...stylex.props(styles.page)}>
-      <p>
-        <BackLink to="/proyek/$id" params={{ id: project.id }} >
-          ← Kembali ke ringkasan proyek
-        </BackLink>
-      </p>
-      <PageHeader
-        title="Galeri Template"
-        description="Pilih template untuk halaman sampul, isi, dan penutup. Teksnya terisi otomatis dari formulir data acara; mengganti template tidak menghapus data acara dan daftar tamu."
+      <HeaderPage
+        title="Template"
+        back={
+          <BackLink
+            to="/proyek/$id"
+            params={{ id: project.id }}
+            aria-label="Kembali ke ringkasan proyek"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Ringkasan Proyek</span>
+          </BackLink>
+        }
+        description="Pilih template sampul, isi, dan penutup. Mengganti template tidak menghapus data acara dan daftar tamu."
+        status={`${project.name} · ${eventTypeLabel(project.eventType)}`}
         actions={
-          <>
-            <span {...stylex.props(styles.spacer)} />
-            <span {...stylex.props(styles.saveStatus)}>
-              Proyek {project.name} · {eventTypeLabel(project.eventType)}
-            </span>
-          </>
+          <LinkButton
+            variant="primary"
+            size="sm"
+            leftIcon={<Pencil size={16} aria-hidden="true" />}
+            to="/proyek/$id/editor"
+            params={{ id: project.id }}
+          >
+            Editor
+          </LinkButton>
         }
       />
 
@@ -177,15 +198,15 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
                   >
                     Pratinjau
                   </Button>
-                  <Button size="sm"
-                    
-                    disabled={!sameEvent}
+                  <Button
+                    size="sm"
+                    disabled={!sameEvent || applying}
                     title={
                       sameEvent
                         ? undefined
                         : 'Template jenis acara lain hanya bisa dilihat, tidak bisa dipakai di proyek ini.'
                     }
-                    onClick={() => setConfirmTemplate(template)}
+                    onClick={() => void handleApply(template)}
                   >
                     Pakai Template
                   </Button>
@@ -226,36 +247,6 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
                 </figure>
               ))}
             </div>
-        </Modal>
-      ) : null}
-
-      {confirmTemplate ? (
-        <Modal
-          open
-          title={`Pakai template ${confirmTemplate.name}?`}
-          onClose={() => setConfirmTemplate(null)}
-          footer={
-            <>
-              <Button disabled={applying} onClick={() => setConfirmTemplate(null)}>
-                Batal
-              </Button>
-              <Button
-                variant="primary"
-                disabled={applying}
-                onClick={() => void handleApply(confirmTemplate)}
-              >
-                {applying ? 'Memakai…' : 'Ya, Pakai Template'}
-              </Button>
-            </>
-          }
-        >
-          <p>
-              {pageCount && pageCount > 0
-                ? 'Halaman desain yang sekarang akan diganti dengan halaman template ini. '
-                : 'Halaman sampul, isi, dan penutup akan dibuat dari template ini. '}
-              Data acara dan daftar tamu tetap aman, dan teks template langsung terisi
-              dari formulir data acara.
-          </p>
         </Modal>
       ) : null}
     </main>

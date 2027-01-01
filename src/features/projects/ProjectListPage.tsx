@@ -10,6 +10,7 @@ import {
   type PaperSize,
   type Project,
 } from '@/domain/project';
+import { formatDateTimeSafe } from '@/domain/safety';
 import {
   BACKUP_REMINDER_DISMISSED_META_KEY,
   LAST_BACKUP_META_KEY,
@@ -29,32 +30,44 @@ import {
   renameProject,
   searchProjects,
 } from '@/storage/projects';
-import { Alert, Button, EmptyState, LinkButton, Modal, PageHeader, SelectField, TextField, UploadField, Wordmark } from '@/components';
-
-type SaveState = 'idle' | 'saving' | 'saved';
+import { Download, Plus, Upload } from 'lucide-react';
+import {
+  Alert,
+  Button,
+  EmptyState,
+  HeaderPage,
+  LinkButton,
+  Modal,
+  SearchInput,
+  SelectField,
+  TextField,
+  UploadField,
+  useConfirm,
+  useSyncSaveStatus,
+  useToast,
+  type SaveStatusState,
+} from '@/components';
 
 function formatDateTime(iso: string): string {
-  return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
+  return formatDateTimeSafe(iso);
 }
 
 export function ProjectListPage() {
+  const { showToast } = useToast();
+  const confirm = useConfirm();
   const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState('');
-  const [saveState, setSaveState] = useState<SaveState>('idle');
+  const [saveState, setSaveState] = useState<SaveStatusState>('idle');
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [renaming, setRenaming] = useState<Project | null>(null);
-  const [deleting, setDeleting] = useState<Project | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => setMounted(true), []);
+  useSyncSaveStatus(
+    saveState,
+    saveState === 'saved' && savedAt ? `Tersimpan · ${formatDateTime(savedAt)}` : undefined,
+  );
 
   const projects = useLiveQuery(
     async () => (mounted ? listProjects(db) : []),
@@ -86,10 +99,10 @@ export function ProjectListPage() {
       await action();
       setSaveState('saved');
       setSavedAt(new Date().toISOString());
-      if (doneMessage) setNotice(doneMessage);
+      if (doneMessage) showToast(doneMessage, 'success');
     } catch (error) {
-      setSaveState('idle');
-      setNotice(error instanceof Error ? error.message : 'Terjadi kesalahan.');
+      setSaveState('error');
+      showToast(error instanceof Error ? error.message : 'Terjadi kesalahan.', 'error');
     }
   }
 
@@ -104,28 +117,39 @@ export function ProjectListPage() {
       link.href = url;
       link.download = `cetakundang-cadangan-${backup.exportedAt.slice(0, 10)}.json`;
       link.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
     }, 'File cadangan berhasil diunduh. Simpan di tempat yang aman.');
   }
 
   return (
     <main {...stylex.props(styles.page)}>
-      <PageHeader
-        title={<Wordmark>CetakUndang</Wordmark>}
-        description="Desain undangan, label nama tamu, dan undangan digital dari satu proyek. Data tersimpan di browser perangkat ini, tanpa login."
+      <HeaderPage
+        title="Daftar Proyek"
+        description="Desain undangan, label nama tamu, dan undangan digital dari satu proyek. Tersimpan otomatis di browser tanpa login."
         actions={
           <>
-            <span {...stylex.props(styles.spacer)} />
-            <LinkButton size="sm" to="/bantuan">
-              Bantuan
-            </LinkButton>
-            <span {...stylex.props(styles.saveStatus)} role="status">
-              {saveState === 'saving'
-                ? 'Menyimpan…'
-                : saveState === 'saved' && savedAt
-                  ? `Tersimpan otomatis · ${formatDateTime(savedAt)}`
-                  : 'Tersimpan otomatis di browser ini'}
-            </span>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Plus size={16} aria-hidden="true" />}
+              onClick={() => setShowCreate(true)}
+            >
+              Proyek
+            </Button>
+            <Button
+              size="sm"
+              leftIcon={<Download size={16} aria-hidden="true" />}
+              onClick={handleExport}
+            >
+              Ekspor
+            </Button>
+            <Button
+              size="sm"
+              leftIcon={<Upload size={16} aria-hidden="true" />}
+              onClick={() => setShowImport(true)}
+            >
+              Impor
+            </Button>
           </>
         }
       />
@@ -137,11 +161,10 @@ export function ProjectListPage() {
             browser ini. Unduh file cadangan agar proyek tidak hilang bila data
             browser dibersihkan.
           </p>
-          <Button variant="primary"  onClick={handleExport}>
+          <Button variant="primary" onClick={handleExport}>
             Unduh Cadangan
           </Button>
           <Button
-            
             onClick={() =>
               void setMeta(db, BACKUP_REMINDER_DISMISSED_META_KEY, new Date().toISOString())
             }
@@ -151,35 +174,15 @@ export function ProjectListPage() {
         </div>
       ) : null}
 
-      {notice ? (
-        <div {...stylex.props(styles.successNotice)} role="status">
-          <p {...stylex.props(styles.reminderText)}>{notice}</p>
-          <Button  onClick={() => setNotice(null)}>
-            Tutup
-          </Button>
-        </div>
-      ) : null}
-
       {mounted && projects.length === 0 ? null : (
-      <div {...stylex.props(styles.toolbar)}>
-        <input
-          {...stylex.props(styles.input, styles.search)}
-          type="search"
-          placeholder="Cari proyek"
-          aria-label="Cari proyek"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        <Button variant="primary"  onClick={() => setShowCreate(true)}>
-          Buat Proyek Baru
-        </Button>
-        <Button  onClick={handleExport}>
-          Ekspor Cadangan
-        </Button>
-        <Button  onClick={() => setShowImport(true)}>
-          Impor Cadangan
-        </Button>
-      </div>
+        <div {...stylex.props(styles.toolbar)}>
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder="Cari proyek"
+            ariaLabel="Cari proyek"
+          />
+        </div>
       )}
 
       {!mounted ? (
@@ -230,7 +233,29 @@ export function ProjectListPage() {
                 <Button size="sm"  onClick={() => setRenaming(project)}>
                   Ganti Nama
                 </Button>
-                <Button variant="danger" size="sm"  onClick={() => setDeleting(project)}>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => {
+                    void confirm({
+                      title: 'Hapus proyek ini?',
+                      description: (
+                        <>
+                          Proyek <strong>{project.name}</strong> beserta data terkaitnya akan
+                          dihapus dari browser ini.
+                        </>
+                      ),
+                      detail: 'Tindakan ini tidak bisa dibatalkan.',
+                      confirmLabel: 'Ya, Hapus',
+                      variant: 'danger',
+                    }).then((ok) => {
+                      if (!ok) return;
+                      void runSaving(async () => {
+                        await deleteProject(db, project.id);
+                      }, `Proyek “${project.name}” berhasil dihapus.`);
+                    });
+                  }}
+                >
                   Hapus
                 </Button>
               </div>
@@ -258,43 +283,10 @@ export function ProjectListPage() {
           onRename={async (name) => {
             await runSaving(async () => {
               await renameProject(db, renaming.id, name);
-            });
+            }, `Nama proyek diubah menjadi “${name}”.`);
             setRenaming(null);
           }}
         />
-      ) : null}
-
-      {deleting ? (
-        <Modal
-          open
-          role="alertdialog"
-          title="Hapus proyek ini?"
-          onClose={() => setDeleting(null)}
-          footer={
-            <>
-              <Button  onClick={() => setDeleting(null)}>
-                Batal
-              </Button>
-              <Button variant="danger"
-                
-                onClick={() => {
-                  const project = deleting;
-                  setDeleting(null);
-                  void runSaving(async () => {
-                    await deleteProject(db, project.id);
-                  }, `Proyek “${project.name}” berhasil dihapus.`);
-                }}
-              >
-                Ya, Hapus
-              </Button>
-            </>
-          }
-        >
-          <p>
-            Proyek <strong>{deleting.name}</strong> beserta data terkaitnya akan dihapus
-            dari browser ini. Tindakan ini tidak bisa dibatalkan.
-          </p>
-        </Modal>
       ) : null}
 
       {showImport ? (

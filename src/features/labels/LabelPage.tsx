@@ -29,9 +29,26 @@ import {
   saveLabelSettings,
   savePrinterProfile,
 } from '@/storage/labels';
+import { safePositiveMm } from '@/domain/safety';
 import { labelStyles } from '@/styles/labels';
 import { styles } from '@/styles/shared';
-import { Alert, BackLink, Button, Card, EmptyState, LinkButton, PageHeader, SelectField, TextField } from '@/components';
+import { ArrowLeft, FileDown, Printer } from 'lucide-react';
+import {
+  Alert,
+  BackLink,
+  Button,
+  Card,
+  ColorPickerField,
+  EmptyState,
+  HeaderPage,
+  LinkButton,
+  SelectField,
+  StatCard,
+  StatGrid,
+  TextField,
+  useConfirm,
+  useToast,
+} from '@/components';
 
 type PrintSelection = 'all' | 'page' | 'unprinted';
 
@@ -42,15 +59,15 @@ function downloadBytes(bytes: Uint8Array, fileName: string) {
   anchor.href = url;
   anchor.download = fileName;
   anchor.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 export function LabelPage({ projectId }: { projectId: string }) {
+  const { showToast } = useToast();
   const [mounted, setMounted] = useState(false);
   const [settings, setSettings] = useState<LabelProjectSettings | null>(null);
   const [sheetIndex, setSheetIndex] = useState(0);
   const [selection, setSelection] = useState<PrintSelection>('all');
-  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pendingPrintedIds, setPendingPrintedIds] = useState<string[]>([]);
   const [printJob, setPrintJob] = useState<
@@ -60,6 +77,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
   >(null);
   const [viewportWidth, setViewportWidth] = useState(1280);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingSettings = useRef<LabelProjectSettings | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -135,10 +153,32 @@ export function LabelPage({ projectId }: { projectId: string }) {
     ).length;
   }, [settings, guests, printGuests]);
 
+  useEffect(() => {
+    const flush = () => {
+      if (saveTimer.current) {
+        clearTimeout(saveTimer.current);
+        saveTimer.current = null;
+      }
+      if (pendingSettings.current) {
+        const toSave = pendingSettings.current;
+        pendingSettings.current = null;
+        void saveLabelSettings(db, projectId, toSave);
+      }
+    };
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, [projectId]);
+
   function updateSettings(next: LabelProjectSettings) {
     setSettings(next);
+    pendingSettings.current = next;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
+      saveTimer.current = null;
+      pendingSettings.current = null;
       void saveLabelSettings(db, projectId, next);
     }, 400);
   }
@@ -181,7 +221,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
       setPendingPrintedIds(
         chosen.flatMap((sheet) => sheet.labels.map((placed) => placed.item.id)),
       );
-      setNotice('PDF label diunduh. Ukuran halamannya persis ukuran lembar stiker.');
+      showToast('PDF label diunduh. Ukuran halamannya persis ukuran lembar stiker.', 'success');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal membuat PDF label.');
     }
@@ -192,6 +232,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
     const { generateCalibrationPdf } = await import('@/label/pdf');
     const bytes = await generateCalibrationPdf(settings, calibration);
     downloadBytes(bytes, 'lembar-uji-kalibrasi-label.pdf');
+    showToast('PDF lembar uji kalibrasi berhasil diunduh.', 'success');
   }
 
   if (!mounted || project === undefined || guests === undefined || settings === null) {
@@ -239,43 +280,60 @@ export function LabelPage({ projectId }: { projectId: string }) {
     <main {...stylex.props(styles.page)}>
       <style
         dangerouslySetInnerHTML={{
-          __html: `@page { size: ${geometry.sheetWidthMm}mm ${geometry.sheetHeightMm}mm; margin: 0; }`,
+          __html: `@page { size: ${safePositiveMm(geometry.sheetWidthMm, 165)}mm ${safePositiveMm(geometry.sheetHeightMm, 210)}mm; margin: 0; }`,
         }}
       />
-      <p>
-        <BackLink to="/proyek/$id" params={{ id: projectId }} >
-          ← Kembali ke ringkasan proyek
-        </BackLink>
-      </p>
-      <PageHeader
-        title="Cetak Label Tamu"
-        description={`Proyek ${project.name}. Pratinjau di bawah persis posisi stiker pada lembar.`}
+      <HeaderPage
+        title="Label"
+        back={
+          <BackLink
+            to="/proyek/$id"
+            params={{ id: projectId }}
+            aria-label="Kembali ke ringkasan proyek"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Ringkasan Proyek</span>
+          </BackLink>
+        }
+        description={`${project.name}. Pratinjau di bawah persis posisi stiker pada lembar.`}
+        status={`${guests.length} tamu · ${labelsPerSheet(geometry)}/lembar · ${sheets.length} lembar`}
         actions={
           <>
-            <span {...stylex.props(styles.spacer)} />
-            <span {...stylex.props(styles.saveStatus)} role="status">
-              {guests.length} tamu · {labelsPerSheet(geometry)} label per lembar ·{' '}
-              {sheets.length} lembar
-            </span>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Printer size={16} aria-hidden="true" />}
+              disabled={guests.length === 0 || Boolean(geometryError)}
+              onClick={handlePrint}
+            >
+              Cetak
+            </Button>
+            <Button
+              size="sm"
+              leftIcon={<FileDown size={16} aria-hidden="true" />}
+              disabled={guests.length === 0 || Boolean(geometryError)}
+              onClick={() => void handleDownloadPdf()}
+            >
+              PDF
+            </Button>
           </>
         }
       />
 
-      <div {...stylex.props(labelStyles.navRow)}>
-        <LinkButton
-          to="/proyek/$id/tamu"
-          params={{ id: projectId }}
-          
-        >
-          Kelola Daftar Tamu
-        </LinkButton>
-      </div>
-
-      {notice ? (
-        <div {...stylex.props(labelStyles.success)} role="status">
-          {notice}
-        </div>
+      {guests.length > 0 ? (
+        <StatGrid>
+          <StatCard label="Total Tamu" value={guests.length} />
+          <StatCard label="Label / Lembar" value={labelsPerSheet(geometry)} />
+          <StatCard label="Jumlah Lembar" value={sheets.length} tone="accent" />
+          <StatCard
+            label="Tidak Muat"
+            value={notFitCount}
+            tone={notFitCount > 0 ? 'danger' : 'success'}
+            sublabel={notFitCount > 0 ? 'Perlu diperpendek' : 'Semua muat'}
+          />
+        </StatGrid>
       ) : null}
+
       {duplicateNames.length > 0 ? (
         <Alert variant="warning">
           <strong>Ada nama ganda:</strong> {duplicateNames.join(', ')}. Periksa daftar
@@ -301,7 +359,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
               onClick={() => {
                 void markGuestsPrinted(db, pendingPrintedIds).then(() => {
                   setPendingPrintedIds([]);
-                  setNotice('Tamu ditandai sudah dicetak.');
+                  showToast('Tamu ditandai sudah dicetak.', 'success');
                 });
               }}
             >
@@ -651,23 +709,17 @@ export function LabelPage({ projectId }: { projectId: string }) {
                   <option value="double">Garis ganda</option>
                   <option value="ornament">Garis dengan titik sudut</option>
                 </SelectField>
-              <div {...stylex.props(labelStyles.field)}>
-                <label htmlFor="label-color" {...stylex.props(labelStyles.fieldLabel)}>
-                  Warna teks
-                </label>
-                <input
-                  {...stylex.props(styles.input)}
-                  id="label-color"
-                  type="color"
-                  value={appearance.textColor}
-                  onChange={(event) =>
-                    updateSettings({
-                      ...settings,
-                      appearance: { ...appearance, textColor: event.target.value },
-                    })
-                  }
-                />
-              </div>
+              <ColorPickerField
+                id="label-color"
+                label="Warna teks"
+                value={appearance.textColor}
+                onChange={(textColor) =>
+                  updateSettings({
+                    ...settings,
+                    appearance: { ...appearance, textColor },
+                  })
+                }
+              />
             </div>
             <p {...stylex.props(labelStyles.hint)}>
               Nama dan alamat yang panjang hurufnya mengecil otomatis sampai muat.
@@ -803,7 +855,7 @@ function LabelContent({
               top: unit(1),
               width: unit(geometry.labelWidthMm - 2),
               height: unit(geometry.labelHeightMm - 2),
-              border: `${scale === null ? '0.2mm' : Math.max(1, 0.2 * scale)}px solid ${appearance.textColor}`,
+              border: `${scale === null ? '0.2mm' : `${Math.max(1, 0.2 * scale)}px`} solid ${appearance.textColor}`,
             }}
           />
           {appearance.frame === 'double' ? (
@@ -814,7 +866,7 @@ function LabelContent({
                 top: unit(1.8),
                 width: unit(geometry.labelWidthMm - 3.6),
                 height: unit(geometry.labelHeightMm - 3.6),
-                border: `${scale === null ? '0.15mm' : Math.max(1, 0.15 * scale)}px solid ${appearance.textColor}`,
+                border: `${scale === null ? '0.15mm' : `${Math.max(1, 0.15 * scale)}px`} solid ${appearance.textColor}`,
               }}
             />
           ) : null}
@@ -886,6 +938,7 @@ function CalibrationSection({
   onPrintTest: () => void;
   onDownloadTest: () => void;
 }) {
+  const confirm = useConfirm();
   const [name, setName] = useState('');
   const [correctionX, setCorrectionX] = useState(0);
   const [correctionY, setCorrectionY] = useState(0);
@@ -1008,12 +1061,20 @@ function CalibrationSection({
               >
                 Pakai &amp; Ubah
               </Button>
-              <Button variant="danger" size="sm"
-                
+              <Button
+                variant="danger"
+                size="sm"
                 onClick={() => {
-                  if (!window.confirm(`Hapus profil printer "${profile.name}"?`)) return;
-                  void deletePrinterProfile(db, profile.id).then(() => {
-                    if (activeProfile?.id === profile.id) onSelect(null);
+                  void confirm({
+                    title: 'Hapus profil printer?',
+                    description: `Profil printer "${profile.name}" akan dihapus dari daftar kalibrasi.`,
+                    confirmLabel: 'Ya, Hapus Profil',
+                    variant: 'danger',
+                  }).then((ok) => {
+                    if (!ok) return;
+                    void deletePrinterProfile(db, profile.id).then(() => {
+                      if (activeProfile?.id === profile.id) onSelect(null);
+                    });
                   });
                 }}
               >

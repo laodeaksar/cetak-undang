@@ -2,14 +2,21 @@ import * as stylex from '@stylexjs/stylex';
 import { styles } from '@/styles/shared';
 import { helpStyles } from '@/styles/help';
 import { HELP_SECTIONS } from './helpContent';
-import { Alert, LinkButton, PageHeader } from '@/components';
+import { ArrowLeft } from 'lucide-react';
+import { Alert, BackLink, HeaderPage, LinkButton } from '@/components';
 
 export function HelpPage() {
   return (
     <main {...stylex.props(styles.page)}>
-      <PageHeader
-        title="Bantuan CetakUndang"
-        description="Panduan singkat membuat undangan cetak, mencetak label nama tamu yang presisi, dan menerbitkan undangan digital. Semua bisa dikerjakan tanpa login, kecuali langkah menerbitkan undangan digital."
+      <HeaderPage
+        title="Bantuan"
+        description="Panduan singkat membuat undangan cetak, mencetak label tamu presisi, dan menerbitkan undangan digital."
+        back={
+          <BackLink to="/" aria-label="Kembali ke daftar proyek">
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Daftar Proyek</span>
+          </BackLink>
+        }
       />
 
       {HELP_SECTIONS.map((section) => (

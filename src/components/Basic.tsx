@@ -2,19 +2,26 @@ import * as stylex from '@stylexjs/stylex';
 import { createLink } from '@tanstack/react-router';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { componentStyles } from '@/styles/components';
+import { colors } from '@/styles/tokens.stylex';
 
 export interface CardProps {
   title?: ReactNode;
+  subtitle?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
 }
 
-export function Card({ title, actions, children }: CardProps) {
+export function Card({ title, subtitle, actions, children }: CardProps) {
   return (
     <section {...stylex.props(componentStyles.card)}>
-      {title || actions ? (
+      {title || subtitle || actions ? (
         <div {...stylex.props(componentStyles.cardHeader)}>
-          {title ? <h2 {...stylex.props(componentStyles.cardTitle)}>{title}</h2> : null}
+          {title || subtitle ? (
+            <div {...stylex.props(componentStyles.cardHeadingGroup)}>
+              {title ? <h2 {...stylex.props(componentStyles.cardTitle)}>{title}</h2> : null}
+              {subtitle ? <p {...stylex.props(componentStyles.cardSubtitle)}>{subtitle}</p> : null}
+            </div>
+          ) : null}
           {actions ? <div {...stylex.props(componentStyles.cardActions)}>{actions}</div> : null}
         </div>
       ) : null}
@@ -25,7 +32,13 @@ export function Card({ title, actions, children }: CardProps) {
 
 export type BadgeVariant = 'neutral' | 'warning' | 'success' | 'danger';
 
-export function Badge({ variant = 'neutral', children }: { variant?: BadgeVariant; children: ReactNode }) {
+export function Badge({
+  variant = 'neutral',
+  children,
+}: {
+  variant?: BadgeVariant;
+  children: ReactNode;
+}) {
   return (
     <span
       {...stylex.props(
@@ -88,7 +101,13 @@ export const BackLink = createLink(BackLinkBase);
 
 export type AlertVariant = 'error' | 'warning' | 'info' | 'success';
 
-export function Alert({ variant = 'info', children }: { variant?: AlertVariant; children: ReactNode }) {
+export function Alert({
+  variant = 'info',
+  children,
+}: {
+  variant?: AlertVariant;
+  children: ReactNode;
+}) {
   return (
     <div
       role={variant === 'error' ? 'alert' : 'status'}
@@ -105,15 +124,25 @@ export function Alert({ variant = 'info', children }: { variant?: AlertVariant; 
   );
 }
 
+const flowerStyles = stylex.create({
+  mark: { color: colors.accent, flexShrink: 0 },
+});
+
 /**
- * Tanda khas CetakUndang (audit unslop E): ornamen bunga geometris
- * buatan sendiri, sama seperti ornamen template. Satu detail saja,
- * dipakai di wordmark dan keadaan kosong.
+ * Tanda khas CetakUndang: ornamen bunga geometris buatan sendiri,
+ * kini mengikuti warna aksen tema Terang/Gelap otomatis.
  */
 export function FlowerMark({ size = 24 }: { size?: number }) {
   const petals = [0, 45, 90, 135, 180, 225, 270, 315];
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      focusable="false"
+      {...stylex.props(flowerStyles.mark)}
+    >
       {petals.map((angle) => (
         <ellipse
           key={angle}
@@ -122,12 +151,12 @@ export function FlowerMark({ size = 24 }: { size?: number }) {
           rx="5.5"
           ry="10"
           fill="none"
-          stroke="#7c4a2d"
+          stroke="currentColor"
           strokeWidth="1.8"
           transform={`rotate(${angle} 24 24)`}
         />
       ))}
-      <circle cx="24" cy="24" r="3.2" fill="#7c4a2d" />
+      <circle cx="24" cy="24" r="3.2" fill="currentColor" />
     </svg>
   );
 }
@@ -136,7 +165,7 @@ export function FlowerMark({ size = 24 }: { size?: number }) {
 export function Wordmark({ children }: { children: ReactNode }) {
   return (
     <span {...stylex.props(componentStyles.wordmark)}>
-      <FlowerMark size={26} />
+      <FlowerMark size={24} />
       <span>{children}</span>
     </span>
   );

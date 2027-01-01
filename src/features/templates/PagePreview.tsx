@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import type { ElementProps, OrnamentKind } from '@/domain/template';
+import { safeMediaUrl } from '@/domain/safety';
 import { FONT_STACKS } from '@/export/fonts';
 import { templateStyles } from '@/styles/templates';
 
@@ -136,12 +137,13 @@ export function PagePreview({
           transform: element.rotation ? `rotate(${element.rotation}deg)` : undefined,
         };
         if (element.kind === 'gambar' || element.kind === 'qr') {
-          const src =
+          const rawSrc =
             element.kind === 'qr'
               ? props.qrDataUrl
               : props.assetId
                 ? assetsById?.get(props.assetId)
                 : undefined;
+          const src = safeMediaUrl(rawSrc, 'image');
           const frame = props.frame ?? 'kotak';
           return (
             <div

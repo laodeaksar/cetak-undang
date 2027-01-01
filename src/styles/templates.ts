@@ -66,6 +66,12 @@ export const templateStyles = stylex.create({
     gap: 16,
     justifyContent: 'center',
   },
+  previewStage: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: 12,
+  },
   previewFigure: {
     display: 'flex',
     flexDirection: 'column',

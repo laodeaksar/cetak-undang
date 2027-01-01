@@ -3,11 +3,139 @@
   box-sizing: border-box;
 }
 
+/* Sistem tema Terang / Gelap / Ikuti Sistem memakai variabel CSS standar (--cu-*). */
+:root {
+  color-scheme: light dark;
+  --cu-bg: #faf7f2;
+  --cu-surface: #ffffff;
+  --cu-surface-subtle: #f4efe7;
+  --cu-surface-glass: rgba(255, 255, 255, 0.88);
+  --cu-text: #292019;
+  --cu-muted: #6f6259;
+  --cu-border: #e3d9cf;
+  --cu-accent: #7c4a2d;
+  --cu-accent-soft: #f5ebe3;
+  --cu-accent-text: #ffffff;
+  --cu-danger: #b3261e;
+  --cu-danger-bg: #fbe9e7;
+  --cu-danger-border: #e5a49e;
+  --cu-warning-bg: #fdf3e0;
+  --cu-warning-border: #e8cf9f;
+  --cu-warning-text: #7a5510;
+  --cu-success-bg: #e6f2e4;
+  --cu-success-border: #a9cfa4;
+  --cu-success-text: #2e5b2a;
+  --cu-info-bg: #edf4fb;
+  --cu-info-border: #b6d2ee;
+  --cu-info-text: #1d4e78;
+  --cu-backdrop: rgba(41, 32, 25, 0.45);
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) {
+    --cu-bg: #171311;
+    --cu-surface: #221d1a;
+    --cu-surface-subtle: #2b2420;
+    --cu-surface-glass: rgba(34, 29, 26, 0.88);
+    --cu-text: #f5efe8;
+    --cu-muted: #b8aba1;
+    --cu-border: #3a302a;
+    --cu-accent: #d89b72;
+    --cu-accent-soft: #3a2a20;
+    --cu-accent-text: #1b120d;
+    --cu-danger: #f28b82;
+    --cu-danger-bg: #3a1f1e;
+    --cu-danger-border: #6b3330;
+    --cu-warning-bg: #352916;
+    --cu-warning-border: #6a5024;
+    --cu-warning-text: #f3ce7a;
+    --cu-success-bg: #1b2e1d;
+    --cu-success-border: #355d39;
+    --cu-success-text: #9ed99b;
+    --cu-info-bg: #1a2938;
+    --cu-info-border: #2f4e6d;
+    --cu-info-text: #9bc8f5;
+    --cu-backdrop: rgba(10, 8, 7, 0.65);
+  }
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --cu-bg: #171311;
+  --cu-surface: #221d1a;
+  --cu-surface-subtle: #2b2420;
+  --cu-surface-glass: rgba(34, 29, 26, 0.88);
+  --cu-text: #f5efe8;
+  --cu-muted: #b8aba1;
+  --cu-border: #3a302a;
+  --cu-accent: #d89b72;
+  --cu-accent-soft: #3a2a20;
+  --cu-accent-text: #1b120d;
+  --cu-danger: #f28b82;
+  --cu-danger-bg: #3a1f1e;
+  --cu-danger-border: #6b3330;
+  --cu-warning-bg: #352916;
+  --cu-warning-border: #6a5024;
+  --cu-warning-text: #f3ce7a;
+  --cu-success-bg: #1b2e1d;
+  --cu-success-border: #355d39;
+  --cu-success-text: #9ed99b;
+  --cu-info-bg: #1a2938;
+  --cu-info-border: #2f4e6d;
+  --cu-info-text: #9bc8f5;
+  --cu-backdrop: rgba(10, 8, 7, 0.65);
+}
+
+/* Bekukan transisi sementara saat mengganti tema agar seluruh layar berubah serentak tanpa kedip. */
+html[data-theme-switching='true'] *,
+html[data-theme-switching='true'] *::before,
+html[data-theme-switching='true'] *::after {
+  transition: none !important;
+}
+
+/* Input di dalam pembungkus berikon (SearchInput). */
+[data-sx~='input-inner'] {
+  height: 100%;
+  background-color: transparent;
+  border: 0;
+  outline: none;
+  color: inherit;
+  font: inherit;
+  appearance: none;
+}
+
+[data-sx~='input-inner']::placeholder {
+  color: inherit;
+  opacity: 0.55;
+}
+
+/* Reset bawaan browser untuk elemen popover agar seluruh gaya datang dari StyleX. */
+[popover] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  inset: auto;
+}
+
+[popover]::backdrop {
+  background: transparent;
+}
+
+@media (max-width: 640px) {
+  [popover]::backdrop {
+    background: var(--cu-backdrop);
+  }
+}
+
 /*
- * Aturan cetak label: hanya area cetak label yang tampil di kertas.
- * Ukuran halaman (@page size) disuntikkan halaman label mengikuti
- * geometri lembar yang dipilih, karena ukurannya dinamis dalam mm
- * dan tidak bisa dinyatakan sebagai gaya statis StyleX.
+ * Aturan cetak label & undangan: selalu memakai mode terang agar kertas
+ * dan teks tercetak tajam, serta hanya area cetak yang tampil di kertas.
  */
 .label-print-root,
 .export-print-root {
@@ -15,6 +143,24 @@
 }
 
 @media print {
+  [popover] {
+    display: none !important;
+  }
+  html,
+  body {
+    color-scheme: light !important;
+    --cu-bg: #ffffff;
+    --cu-surface: #ffffff;
+    --cu-surface-subtle: #f4efe7;
+    --cu-surface-glass: #ffffff;
+    --cu-text: #292019;
+    --cu-muted: #6f6259;
+    --cu-border: #e3d9cf;
+    background: #ffffff !important;
+    color: #292019 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
   body * {
     visibility: hidden;
   }

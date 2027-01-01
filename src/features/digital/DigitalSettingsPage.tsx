@@ -18,6 +18,7 @@ import {
 } from '@/domain/digital';
 import { normalizeEventData } from '@/domain/eventData';
 import type { Guest, Project, ProjectAsset } from '@/domain/project';
+import { formatDateTimeSafe } from '@/domain/safety';
 import { readMusicFile, resizeImageFile } from '@/features/digital/upload';
 import {
   SUPABASE_NOT_CONFIGURED_MESSAGE,
@@ -48,7 +49,8 @@ import { listGuests } from '@/storage/guests';
 import { styles } from '@/styles/shared';
 import { digitalStyles } from '@/styles/digital';
 import { templateStyles } from '@/styles/templates';
-import { Alert, AnchorButton, BackLink, Badge, Button, Card, CheckboxField, EmptyState, LinkButton, PageHeader, TextField, UploadField } from '@/components';
+import { ArrowLeft, Eye } from 'lucide-react';
+import { Alert, AnchorButton, BackLink, Badge, Button, Card, CheckboxField, EmptyState, HeaderPage, LinkButton, TextField, UploadField } from '@/components';
 
 const SECTION_LABELS: { key: keyof DigitalSections; label: string; hint: string }[] = [
   { key: 'gallery', label: 'Galeri foto', hint: 'Foto-foto pilihan tampil di halaman tamu.' },
@@ -333,25 +335,36 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
 
   return (
     <main {...stylex.props(styles.page)}>
-      <p>
-        <BackLink to="/proyek/$id" params={{ id: project.id }} >
-          ← Kembali ke ringkasan proyek
-        </BackLink>
-      </p>
-      <PageHeader
-        title="Undangan Digital"
-        description={`${project.name} — atur galeri, amplop, musik, RSVP, dan ucapan. Semua pengaturan tersimpan di browser ini tanpa login; login hanya diminta saat menerbitkan.`}
+      <HeaderPage
+        title="Digital"
+        back={
+          <BackLink
+            to="/proyek/$id"
+            params={{ id: project.id }}
+            aria-label="Kembali ke ringkasan proyek"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Ringkasan Proyek</span>
+          </BackLink>
+        }
+        description={`${project.name} · Atur galeri, amplop, musik, RSVP, dan ucapan tanpa login.`}
+        status={
+          isPublished
+            ? `Terbit: ${project.publish.slug}`
+            : project.publish.withdrawn
+              ? 'Terbitan dicabut'
+              : 'Belum diterbitkan'
+        }
         actions={
-          <>
-            <span {...stylex.props(styles.spacer)} />
-            <Badge variant={isPublished ? 'success' : project.publish.withdrawn ? 'warning' : 'neutral'}>
-              {isPublished
-                ? `Terbit: ${project.publish.slug}`
-                : project.publish.withdrawn
-                  ? 'Terbitan dicabut'
-                  : 'Belum diterbitkan'}
-            </Badge>
-          </>
+          <LinkButton
+            variant="primary"
+            size="sm"
+            leftIcon={<Eye size={16} aria-hidden="true" />}
+            to="/proyek/$id/digital/pratinjau"
+            params={{ id: project.id }}
+          >
+            Pratinjau
+          </LinkButton>
         }
       />
       {error ? <Alert variant="error">{error}</Alert> : null}
@@ -637,7 +650,7 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                     size="sm"
                     href={whatsappShareLink(link, summary?.title ?? project.name, guest.name)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                   >
                     Kirim WhatsApp
                   </AnchorButton>
@@ -770,7 +783,7 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
               >
                 {copied === 'publik' ? 'Tautan Tersalin' : 'Salin Tautan Publik'}
               </Button>
-              <AnchorButton href={publicLink} target="_blank" rel="noreferrer">
+              <AnchorButton href={publicLink} target="_blank" rel="noopener noreferrer">
                 Buka Tautan Publik
               </AnchorButton>
             </>
@@ -803,10 +816,7 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                           ? `RSVP ${attendanceLabel(response.attendance)}${response.guestCount ? ` · ${response.guestCount} orang` : ''}`
                           : 'Ucapan'}
                         {' · '}
-                        {new Intl.DateTimeFormat('id-ID', {
-                          day: 'numeric', month: 'long', year: 'numeric',
-                          hour: '2-digit', minute: '2-digit',
-                        }).format(new Date(response.createdAt))}
+                        {formatDateTimeSafe(response.createdAt)}
                       </p>
                       {response.message ? (
                         <p {...stylex.props(digitalStyles.wishMessage)}>{response.message}</p>

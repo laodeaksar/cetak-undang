@@ -86,10 +86,26 @@ export function parseCsvTable(text: string): GuestTable {
   return tableFromRows(parseCsv(text));
 }
 
+export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+
+export function validateImportFileSize(byteLength: number): void {
+  if (byteLength > MAX_IMPORT_BYTES) {
+    throw new Error(
+      'Ukuran file tamu terlalu besar (maksimal 5 MB). Bagi daftar tamu menjadi beberapa file yang lebih kecil.',
+    );
+  }
+}
+
 /** Baca file Excel .xlsx (lembar pertama) menjadi tabel untuk pemetaan kolom. */
 export async function parseExcelTable(data: ArrayBuffer): Promise<GuestTable> {
+  validateImportFileSize(data.byteLength);
   const XLSX = await import('xlsx');
-  const workbook = XLSX.read(data, { type: 'array' });
+  const workbook = XLSX.read(data, {
+    type: 'array',
+    cellFormula: false,
+    cellHTML: false,
+    cellStyles: false,
+  });
   const firstSheetName = workbook.SheetNames[0];
   if (!firstSheetName) return { headers: [], rows: [] };
   const sheet = workbook.Sheets[firstSheetName];

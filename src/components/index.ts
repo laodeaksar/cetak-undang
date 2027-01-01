@@ -1,9 +1,22 @@
 export { AnchorButton, Button, LinkButton } from './Button';
 export type { AnchorButtonProps, ButtonProps, ButtonSize, ButtonVariant } from './Button';
-export { CheckboxField, SelectField, TextAreaField, TextField, UploadField } from './Field';
-export type { CheckboxFieldProps, SelectFieldProps, TextAreaFieldProps, TextFieldProps, UploadFieldProps } from './Field';
+export { IconButton } from './IconButton';
+export type { IconButtonProps, IconButtonShape } from './IconButton';
+export { CheckboxField, ColorPickerField, SelectField, TextAreaField, TextField, UploadField } from './Field';
+export type {
+  CheckboxFieldProps,
+  ColorPickerFieldProps,
+  SelectFieldProps,
+  TextAreaFieldProps,
+  TextFieldProps,
+  UploadFieldProps,
+} from './Field';
+export { INVITATION_COLOR_PRESETS, PopoverSelect } from './PopoverControls';
+export type { InvitationColorPreset, PopoverSelectProps } from './PopoverControls';
 export { Modal } from './Modal';
-export type { ModalProps } from './Modal';
+export type { ModalPlacement, ModalProps } from './Modal';
+export { ConfirmDialog, ConfirmProvider, useConfirm } from './Confirm';
+export type { ConfirmDialogProps, ConfirmOptions, ConfirmVariant } from './Confirm';
 export { Alert, BackLink, Badge, Card, EmptyState, FlowerMark, PageHeader, Wordmark } from './Basic';
 export type {
   AlertVariant,
@@ -12,3 +25,28 @@ export type {
   EmptyStateProps,
   PageHeaderProps,
 } from './Basic';
+export { HeaderPage } from './HeaderPage';
+export type { HeaderPageProps } from './HeaderPage';
+export { SearchInput } from './SearchInput';
+export type { SearchInputProps } from './SearchInput';
+export { StatCard, StatGrid } from './StatCard';
+export type { StatCardProps, StatCardTone } from './StatCard';
+export { Tabs } from './Tabs';
+export type { TabItem, TabsProps, TabsSize } from './Tabs';
+export { ThemeToggle } from './ThemeToggle';
+export type { ThemeToggleProps } from './ThemeToggle';
+export { ToastList, ToastProvider, useToast } from './Toast';
+export type { ToastItem, ToastType } from './Toast';
+export {
+  SaveStatusIndicator,
+  SaveStatusProvider,
+  useSaveStatus,
+  useSyncSaveStatus,
+} from './SaveStatus';
+export type {
+  SaveStatusIndicatorProps,
+  SaveStatusState,
+  SaveStatusValue,
+} from './SaveStatus';
+export { AppShell, PROJECT_NAV_ITEMS, parseProjectRoute } from './AppShell';
+export type { AppShellProps, ParsedProjectRoute, ProjectNavSection } from './AppShell';

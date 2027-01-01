@@ -7,10 +7,12 @@ import {
   findDuplicateNames,
   guestsFromTable,
   guessColumnMapping,
+  normalizeGuestName,
   parseCsvTable,
   parseExcelTable,
   parsePastedGuests,
   previewImport,
+  validateImportFileSize,
   type ColumnMapping,
   type GuestTable,
   type ImportPreview,
@@ -27,7 +29,28 @@ import {
 } from '@/storage/guests';
 import { labelStyles } from '@/styles/labels';
 import { styles } from '@/styles/shared';
-import { Alert, BackLink, Badge, Button, Card, EmptyState, LinkButton, Modal, PageHeader, SelectField, TextAreaField, TextField, UploadField } from '@/components';
+import { ArrowLeft, Tag, Upload } from 'lucide-react';
+import {
+  Alert,
+  BackLink,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  HeaderPage,
+  LinkButton,
+  Modal,
+  SearchInput,
+  SelectField,
+  StatCard,
+  StatGrid,
+  Tabs,
+  TextAreaField,
+  TextField,
+  UploadField,
+  useConfirm,
+  useToast,
+} from '@/components';
 
 interface GuestForm {
   name: string;
@@ -38,12 +61,13 @@ interface GuestForm {
 const EMPTY_FORM: GuestForm = { name: '', greeting: '', address: '' };
 
 export function GuestsPage({ projectId }: { projectId: string }) {
+  const { showToast } = useToast();
+  const confirm = useConfirm();
   const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState('');
   const [form, setForm] = useState<GuestForm>(EMPTY_FORM);
   const [editing, setEditing] = useState<Guest | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -74,11 +98,11 @@ export function GuestsPage({ projectId }: { projectId: string }) {
     try {
       if (editing) {
         await updateGuest(db, editing.id, form);
-        setNotice(`Tamu "${form.name.trim()}" diperbarui.`);
+        showToast(`Tamu "${form.name.trim()}" diperbarui.`, 'success');
         setEditing(null);
       } else {
         await addGuest(db, projectId, form);
-        setNotice(`Tamu "${form.name.trim()}" ditambahkan.`);
+        showToast(`Tamu "${form.name.trim()}" ditambahkan.`, 'success');
       }
       setForm(EMPTY_FORM);
     } catch (err) {
@@ -86,60 +110,94 @@ export function GuestsPage({ projectId }: { projectId: string }) {
     }
   }
 
-  async function handleDelete(guest: Guest) {
-    if (!window.confirm(`Hapus tamu "${guest.name}" dari daftar?`)) return;
+  async function handleDeleteGuest(guest: Guest) {
+    const ok = await confirm({
+      title: 'Hapus tamu ini?',
+      description: `Tamu "${guest.name}" akan dihapus dari daftar tamu proyek ini.`,
+      confirmLabel: 'Ya, Hapus Tamu',
+      variant: 'danger',
+    });
+    if (!ok) return;
     await deleteGuest(db, guest.id);
-    setNotice(`Tamu "${guest.name}" dihapus.`);
+    showToast(`Tamu "${guest.name}" dihapus.`, 'success');
   }
 
   return (
     <main {...stylex.props(styles.page)}>
-      <p>
-        <BackLink to="/proyek/$id" params={{ id: projectId }} >
-          ← Kembali ke ringkasan proyek
-        </BackLink>
-      </p>
       {!mounted || project === undefined || guests === undefined ? (
         <p>Memuat daftar tamu…</p>
       ) : project === null ? (
-        <EmptyState title="Proyek tidak ditemukan" />
+        <>
+          <HeaderPage
+            title="Tamu"
+            description="Kelola daftar nama tamu untuk pencetakan label stiker dan undangan digital."
+            back={
+              <BackLink to="/" aria-label="Kembali ke daftar proyek">
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span>Daftar Proyek</span>
+              </BackLink>
+            }
+          />
+          <EmptyState title="Proyek tidak ditemukan" />
+        </>
       ) : (
         <>
-          <PageHeader
-            title="Daftar Tamu"
-            description={`Proyek ${project.name}. Urutan daftar ini adalah urutan label dicetak.`}
+          <HeaderPage
+            title="Tamu"
+            back={
+              <BackLink
+                to="/proyek/$id"
+                params={{ id: projectId }}
+                aria-label="Kembali ke ringkasan proyek"
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span>Ringkasan Proyek</span>
+              </BackLink>
+            }
+            description={`${project.name}. Urutan daftar ini adalah urutan label dicetak.`}
+            status={`${guests.length} tamu · ${guests.filter((g) => g.printed).length} dicetak`}
             actions={
               <>
-                <span {...stylex.props(styles.spacer)} />
-                <span {...stylex.props(styles.saveStatus)} role="status">
-                  {guests.length} tamu · {guests.filter((g) => g.printed).length} sudah
-                  dicetak
-                </span>
+                <LinkButton
+                  variant="primary"
+                  size="sm"
+                  leftIcon={<Tag size={16} aria-hidden="true" />}
+                  to="/proyek/$id/label"
+                  params={{ id: projectId }}
+                >
+                  Label
+                </LinkButton>
+                <Button
+                  size="sm"
+                  leftIcon={<Upload size={16} aria-hidden="true" />}
+                  onClick={() => setImportOpen(true)}
+                >
+                  Impor
+                </Button>
               </>
             }
           />
 
-          <div {...stylex.props(labelStyles.navRow)}>
-            <LinkButton variant="primary"
-              to="/proyek/$id/label"
-              params={{ id: projectId }}
-              
-            >
-              Cetak Label Tamu
-            </LinkButton>
-            <Button
-              
-              onClick={() => setImportOpen(true)}
-            >
-              Impor Tamu
-            </Button>
-          </div>
+          <StatGrid>
+            <StatCard label="Total Tamu" value={guests.length} />
+            <StatCard
+              label="Sudah Dicetak"
+              value={guests.filter((g) => g.printed).length}
+              tone="success"
+            />
+            <StatCard
+              label="Belum Dicetak"
+              value={guests.filter((g) => !g.printed).length}
+              tone={guests.some((g) => !g.printed) ? 'accent' : 'default'}
+            />
+            <StatCard
+              label="Nama Ganda"
+              value={duplicateNames.length}
+              tone={duplicateNames.length > 0 ? 'warning' : 'default'}
+              sublabel={duplicateNames.length > 0 ? 'Perlu diperiksa' : 'Semua unik'}
+            />
+          </StatGrid>
 
-          {notice ? (
-            <div {...stylex.props(labelStyles.success)} role="status">
-              {notice}
-            </div>
-          ) : null}
           {duplicateNames.length > 0 ? (
             <Alert variant="warning">
               <strong>Ada nama ganda:</strong> {duplicateNames.join(', ')}. Periksa
@@ -183,13 +241,11 @@ export function GuestsPage({ projectId }: { projectId: string }) {
 
           <Card title="Semua Tamu">
             <div {...stylex.props(styles.toolbar)}>
-              <input
-                {...stylex.props(styles.input, styles.search)}
-                type="search"
+              <SearchInput
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={setQuery}
                 placeholder="Cari nama atau alamat tamu"
-                aria-label="Cari tamu"
+                ariaLabel="Cari tamu"
               />
             </div>
             {guests.length === 0 ? (
@@ -214,8 +270,7 @@ export function GuestsPage({ projectId }: { projectId: string }) {
                     </div>
                     {duplicateNames.some(
                       (name) =>
-                        name.toLocaleLowerCase('id') ===
-                        guest.name.toLocaleLowerCase('id'),
+                        normalizeGuestName(name) === normalizeGuestName(guest.name),
                     ) ? (
                       <Badge variant="danger">Nama ganda</Badge>
                     ) : null}
@@ -246,9 +301,10 @@ export function GuestsPage({ projectId }: { projectId: string }) {
                     >
                       Ubah
                     </Button>
-                    <Button variant="danger" size="sm"
-                      
-                      onClick={() => void handleDelete(guest)}
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => void handleDeleteGuest(guest)}
                     >
                       Hapus
                     </Button>
@@ -265,7 +321,7 @@ export function GuestsPage({ projectId }: { projectId: string }) {
               onImport={async (imported) => {
                 const added = await addGuests(db, projectId, imported);
                 setImportOpen(false);
-                setNotice(`${added.length} tamu berhasil diimpor.`);
+                showToast(`${added.length} tamu berhasil diimpor.`, 'success');
               }}
             />
           ) : null}
@@ -314,6 +370,7 @@ function ImportGuestsDialog({
     setError(null);
     setBusy(true);
     try {
+      validateImportFileSize(file.size);
       const isCsv = file.name.toLocaleLowerCase('id').endsWith('.csv');
       const parsed = isCsv
         ? parseCsvTable(await file.text())
@@ -361,17 +418,15 @@ function ImportGuestsDialog({
         </>
       }
     >
-        <div {...stylex.props(styles.toolbar)}>
-          <Button variant={mode === 'paste' ? 'primary' : 'secondary'} onClick={() => setMode('paste')}>
-            Tempel Daftar
-          </Button>
-          <Button variant={mode === 'file' ? 'primary' : 'secondary'}
-            
-            onClick={() => setMode('file')}
-          >
-            File Excel / CSV
-          </Button>
-        </div>
+        <Tabs
+          items={[
+            { value: 'paste', label: 'Tempel Daftar' },
+            { value: 'file', label: 'File Excel / CSV' },
+          ]}
+          value={mode}
+          onChange={setMode}
+          ariaLabel="Cara impor tamu"
+        />
 
         {mode === 'paste' ? (
           <TextAreaField

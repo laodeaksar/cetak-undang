@@ -1,41 +1,43 @@
 import * as stylex from '@stylexjs/stylex';
 import { styles } from '@/styles/shared';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { eventTypeLabel, type PageElement } from '@/domain/project';
 import type { ElementProps } from '@/domain/template';
 import { PagePreview } from '@/features/templates/PagePreview';
 import { db } from '@/storage/db';
 import { getProjectDesign, overrideElementText, resetElementText } from '@/storage/design';
-import { renameProject } from '@/storage/projects';
 import { findTemplate } from '@/templates/templates';
 import { templateStyles } from '@/styles/templates';
-import { BackLink, Badge, Button, Card, EmptyState, LinkButton, Modal, PageHeader, TextAreaField, TextField } from '@/components';
-
-function formatDateTime(iso: string): string {
-  return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
-}
+import { ArrowLeft, Pencil } from 'lucide-react';
+import {
+  BackLink,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  HeaderPage,
+  LinkButton,
+  Modal,
+  StatCard,
+  StatGrid,
+  Tabs,
+  TextAreaField,
+  useSyncSaveStatus,
+  type SaveStatusState,
+} from '@/components';
 
 export function ProjectSummaryPage({ projectId }: { projectId: string }) {
   const [mounted, setMounted] = useState(false);
-  const [nameDraft, setNameDraft] = useState<string | null>(null);
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [saveState, setSaveState] = useState<SaveStatusState>('idle');
+  const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
   const [editingElement, setEditingElement] = useState<PageElement | null>(null);
   const [elementDraft, setElementDraft] = useState('');
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => setMounted(true), []);
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
+  useSyncSaveStatus(
+    saveState,
+    saveState === 'saved' ? 'Tersimpan otomatis di browser ini' : undefined,
   );
 
   const project = useLiveQuery(
@@ -55,212 +57,183 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
     undefined,
   );
 
-  function handleNameChange(value: string) {
-    setNameDraft(value);
-    if (timer.current) clearTimeout(timer.current);
-    if (!value.trim()) return;
-    setSaveState('saving');
-    timer.current = setTimeout(() => {
-      void renameProject(db, projectId, value)
-        .then(() => setSaveState('saved'))
-        .catch(() => setSaveState('idle'));
-    }, 600);
-  }
+  const pages = design?.pages ?? [];
+  const activePage = pages.find((page) => page.id === selectedPageId) ?? pages[0] ?? null;
+  const activeTextElements = activePage
+    ? (design?.elementsByPage.get(activePage.id) ?? []).filter(
+        (element) => element.kind === 'teks',
+      )
+    : [];
+  const assetsById = new Map((assets ?? []).map((asset) => [asset.id, asset.dataUrl]));
 
   return (
     <main {...stylex.props(styles.page)}>
-      <p>
-        <BackLink to="/" >← Kembali ke daftar proyek</BackLink>
-      </p>
       {!mounted || project === undefined ? (
         <p>Memuat proyek…</p>
       ) : project === null ? (
-        <EmptyState
-          title="Proyek tidak ditemukan"
-          description="Proyek ini mungkin sudah dihapus, atau data browser ini berbeda dari tempat proyek dibuat."
-        />
-      ) : (
-        <Card>
-          <PageHeader
-            title={project.name}
-            actions={
-              <>
-                <span {...stylex.props(styles.spacer)} />
-                <span {...stylex.props(styles.saveStatus)} role="status">
-                  {saveState === 'saving'
-                    ? 'Menyimpan…'
-                    : saveState === 'saved'
-                      ? 'Tersimpan otomatis'
-                      : 'Tersimpan otomatis di browser ini'}
-                </span>
-              </>
+        <>
+          <HeaderPage
+            title="Ringkasan Proyek"
+            description="Periksa kembali daftar proyek di browser ini atau impor dari file cadangan."
+            back={
+              <BackLink to="/" aria-label="Kembali ke daftar proyek">
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span>Daftar Proyek</span>
+              </BackLink>
             }
           />
-          <TextField
-            compact
-            label="Nama proyek"
-            id="summary-name"
-            type="text"
-            value={nameDraft ?? project.name}
-            onChange={(event) => handleNameChange(event.target.value)}
+          <EmptyState
+            title="Proyek tidak ditemukan"
+            description="Proyek ini mungkin sudah dihapus, atau data browser ini berbeda dari tempat proyek dibuat."
           />
-          <dl {...stylex.props(styles.summaryList)}>
-            <dt {...stylex.props(styles.summaryTerm)}>Jenis acara</dt>
-            <dd {...stylex.props(styles.summaryValue)}>{eventTypeLabel(project.eventType)}</dd>
-            <dt {...stylex.props(styles.summaryTerm)}>Ukuran kertas</dt>
-            <dd {...stylex.props(styles.summaryValue)}>
-              {project.paper.label} ({project.paper.widthMm} × {project.paper.heightMm} mm)
-            </dd>
-            <dt {...stylex.props(styles.summaryTerm)}>Dibuat</dt>
-            <dd {...stylex.props(styles.summaryValue)}>{formatDateTime(project.createdAt)}</dd>
-            <dt {...stylex.props(styles.summaryTerm)}>Terakhir diubah</dt>
-            <dd {...stylex.props(styles.summaryValue)}>{formatDateTime(project.updatedAt)}</dd>
-            <dt {...stylex.props(styles.summaryTerm)}>Template</dt>
-            <dd {...stylex.props(styles.summaryValue)}>
-              {project.templateId
-                ? (findTemplate(project.templateId)?.name ?? project.templateId)
-                : 'Belum memilih template'}
-            </dd>
-            <dt {...stylex.props(styles.summaryTerm)}>Undangan digital</dt>
-            <dd {...stylex.props(styles.summaryValue)}>
-              <Badge
-                variant={
-                  project.publish.slug
-                    ? project.publish.withdrawn
-                      ? 'warning'
-                      : 'success'
-                    : 'neutral'
-                }
+        </>
+      ) : (
+        <>
+          <HeaderPage
+            title={project.name}
+            description="Pratinjau halaman undangan dan ubah teks secara cepat di setiap halaman."
+            back={
+              <BackLink to="/" aria-label="Kembali ke daftar proyek">
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span>Daftar Proyek</span>
+              </BackLink>
+            }
+            actions={
+              <LinkButton
+                variant="primary"
+                size="sm"
+                leftIcon={<Pencil size={16} aria-hidden="true" />}
+                to="/proyek/$id/editor"
+                params={{ id: project.id }}
               >
-                {project.publish.slug
-                  ? project.publish.withdrawn
-                    ? `Terbitan dicabut (${project.publish.slug})`
-                    : `Sudah diterbitkan (${project.publish.slug})`
-                  : 'Belum diterbitkan'}
-              </Badge>
-            </dd>
-          </dl>
-          <ol {...stylex.props(styles.stepList)} aria-label="Langkah pengerjaan proyek">
-            <li {...stylex.props(styles.stepItem)}>
-              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">1</span>
-              <LinkButton variant="primary" to="/proyek/$id/template" params={{ id: project.id }}>Galeri Template</LinkButton>
-            </li>
-            <li {...stylex.props(styles.stepItem)}>
-              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">2</span>
-              <LinkButton to="/proyek/$id/data" params={{ id: project.id }}>Data Acara</LinkButton>
-            </li>
-            <li {...stylex.props(styles.stepItem)}>
-              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">3</span>
-              <LinkButton to="/proyek/$id/editor" params={{ id: project.id }}>Editor Desain</LinkButton>
-            </li>
-            <li {...stylex.props(styles.stepItem)}>
-              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">4</span>
-              <LinkButton to="/proyek/$id/tamu" params={{ id: project.id }}>Daftar Tamu</LinkButton>
-            </li>
-            <li {...stylex.props(styles.stepItem)}>
-              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">5</span>
-              <LinkButton to="/proyek/$id/label" params={{ id: project.id }}>Cetak Label Tamu</LinkButton>
-            </li>
-            <li {...stylex.props(styles.stepItem)}>
-              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">6</span>
-              <LinkButton to="/proyek/$id/ekspor" params={{ id: project.id }}>Ekspor Undangan</LinkButton>
-            </li>
-            <li {...stylex.props(styles.stepItem)}>
-              <span {...stylex.props(styles.stepNumber)} aria-hidden="true">7</span>
-              <LinkButton to="/proyek/$id/digital" params={{ id: project.id }}>Undangan Digital</LinkButton>
-            </li>
-          </ol>
-          <p>
-            Undangan digital: atur galeri, amplop, musik, RSVP, dan ucapan, pratinjau
-            seperti tamu tanpa login, lalu terbitkan sesudah masuk akun penerbit.
-          </p>
+                Buka Editor
+              </LinkButton>
+            }
+          />
 
-          <h2 {...stylex.props(templateStyles.formSectionTitle)}>Pratinjau Halaman Undangan</h2>
-          {!design || design.pages.length === 0 ? (
-            <EmptyState
-              title="Belum ada halaman desain"
-              description="Pilih template dulu, lalu isi data acara agar teksnya terisi otomatis."
+          <StatGrid>
+            <StatCard label="Jenis Acara" value={eventTypeLabel(project.eventType)} />
+            <StatCard
+              label="Ukuran Kertas"
+              value={`${project.paper.widthMm} × ${project.paper.heightMm} mm`}
+              sublabel={project.paper.label}
             />
-          ) : (
-            <>
-              <div {...stylex.props(templateStyles.previewRow)}>
-                {design.pages.map((page) => (
-                  <figure key={page.id} {...stylex.props(templateStyles.previewFigure)}>
+            <StatCard
+              label="Template"
+              value={
+                project.templateId
+                  ? (findTemplate(project.templateId)?.name ?? project.templateId)
+                  : 'Belum dipilih'
+              }
+            />
+            <StatCard
+              label="Undangan Digital"
+              value={
+                project.publish.slug
+                  ? project.publish.withdrawn
+                    ? 'Dicabut'
+                    : 'Terbit'
+                  : 'Belum terbit'
+              }
+              sublabel={project.publish.slug ? `/u/${project.publish.slug}` : 'Siap diatur'}
+              tone={
+                project.publish.slug
+                  ? project.publish.withdrawn
+                    ? 'warning'
+                    : 'success'
+                  : 'default'
+              }
+            />
+          </StatGrid>
+
+          <Card>
+            {!design || !activePage ? (
+              <EmptyState
+                title="Belum ada halaman desain"
+                description="Pilih template dulu, lalu isi data acara agar teksnya terisi otomatis."
+              />
+            ) : (
+              <>
+                <div {...stylex.props(templateStyles.previewStage)}>
+                  <figure {...stylex.props(templateStyles.previewFigure)}>
                     <PagePreview
                       paperWidthMm={project.paper.widthMm}
                       paperHeightMm={project.paper.heightMm}
-                      backgroundColor={page.backgroundColor ?? '#ffffff'}
-                      elements={(design.elementsByPage.get(page.id) ?? []).map((element) => ({
-                        ...element,
-                        props: element.props as ElementProps,
-                      }))}
-                      assetsById={
-                        new Map((assets ?? []).map((asset) => [asset.id, asset.dataUrl]))
-                      }
-                      widthPx={250}
+                      backgroundColor={activePage.backgroundColor ?? '#ffffff'}
+                      elements={(design.elementsByPage.get(activePage.id) ?? []).map(
+                        (element) => ({
+                          ...element,
+                          props: element.props as ElementProps,
+                        }),
+                      )}
+                      assetsById={assetsById}
+                      widthPx={280}
                     />
-                    <figcaption {...stylex.props(templateStyles.previewCaption)}>
-                      {page.name}
-                    </figcaption>
                   </figure>
-                ))}
-              </div>
 
-              <h3>Teks di Halaman</h3>
-              <p {...stylex.props(styles.meta)}>
-                Teks bertanda isian otomatis mengikuti formulir data acara. Bila diubah
-                manual di sini, teks itu tidak lagi mengikuti formulir sampai dikembalikan.
-              </p>
-              {design.pages.map((page) => {
-                const textElements = (design.elementsByPage.get(page.id) ?? []).filter(
-                  (element) => element.kind === 'teks',
-                );
-                if (textElements.length === 0) return null;
-                return (
-                  <div key={page.id}>
-                    <h4>{page.name}</h4>
-                    <div {...stylex.props(templateStyles.elementList)}>
-                      {textElements.map((element) => {
-                        const props = element.props as ElementProps;
-                        return (
-                          <div key={element.id} {...stylex.props(templateStyles.elementRow)}>
-                            <span {...stylex.props(templateStyles.elementText)}>
-                              {props.text || '(kosong)'}
-                            </span>
-                            {props.fieldKey ? (
-                              <Badge variant={props.manualOverride ? 'warning' : 'neutral'}>
-                                {props.manualOverride ? 'Diubah manual' : 'Isian otomatis'}
-                              </Badge>
-                            ) : null}
-                            <Button size="sm"
-                              
+                  <Tabs
+                    size="xs"
+                    ariaLabel="Pilih halaman undangan"
+                    value={activePage.id}
+                    onChange={setSelectedPageId}
+                    items={pages.map((page) => ({ value: page.id, label: page.name }))}
+                  />
+                </div>
+
+                <h3>Teks di Halaman</h3>
+                <p {...stylex.props(styles.meta)}>
+                  Teks bertanda isian otomatis mengikuti formulir data acara. Bila diubah
+                  manual di sini, teks itu tidak lagi mengikuti formulir sampai dikembalikan.
+                </p>
+                {activeTextElements.length === 0 ? (
+                  <p {...stylex.props(styles.meta)}>
+                    Belum ada elemen teks pada halaman {activePage.name}.
+                  </p>
+                ) : (
+                  <div {...stylex.props(templateStyles.elementList)}>
+                    {activeTextElements.map((element) => {
+                      const props = element.props as ElementProps;
+                      return (
+                        <div key={element.id} {...stylex.props(templateStyles.elementRow)}>
+                          <span {...stylex.props(templateStyles.elementText)}>
+                            {props.text || '(kosong)'}
+                          </span>
+                          {props.fieldKey ? (
+                            <Badge variant={props.manualOverride ? 'warning' : 'neutral'}>
+                              {props.manualOverride ? 'Diubah manual' : 'Isian otomatis'}
+                            </Badge>
+                          ) : null}
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              setEditingElement(element);
+                              setElementDraft(props.text ?? '');
+                            }}
+                          >
+                            Ubah Teks
+                          </Button>
+                          {props.fieldKey && props.manualOverride ? (
+                            <Button
+                              size="sm"
                               onClick={() => {
-                                setEditingElement(element);
-                                setElementDraft(props.text ?? '');
+                                setSaveState('saving');
+                                void resetElementText(db, project.id, element.id)
+                                  .then(() => setSaveState('saved'))
+                                  .catch(() => setSaveState('error'));
                               }}
                             >
-                              Ubah Teks
+                              Kembalikan Otomatis
                             </Button>
-                            {props.fieldKey && props.manualOverride ? (
-                              <Button size="sm"
-                                
-                                onClick={() =>
-                                  void resetElementText(db, project.id, element.id)
-                                }
-                              >
-                                Kembalikan Otomatis
-                              </Button>
-                            ) : null}
-                          </div>
-                        );
-                      })}
-                    </div>
+                          ) : null}
+                        </div>
+                      );
+                    })}
                   </div>
-                );
-              })}
-            </>
-          )}
-        </Card>
+                )}
+              </>
+            )}
+          </Card>
+        </>
       )}
 
       {editingElement ? (
@@ -274,9 +247,13 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
               <Button
                 variant="primary"
                 onClick={() => {
-                  void overrideElementText(db, editingElement.id, elementDraft).then(() =>
-                    setEditingElement(null),
-                  );
+                  setSaveState('saving');
+                  void overrideElementText(db, editingElement.id, elementDraft)
+                    .then(() => {
+                      setSaveState('saved');
+                      setEditingElement(null);
+                    })
+                    .catch(() => setSaveState('error'));
                 }}
               >
                 Simpan Teks

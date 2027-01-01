@@ -34,8 +34,12 @@ export interface Calibration {
 
 export const NO_CALIBRATION: Calibration = { correctionXMm: 0, correctionYMm: 0 };
 
+function safeCount(value: number): number {
+  return Number.isFinite(value) && value >= 1 ? Math.floor(value) : 1;
+}
+
 export function labelsPerSheet(geometry: LabelGeometry): number {
-  return geometry.columns * geometry.rows;
+  return safeCount(geometry.columns) * safeCount(geometry.rows);
 }
 
 /** Posisi satu label pada lembar, termasuk koreksi kalibrasi printer. */
@@ -44,8 +48,9 @@ export function labelPosition(
   index: number,
   calibration: Calibration = NO_CALIBRATION,
 ): LabelPosition {
-  const column = index % geometry.columns;
-  const row = Math.floor(index / geometry.columns);
+  const columns = safeCount(geometry.columns);
+  const column = index % columns;
+  const row = Math.floor(index / columns);
   return {
     index,
     column,
