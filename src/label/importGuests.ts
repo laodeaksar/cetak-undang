@@ -96,28 +96,19 @@ export function validateImportFileSize(byteLength: number): void {
   }
 }
 
+function cellToString(cell: unknown): string {
+  if (cell === null || cell === undefined) return '';
+  if (cell instanceof Date) return cell.toISOString().slice(0, 10);
+  return String(cell).trim();
+}
+
 /** Baca file Excel .xlsx (lembar pertama) menjadi tabel untuk pemetaan kolom. */
 export async function parseExcelTable(data: ArrayBuffer): Promise<GuestTable> {
   validateImportFileSize(data.byteLength);
-  const XLSX = await import('xlsx');
-  const workbook = XLSX.read(data, {
-    type: 'array',
-    cellFormula: false,
-    cellHTML: false,
-    cellStyles: false,
-  });
-  const firstSheetName = workbook.SheetNames[0];
-  if (!firstSheetName) return { headers: [], rows: [] };
-  const sheet = workbook.Sheets[firstSheetName];
-  if (!sheet) return { headers: [], rows: [] };
-  const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-    header: 1,
-    raw: false,
-    defval: '',
-  });
-  return tableFromRows(
-    rows.map((row) => row.map((cell) => String(cell ?? '').trim())),
-  );
+  const { readSheet } = await import('read-excel-file/universal');
+  const rows = await readSheet(data);
+  if (!Array.isArray(rows) || rows.length === 0) return { headers: [], rows: [] };
+  return tableFromRows(rows.map((row) => row.map(cellToString)));
 }
 
 export interface ColumnMapping {

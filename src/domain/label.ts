@@ -1,5 +1,7 @@
 /** Geometri dan tampilan label tamu. Semua ukuran dalam milimeter. */
 
+import { safeHexColor } from './safety';
+
 export interface LabelGeometry {
   presetId: string;
   sheetWidthMm: number;
@@ -334,7 +336,10 @@ export function normalizeLabelSettings(raw: unknown): LabelProjectSettings {
         a.frame === 'none' || a.frame === 'double' || a.frame === 'ornament'
           ? a.frame
           : 'simple',
-      textColor: typeof a.textColor === 'string' ? a.textColor : fa.textColor,
+      textColor: safeHexColor(
+        typeof a.textColor === 'string' ? a.textColor : undefined,
+        fa.textColor,
+      ),
       blocks: normalizeBlocks(a.blocks),
       paddingXMm: clamp(num(a.paddingXMm, fa.paddingXMm ?? 2.5), 0, 20),
       paddingYMm: clamp(num(a.paddingYMm, fa.paddingYMm ?? 1.5), 0, 20),

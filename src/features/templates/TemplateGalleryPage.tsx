@@ -77,17 +77,24 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
   if (!mounted || project === undefined) {
     return (
       <main {...stylex.props(styles.page)}>
-        <p>Memuat galeri template…</p>
+        <p {...stylex.props(styles.loadingText)}>Memuat galeri template…</p>
       </main>
     );
   }
   if (project === null) {
     return (
       <main {...stylex.props(styles.page)}>
-        <EmptyState
-          title="Proyek tidak ditemukan"
-          action={<BackLink to="/">← Kembali ke daftar proyek</BackLink>}
+        <HeaderPage
+          title="Template"
+          description="Pilih template sampul, isi, dan penutup."
+          back={
+            <BackLink to="/" aria-label="Kembali ke daftar proyek">
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>Daftar Proyek</span>
+            </BackLink>
+          }
         />
+        <EmptyState title="Proyek tidak ditemukan" />
       </main>
     );
   }

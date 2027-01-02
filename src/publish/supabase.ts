@@ -1,6 +1,9 @@
 import {
   assetsToPublish,
   buildPublishedSnapshot,
+  isValidPublishedSnapshot,
+  isValidSlug,
+  sanitizeSnapshotForPublish,
   validateRsvp,
   validateSlug,
   validateWish,
@@ -85,7 +88,9 @@ export async function signUpPublisher(
 ): Promise<string> {
   const client = await requireClient(config);
   const { data, error } = await client.auth.signUp({ email: email.trim(), password });
-  if (error) throw new Error(`Daftar gagal: ${error.message}`);
+  if (error) {
+    throw new Error('Daftar gagal. Pastikan email valid dan kata sandi memenuhi syarat minimal.');
+  }
   return data.session
     ? 'Akun dibuat dan Anda sudah masuk. Sekarang undangan bisa diterbitkan.'
     : 'Akun dibuat. Periksa email Anda untuk konfirmasi, lalu masuk kembali di sini.';
@@ -102,7 +107,7 @@ export async function signInPublisher(
     password,
   });
   if (error || !data.user) {
-    throw new Error(`Masuk gagal: ${error?.message ?? 'email atau kata sandi tidak cocok.'}`);
+    throw new Error('Masuk gagal: email atau kata sandi tidak cocok.');
   }
   return { id: data.user.id, email: data.user.email ?? email.trim() };
 }
@@ -130,8 +135,13 @@ export async function signOutPublisher(config: SupabaseConfig | null): Promise<v
 /* ---------------- Terbitkan / cabut ---------------- */
 
 const STORAGE_BUCKET = 'invitation-assets';
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_BASE64_LENGTH = Math.ceil((MAX_UPLOAD_BYTES * 4) / 3) + 64;
 
 function dataUrlToBlob(dataUrl: string): { blob: Blob; contentType: string; extension: string } {
+  if (dataUrl.length > MAX_BASE64_LENGTH + 256) {
+    throw new Error('Ukuran berkas melebihi batas unggahan 10 MB.');
+  }
   const match = /^data:([^;,]+)?(;base64)?,(.*)$/s.exec(dataUrl);
   if (!match) throw new Error('Berkas unggahan tidak bisa dibaca untuk diterbitkan.');
   const rawType = (match[1] || '').toLowerCase();
@@ -164,11 +174,20 @@ function dataUrlToBlob(dataUrl: string): { blob: Blob; contentType: string; exte
   const payload = match[3] ?? '';
   let bytes: Uint8Array;
   if (isBase64) {
+    if (payload.length > MAX_BASE64_LENGTH) {
+      throw new Error('Ukuran berkas melebihi batas unggahan 10 MB.');
+    }
     const binary = atob(payload);
+    if (binary.length > MAX_UPLOAD_BYTES) {
+      throw new Error('Ukuran berkas melebihi batas unggahan 10 MB.');
+    }
     bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
   } else {
     bytes = new TextEncoder().encode(decodeURIComponent(payload));
+    if (bytes.byteLength > MAX_UPLOAD_BYTES) {
+      throw new Error('Ukuran berkas melebihi batas unggahan 10 MB.');
+    }
   }
   return {
     blob: new Blob([bytes.buffer as ArrayBuffer], { type: normalizedType }),
@@ -233,12 +252,13 @@ export async function publishInvitation(
   }
 
   const snapshot = buildPublishedSnapshot({ ...input, assetUrlById });
+  const publicSnapshot = sanitizeSnapshotForPublish(snapshot);
   const row = {
     owner_id: user.id,
     slug,
     project_id: input.project.id,
     title: snapshot.projectName,
-    snapshot,
+    snapshot: publicSnapshot,
     is_active: true,
     published_at: snapshot.publishedAt,
   };
@@ -298,16 +318,21 @@ export async function fetchPublishedInvitation(
   slug: string,
 ): Promise<PublicInvitation | null> {
   if (!config) return null;
+  const trimmedSlug = slug.trim();
+  if (!isValidSlug(trimmedSlug)) return null;
   const client = await createClient(config);
   const { data, error } = await client
     .from('published_invitations')
     .select('id, snapshot')
-    .eq('slug', slug.trim())
+    .eq('slug', trimmedSlug)
     .eq('is_active', true)
     .maybeSingle();
-  if (error) throw new Error(`Undangan tidak bisa dimuat: ${error.message}`);
-  if (!data) return null;
-  return { invitationId: data.id as string, snapshot: data.snapshot as PublishedSnapshot };
+  if (error) throw new Error('Undangan tidak bisa dimuat saat ini. Coba lagi sebentar lagi.');
+  if (!data || !isValidPublishedSnapshot(data.snapshot)) return null;
+  return {
+    invitationId: data.id as string,
+    snapshot: sanitizeSnapshotForPublish(data.snapshot),
+  };
 }
 
 export interface PublicWish {

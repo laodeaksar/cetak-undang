@@ -16,6 +16,7 @@ import type {
   ProjectPage,
 } from './project';
 import type { ElementProps } from './template';
+import { hasDangerousKeys } from './safety';
 
 /**
  * Undangan digital (Tahap 6).
@@ -359,12 +360,13 @@ export function buildIcs(input: {
   now?: Date;
 }): string {
   const end = new Date(input.start.getTime() + 2 * 60 * 60 * 1000);
+  const safeUidSlug = icsEscape((input.slug || 'undangan').replace(/[^a-zA-Z0-9_-]/g, '-'));
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//CetakUndang//Undangan Digital//ID',
     'BEGIN:VEVENT',
-    `UID:${input.slug || 'undangan'}@cetakundang`,
+    `UID:${safeUidSlug || 'undangan'}@cetakundang`,
     `DTSTAMP:${icsDateTime(input.now ?? new Date())}`,
     `DTSTART:${icsDateTime(input.start)}`,
     `DTEND:${icsDateTime(end)}`,
@@ -386,7 +388,8 @@ export interface RsvpInput {
   message: string;
 }
 
-const LINK_PATTERN = /(https?:\/\/|www\.)/i;
+const LINK_PATTERN =
+  /(https?:\/\/|www\.|\b(?:bit\.ly|tinyurl\.com|t\.me|wa\.me|s\.id|cutt\.ly|shorturl\.at)\/)/i;
 
 function validateNameAndMessage(name: string, message: string, messageLabel: string): string | null {
   if (name.trim().length < 2) return 'Nama wajib diisi (minimal 2 huruf).';
@@ -568,6 +571,36 @@ export function visibleSections(snapshot: PublishedSnapshot): {
     rsvp: snapshot.sections.rsvp,
     wishes: snapshot.sections.wishes,
   };
+}
+
+/** Hapus identitas proyek internal dari snapshot sebelum dikirim ke tabel publik. */
+export function sanitizeSnapshotForPublish(snapshot: PublishedSnapshot): PublishedSnapshot {
+  return {
+    ...structuredClone(snapshot),
+    projectId: '',
+  };
+}
+
+/** Validasi struktur dasar snapshot publik yang diterima dari server sebelum dirender. */
+export function isValidPublishedSnapshot(value: unknown): value is PublishedSnapshot {
+  if (!isRecord(value)) return false;
+  if (hasDangerousKeys(value)) return false;
+  if (value.version !== 1) return false;
+  if (typeof value.slug !== 'string' || typeof value.projectName !== 'string') return false;
+  if (!['pernikahan', 'khitanan', 'aqiqah'].includes(String(value.eventType))) return false;
+  if (!isRecord(value.paper) || typeof value.paper.widthMm !== 'number' || typeof value.paper.heightMm !== 'number') {
+    return false;
+  }
+  if (!isRecord(value.theme) || typeof value.theme.primaryColor !== 'string') return false;
+  if (!isRecord(value.eventData)) return false;
+  if (!isRecord(value.sections)) return false;
+  if (!isRecord(value.assetUrls)) return false;
+  if (!Array.isArray(value.pages) || !Array.isArray(value.galleryImages) || !Array.isArray(value.envelopeAccounts)) {
+    return false;
+  }
+  return value.pages.every(
+    (page) => isRecord(page) && typeof page.id === 'string' && Array.isArray(page.elements),
+  );
 }
 
 /** Aset lokal yang perlu diunggah saat menerbitkan (desain + digital aktif). */

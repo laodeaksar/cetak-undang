@@ -5,6 +5,7 @@ import type Konva from 'konva';
 import QRCode from 'qrcode';
 import { normalizeEventData } from '@/domain/eventData';
 import type { PageElement, Project, ProjectAsset, ProjectPage } from '@/domain/project';
+import { isSafeRasterImageMime } from '@/domain/safety';
 import type { ElementProps, OrnamentKind, ShapeKind, TextFont } from '@/domain/template';
 import {
   alignCenter,
@@ -304,17 +305,24 @@ export function EditorPage({ projectId }: { projectId: string }) {
 
   if (!mounted || project === undefined) {
     return (
-      <main {...stylex.props(editorStyles.page)}>
-        <p>Memuat editor…</p>
+      <main {...stylex.props(styles.page)}>
+        <p {...stylex.props(styles.loadingText)}>Memuat editor…</p>
       </main>
     );
   }
   if (project === null || !paper) {
     return (
-      <main {...stylex.props(editorStyles.page)}>
-        <p>
-          <BackLink to="/" >← Kembali ke daftar proyek</BackLink>
-        </p>
+      <main {...stylex.props(styles.page)}>
+        <HeaderPage
+          title="Editor"
+          description="Ubah tata letak, teks, foto, dan ornamen undangan."
+          back={
+            <BackLink to="/" aria-label="Kembali ke daftar proyek">
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>Daftar Proyek</span>
+            </BackLink>
+          }
+        />
         <EmptyState title="Proyek tidak ditemukan" />
       </main>
     );
@@ -414,8 +422,8 @@ export function EditorPage({ projectId }: { projectId: string }) {
   }
 
   async function handlePhoto(file: File) {
-    if (file.type && !file.type.startsWith('image/')) {
-      setMessage('File yang dipilih bukan gambar. Pilih foto berformat JPG, PNG, atau WebP.');
+    if (!isSafeRasterImageMime(file.type)) {
+      setMessage('Format foto tidak didukung. Pilih foto berformat JPG, PNG, WebP, atau GIF.');
       return;
     }
     if (file.size > 15 * 1024 * 1024) {

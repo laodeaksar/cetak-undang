@@ -800,7 +800,7 @@ describe('komponen bersama', () => {
     );
 
     const rowBlock =
-      guestsPageSource.match(/labelStyles\.guestRow[\s\S]*?labelStyles\.checkboxRow/)?.[0] ?? '';
+      guestsPageSource.match(/labelStyles\.guestRow[\s\S]*?<CheckboxField/)?.[0] ?? '';
     const nameRowPos = rowBlock.indexOf('labelStyles.guestNameRow)');
     const namePos = rowBlock.indexOf('labelStyles.guestName)');
     const dupBadgePos = rowBlock.indexOf('<Badge variant="danger">Nama ganda</Badge>');
@@ -949,6 +949,12 @@ describe('komponen bersama', () => {
       labelPageSource.match(/activeTab === 'tata-letak'[\s\S]*?activeTab === 'cetak'/)?.[0] ?? '';
     expect(layoutTabBlock).toContain('labelStyles.singlePreviewWrap');
     expect(layoutTabBlock).toContain('<LabelContent');
+    expect(layoutTabBlock).toContain('labelStyles.blockTabsWrap');
+    expect(layoutTabBlock).toContain('size="xs"');
+    expect(layoutTabBlock).toContain('ariaLabel="Pilih blok teks label"');
+    expect(layoutTabBlock.indexOf('labelStyles.blockTabsWrap')).toBeGreaterThan(
+      layoutTabBlock.indexOf('labelStyles.singlePreviewWrap'),
+    );
     expect(layoutTabBlock).toContain('id="layout-vertical-align"');
     expect(layoutTabBlock).toContain("'Jarak tepi samping'");
     expect(layoutTabBlock).toContain("'Jarak tepi atas/bawah'");
@@ -963,6 +969,24 @@ describe('komponen bersama', () => {
     expect(labelPageSource).toContain('<option value="right">Kanan</option>');
     expect(labelPageSource).toContain("line.align === 'center'");
     expect(labelPageSource).toContain("line.align === 'right'");
+
+    // Pratinjau stiker mengunci color-scheme light, tinta aman, dan latar gelap untuk tinta terang.
+    const labelStylesSource = readFileSync(
+      path.join(rootDir, 'src/styles/labels.ts'),
+      'utf8',
+    );
+    expect(labelStylesSource).toContain("colorScheme: 'light'");
+    expect(labelStylesSource).toContain("color: '#1c1c19'");
+    expect(labelStylesSource).toContain('paperDarkPreview');
+    expect(labelStylesSource).toContain("overflowX: 'hidden'");
+    expect(labelStylesSource).not.toMatch(/previewWrap:\s*\{[^}]*overflowX:\s*'auto'/);
+    expect(labelStylesSource).not.toMatch(/singlePreviewWrap:\s*\{[^}]*overflowX:\s*'auto'/);
+    expect(labelPageSource).toContain('safeHexColor(appearance.textColor');
+    expect(labelPageSource).toContain('isLightHexColor');
+    expect(labelPageSource).toContain('fitPreviewScale(');
+    expect(labelPageSource).toContain('ResizeObserver');
+    expect(labelPageSource).toContain('sheetPreviewRef');
+    expect(labelPageSource).toContain('singlePreviewRef');
   });
 
   it('Modal menjaga fokus input dan keyboard saat mengetik dengan menstabilkan efek fokus dan onClose', () => {
@@ -1021,14 +1045,8 @@ describe('komponen bersama', () => {
     expect(searchBoxBlock).toContain('...inputFocusWithin');
     expect(searchBoxBlock).not.toContain('outlineOffset');
 
-    const sharedInputBlock =
-      sharedStyle.match(/\binput:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
-    const editorInputBlock =
-      editorStyle.match(/\binput:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
-    expect(sharedInputBlock).not.toContain('outlineOffset');
-    expect(sharedInputBlock).toContain("outlineStyle: 'none'");
-    expect(editorInputBlock).toContain("outlineStyle: 'none'");
-    expect(editorInputBlock).toContain('boxShadow');
+    expect(sharedStyle).not.toMatch(/\binput:\s*\{/);
+    expect(editorStyle).not.toMatch(/\binput:\s*\{/);
   });
 
   it('integrasi @tanstack/react-router-ssr-query terpasang di router, root route, dan rute undangan publik tanpa devtools', () => {
@@ -1060,5 +1078,65 @@ describe('komponen bersama', () => {
     expect(publicPageSource).toContain('useQuery(');
     expect(publicPageSource).toContain('useQueryClient()');
     expect(publicPageSource).not.toContain('useEffect(');
+  });
+
+  it('audit konsistensi UI/UX: EmptyState/BackLink seragam, komponen bersama tanpa kontrol mentah, dan gaya duplikat mati bersih', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const read = (rel: string) => readFileSync(path.join(rootDir, rel), 'utf8');
+
+    const projectPages = [
+      'src/features/projects/ProjectSummaryPage.tsx',
+      'src/features/templates/TemplateGalleryPage.tsx',
+      'src/features/eventData/EventDataPage.tsx',
+      'src/features/editor/EditorPage.tsx',
+      'src/features/export/ExportPage.tsx',
+      'src/features/guests/GuestsPage.tsx',
+      'src/features/labels/LabelPage.tsx',
+      'src/features/digital/DigitalSettingsPage.tsx',
+      'src/features/digital/DigitalPreviewPage.tsx',
+    ];
+    for (const rel of projectPages) {
+      const src = read(rel);
+      expect(src).not.toContain('← Kembali ke daftar proyek');
+      expect(src).toContain('styles.loadingText');
+      expect(src).toContain('<HeaderPage');
+      expect(src).toContain('<EmptyState');
+    }
+
+    expect(read('src/routes/__root.tsx')).toContain('<EmptyState');
+    expect(read('src/features/digital/PublicInvitationPage.tsx')).toContain('<EmptyState');
+    expect(read('src/features/digital/PublicInvitationPage.tsx')).not.toContain('styles.emptyState');
+
+    const guestsSrc = read('src/features/guests/GuestsPage.tsx');
+    expect(guestsSrc).toContain('<CheckboxField');
+    expect(guestsSrc).not.toContain('type="checkbox"');
+
+    const exportSrc = read('src/features/export/ExportPage.tsx');
+    expect(exportSrc).toContain('<CheckboxField');
+    expect(exportSrc).not.toContain('type="checkbox"');
+
+    const labelSrc = read('src/features/labels/LabelPage.tsx');
+    expect(labelSrc).toContain('<Alert variant="success">');
+    expect(labelSrc).not.toContain('labelStyles.success');
+
+    const previewSrc = read('src/features/digital/DigitalPreviewPage.tsx');
+    expect(previewSrc).not.toContain('paddingBottom: 0');
+    expect(previewSrc).toContain('styles.pageFlushBottom');
+
+    const inviteViewSrc = read('src/features/digital/DigitalInvitationView.tsx');
+    expect(inviteViewSrc).toContain('<Pause ');
+    expect(inviteViewSrc).toContain('<Music ');
+    expect(inviteViewSrc).not.toContain("'❚❚'");
+    expect(inviteViewSrc).not.toContain("'♪'");
+
+    const sharedStyle = read('src/styles/shared.ts');
+    const labelStyle = read('src/styles/labels.ts');
+    const exportStyle = read('src/styles/export.ts');
+    expect(sharedStyle).not.toContain('successNotice:');
+    expect(sharedStyle).not.toContain('emptyState:');
+    expect(sharedStyle).not.toContain('fieldLabel:');
+    expect(labelStyle).not.toContain('checkboxRow:');
+    expect(labelStyle).not.toContain('success:');
+    expect(exportStyle).not.toContain('checkRow:');
   });
 });

@@ -3,32 +3,43 @@
   box-sizing: border-box;
 }
 
-/* Sistem tema Terang / Gelap / Ikuti Sistem memakai variabel CSS standar (--cu-*). */
+/* Sistem tema Terang / Gelap / Ikuti Sistem — Cetak Undang Studio. */
 :root {
   color-scheme: light dark;
-  --cu-bg: #faf7f2;
-  --cu-surface: #ffffff;
-  --cu-surface-subtle: #f4efe7;
-  --cu-surface-glass: rgba(255, 255, 255, 0.88);
-  --cu-text: #292019;
-  --cu-muted: #6f6259;
-  --cu-border: #e3d9cf;
-  --cu-accent: #7c4a2d;
-  --cu-accent-soft: #f5ebe3;
+  --font-cu-headline: 'Fraunces', Georgia, serif;
+  --font-cu-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-cu-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --cu-bg: #f6f3ee;
+  --cu-surface: #fcf9f4;
+  --cu-surface-lowest: #ffffff;
+  --cu-surface-subtle: #f0ede9;
+  --cu-surface-high: #ebe8e3;
+  --cu-surface-highest: #e5e2dd;
+  --cu-surface-glass: rgba(252, 249, 244, 0.92);
+  --cu-text: #1c1c19;
+  --cu-muted: #55423d;
+  --cu-border: #dcc1b9;
+  --cu-outline: #88726c;
+  --cu-accent: #7f3015;
+  --cu-accent-hover: #9e472a;
+  --cu-accent-soft: #f9dcd4;
   --cu-accent-text: #ffffff;
-  --cu-danger: #b3261e;
-  --cu-danger-bg: #fbe9e7;
-  --cu-danger-border: #e5a49e;
-  --cu-warning-bg: #fdf3e0;
-  --cu-warning-border: #e8cf9f;
-  --cu-warning-text: #7a5510;
-  --cu-success-bg: #e6f2e4;
-  --cu-success-border: #a9cfa4;
-  --cu-success-text: #2e5b2a;
-  --cu-info-bg: #edf4fb;
-  --cu-info-border: #b6d2ee;
-  --cu-info-text: #1d4e78;
-  --cu-backdrop: rgba(41, 32, 25, 0.45);
+  --cu-gold: #c88a3b;
+  --cu-secondary: #815344;
+  --cu-danger: #ba1a1a;
+  --cu-danger-bg: #ffdad6;
+  --cu-danger-border: #e09f99;
+  --cu-danger-text: #93000a;
+  --cu-warning-bg: #fff1dc;
+  --cu-warning-border: #e3be84;
+  --cu-warning-text: #694000;
+  --cu-success-bg: #e7f0ea;
+  --cu-success-border: #9fc0ab;
+  --cu-success-text: #2d5a3c;
+  --cu-info-bg: #f0ede9;
+  --cu-info-border: #dcc1b9;
+  --cu-info-text: #55423d;
+  --cu-backdrop: rgba(28, 28, 25, 0.45);
 }
 
 html[data-theme='light'] {
@@ -37,57 +48,73 @@ html[data-theme='light'] {
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme='light']) {
-    --cu-bg: #171311;
-    --cu-surface: #221d1a;
-    --cu-surface-subtle: #2b2420;
-    --cu-surface-glass: rgba(34, 29, 26, 0.88);
-    --cu-text: #f5efe8;
-    --cu-muted: #b8aba1;
-    --cu-border: #3a302a;
-    --cu-accent: #d89b72;
-    --cu-accent-soft: #3a2a20;
-    --cu-accent-text: #1b120d;
-    --cu-danger: #f28b82;
-    --cu-danger-bg: #3a1f1e;
-    --cu-danger-border: #6b3330;
-    --cu-warning-bg: #352916;
-    --cu-warning-border: #6a5024;
-    --cu-warning-text: #f3ce7a;
-    --cu-success-bg: #1b2e1d;
-    --cu-success-border: #355d39;
-    --cu-success-text: #9ed99b;
-    --cu-info-bg: #1a2938;
-    --cu-info-border: #2f4e6d;
-    --cu-info-text: #9bc8f5;
-    --cu-backdrop: rgba(10, 8, 7, 0.65);
+    --cu-bg: #131411;
+    --cu-surface: #1c1c19;
+    --cu-surface-lowest: #0e0e0c;
+    --cu-surface-subtle: #20201d;
+    --cu-surface-high: #2a2a27;
+    --cu-surface-highest: #353532;
+    --cu-surface-glass: rgba(28, 28, 25, 0.92);
+    --cu-text: #e5e2dd;
+    --cu-muted: #dcc1b9;
+    --cu-border: #55423d;
+    --cu-outline: #a38c85;
+    --cu-accent: #ffb59e;
+    --cu-accent-hover: #ffc5b3;
+    --cu-accent-soft: #693e30;
+    --cu-accent-text: #5d1800;
+    --cu-gold: #feb965;
+    --cu-secondary: #f5b9a6;
+    --cu-danger: #ffb4ab;
+    --cu-danger-bg: #4b1210;
+    --cu-danger-border: #8a2c24;
+    --cu-danger-text: #ffdad6;
+    --cu-warning-bg: #3b260b;
+    --cu-warning-border: #78501c;
+    --cu-warning-text: #ffd5a9;
+    --cu-success-bg: #1c3124;
+    --cu-success-border: #385e45;
+    --cu-success-text: #a9d9b6;
+    --cu-info-bg: #20201d;
+    --cu-info-border: #55423d;
+    --cu-info-text: #dcc1b9;
+    --cu-backdrop: rgba(14, 14, 12, 0.72);
   }
 }
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --cu-bg: #171311;
-  --cu-surface: #221d1a;
-  --cu-surface-subtle: #2b2420;
-  --cu-surface-glass: rgba(34, 29, 26, 0.88);
-  --cu-text: #f5efe8;
-  --cu-muted: #b8aba1;
-  --cu-border: #3a302a;
-  --cu-accent: #d89b72;
-  --cu-accent-soft: #3a2a20;
-  --cu-accent-text: #1b120d;
-  --cu-danger: #f28b82;
-  --cu-danger-bg: #3a1f1e;
-  --cu-danger-border: #6b3330;
-  --cu-warning-bg: #352916;
-  --cu-warning-border: #6a5024;
-  --cu-warning-text: #f3ce7a;
-  --cu-success-bg: #1b2e1d;
-  --cu-success-border: #355d39;
-  --cu-success-text: #9ed99b;
-  --cu-info-bg: #1a2938;
-  --cu-info-border: #2f4e6d;
-  --cu-info-text: #9bc8f5;
-  --cu-backdrop: rgba(10, 8, 7, 0.65);
+  --cu-bg: #131411;
+  --cu-surface: #1c1c19;
+  --cu-surface-lowest: #0e0e0c;
+  --cu-surface-subtle: #20201d;
+  --cu-surface-high: #2a2a27;
+  --cu-surface-highest: #353532;
+  --cu-surface-glass: rgba(28, 28, 25, 0.92);
+  --cu-text: #e5e2dd;
+  --cu-muted: #dcc1b9;
+  --cu-border: #55423d;
+  --cu-outline: #a38c85;
+  --cu-accent: #ffb59e;
+  --cu-accent-hover: #ffc5b3;
+  --cu-accent-soft: #693e30;
+  --cu-accent-text: #5d1800;
+  --cu-gold: #feb965;
+  --cu-secondary: #f5b9a6;
+  --cu-danger: #ffb4ab;
+  --cu-danger-bg: #4b1210;
+  --cu-danger-border: #8a2c24;
+  --cu-danger-text: #ffdad6;
+  --cu-warning-bg: #3b260b;
+  --cu-warning-border: #78501c;
+  --cu-warning-text: #ffd5a9;
+  --cu-success-bg: #1c3124;
+  --cu-success-border: #385e45;
+  --cu-success-text: #a9d9b6;
+  --cu-info-bg: #20201d;
+  --cu-info-border: #55423d;
+  --cu-info-text: #dcc1b9;
+  --cu-backdrop: rgba(14, 14, 12, 0.72);
 }
 
 /* Bekukan transisi sementara saat mengganti tema agar seluruh layar berubah serentak tanpa kedip. */
@@ -95,6 +122,17 @@ html[data-theme-switching='true'] *,
 html[data-theme-switching='true'] *::before,
 html[data-theme-switching='true'] *::after {
   transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Input di dalam pembungkus berikon (SearchInput). */
@@ -156,13 +194,14 @@ html[data-theme-switching='true'] *::after {
     color-scheme: light !important;
     --cu-bg: #ffffff;
     --cu-surface: #ffffff;
-    --cu-surface-subtle: #f4efe7;
+    --cu-surface-lowest: #ffffff;
+    --cu-surface-subtle: #f0ede9;
     --cu-surface-glass: #ffffff;
-    --cu-text: #292019;
-    --cu-muted: #6f6259;
-    --cu-border: #e3d9cf;
+    --cu-text: #1c1c19;
+    --cu-muted: #55423d;
+    --cu-border: #dcc1b9;
     background: #ffffff !important;
-    color: #292019 !important;
+    color: #1c1c19 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }

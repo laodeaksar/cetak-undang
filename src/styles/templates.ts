@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { colors } from './tokens.stylex';
+import { colors, fonts } from './tokens.stylex';
 
 const border = (color: string) => ({
   borderWidth: 1,
@@ -33,7 +33,7 @@ export const templateStyles = stylex.create({
   templateCard: {
     backgroundColor: colors.surface,
     ...border(colors.border),
-    borderRadius: 14,
+    borderRadius: 4,
     padding: 16,
     display: 'flex',
     flexDirection: 'column',
@@ -41,15 +41,23 @@ export const templateStyles = stylex.create({
     minWidth: 0,
     alignItems: 'center',
   },
-  templateName: { fontSize: 18, fontWeight: 600, margin: 0, textAlign: 'center' },
+  templateName: {
+    fontFamily: fonts.headline,
+    fontSize: 19,
+    fontWeight: 600,
+    letterSpacing: '-0.01em',
+    margin: 0,
+    textAlign: 'center',
+  },
   templateMeta: { color: colors.muted, fontSize: 14, margin: 0, textAlign: 'center' },
   templateDesc: { color: colors.muted, fontSize: 14, margin: 0, textAlign: 'center' },
   previewPage: {
     position: 'relative',
     overflow: 'hidden',
     flexShrink: 0,
-    boxShadow: '0 2px 10px rgba(41, 32, 25, 0.16)',
-    borderRadius: 4,
+    ...border(colors.border),
+    boxShadow: '0 1px 4px rgba(28, 28, 25, 0.1)',
+    borderRadius: 0,
   },
   previewElement: {
     position: 'absolute',
@@ -91,11 +99,16 @@ export const templateStyles = stylex.create({
   formSection: {
     backgroundColor: colors.surface,
     ...border(colors.border),
-    borderRadius: 14,
+    borderRadius: 4,
     padding: 20,
     marginTop: 16,
   },
-  formSectionTitle: { marginTop: 0, fontSize: 18, fontWeight: 600 },
+  formSectionTitle: {
+    fontFamily: fonts.headline,
+    marginTop: 0,
+    fontSize: 19,
+    fontWeight: 600,
+  },
   checkboxRow: {
     display: 'flex',
     alignItems: 'center',
@@ -117,7 +130,7 @@ export const templateStyles = stylex.create({
     gap: 8,
     alignItems: 'center',
     ...border(colors.border),
-    borderRadius: 10,
+    borderRadius: 2,
     paddingTop: 8,
     paddingBottom: 8,
     paddingStart: 12,

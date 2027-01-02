@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { colors } from './tokens.stylex';
+import { colors, fonts } from './tokens.stylex';
 
 const border = (color: string) => ({
   borderWidth: 1,
@@ -13,7 +13,7 @@ export const styles = stylex.create({
     backgroundColor: colors.bg,
     color: colors.text,
     lineHeight: 1.5,
-    fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
+    fontFamily: fonts.body,
   },
   page: {
     maxWidth: 1080,
@@ -26,6 +26,15 @@ export const styles = stylex.create({
     paddingStart: 16,
     paddingEnd: 16,
   },
+  pageFlushBottom: {
+    paddingBottom: 0,
+  },
+  loadingText: {
+    color: colors.muted,
+    fontSize: 15,
+    marginTop: 12,
+    marginBottom: 12,
+  },
   spacer: { flexGrow: 1, flexShrink: 1, flexBasis: '0%' },
   saveStatus: { color: colors.muted, fontSize: 14, whiteSpace: 'nowrap' },
   toolbar: {
@@ -37,33 +46,6 @@ export const styles = stylex.create({
     marginBottom: 16,
   },
   search: { flexGrow: 1, flexShrink: 1, flexBasis: 220 },
-  input: {
-    fontFamily: 'inherit',
-    fontSize: 'inherit',
-    lineHeight: 'inherit',
-    paddingTop: 10,
-    paddingBottom: 10,
-    paddingStart: 12,
-    paddingEnd: 12,
-    ...border(colors.border),
-    borderRadius: 10,
-    backgroundColor: colors.surface,
-    color: colors.text,
-    maxWidth: '100%',
-    minHeight: 44,
-    boxSizing: 'border-box',
-    outlineStyle: 'none',
-    borderColor: {
-      default: colors.border,
-      ':focus': colors.accent,
-      ':focus-visible': colors.accent,
-    },
-    boxShadow: {
-      default: 'none',
-      ':focus': `0 0 0 2px color-mix(in srgb, ${colors.accent} 22%, transparent)`,
-      ':focus-visible': `0 0 0 2px color-mix(in srgb, ${colors.accent} 22%, transparent)`,
-    },
-  },
   reminder: {
     display: 'flex',
     flexWrap: 'wrap',
@@ -71,7 +53,7 @@ export const styles = stylex.create({
     alignItems: 'center',
     backgroundColor: colors.warningBg,
     ...border(colors.warningBorder),
-    borderRadius: 10,
+    borderRadius: 4,
     paddingTop: 12,
     paddingBottom: 12,
     paddingStart: 16,
@@ -80,13 +62,6 @@ export const styles = stylex.create({
     marginBottom: 16,
   },
   reminderText: { margin: 0, flexGrow: 1, flexShrink: 1, flexBasis: 260 },
-  successNotice: {
-    display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center',
-    backgroundColor: colors.successBg, ...border(colors.successBorder),
-    color: colors.successText, borderRadius: 10,
-    paddingTop: 12, paddingBottom: 12, paddingStart: 16, paddingEnd: 16,
-    marginTop: 16, marginBottom: 16,
-  },
   // Alur langkah ringkasan proyek (audit unslop D).
   stepList: {
     display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center',
@@ -96,8 +71,9 @@ export const styles = stylex.create({
   stepNumber: {
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
     width: 24, height: 24, borderRadius: 999, flexShrink: 0,
-    backgroundColor: colors.bg, ...border(colors.border),
-    color: colors.muted, fontSize: 13, fontWeight: 600,
+    backgroundColor: colors.surfaceSubtle, ...border(colors.border),
+    color: colors.muted, fontFamily: fonts.mono, fontSize: 12, fontWeight: 500,
+    fontVariantNumeric: 'tabular-nums',
   },
   projectGrid: {
     display: 'grid',
@@ -107,36 +83,23 @@ export const styles = stylex.create({
   projectCard: {
     backgroundColor: colors.surface,
     ...border(colors.border),
-    borderRadius: 14,
+    borderRadius: 4,
     padding: 16,
     display: 'flex',
     flexDirection: 'column',
     gap: 8,
     minWidth: 0,
   },
-  projectName: { fontSize: 18, fontWeight: 600, margin: 0, overflowWrap: 'anywhere' },
+  projectName: {
+    fontFamily: fonts.headline,
+    fontSize: 19,
+    fontWeight: 600,
+    letterSpacing: '-0.01em',
+    margin: 0,
+    overflowWrap: 'anywhere',
+  },
   meta: { color: colors.muted, fontSize: 14, margin: 0 },
   cardActions: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  emptyState: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.border,
-    borderRadius: 14,
-    paddingTop: 32,
-    paddingBottom: 32,
-    paddingStart: 20,
-    paddingEnd: 20,
-    textAlign: 'center',
-    color: colors.muted,
-  },
-  field: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 8,
-    marginBottom: 14,
-  },
-  fieldLabel: { fontWeight: 600, fontSize: 14 },
   dialogRow: { display: 'flex', gap: 8, flexWrap: 'wrap' },
   dialogRowField: { flexGrow: 1, flexShrink: 1, flexBasis: 140 },
   summaryList: {

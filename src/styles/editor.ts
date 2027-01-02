@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { colors } from './tokens.stylex';
+import { colors, fonts } from './tokens.stylex';
 
 const border = (color: string) => ({
   borderWidth: 1,
@@ -35,7 +35,7 @@ export const editorStyles = stylex.create({
     // Bayangan tepi kanan sebagai petunjuk toolbar bisa digeser di HP.
     boxShadow: {
       default: 'none',
-      '@media (max-width: 860px)': 'inset -18px 0 14px -12px rgba(124, 74, 45, 0.45)',
+      '@media (max-width: 860px)': 'inset -18px 0 14px -12px rgba(127, 48, 21, 0.35)',
     },
     scrollbarWidth: 'thin',
     maxWidth: '100%',
@@ -44,7 +44,7 @@ export const editorStyles = stylex.create({
     alignItems: 'center',
     backgroundColor: colors.surface,
     ...border(colors.border),
-    borderRadius: 10,
+    borderRadius: 4,
     paddingTop: 8,
     paddingBottom: 8,
     paddingStart: 10,
@@ -63,7 +63,7 @@ export const editorStyles = stylex.create({
   layout: {
     display: 'grid',
     gridTemplateColumns: {
-      default: 'minmax(0, 1fr) 320px',
+      default: 'minmax(0, 1fr) 340px',
       '@media (max-width: 860px)': 'minmax(0, 1fr)',
     },
     gap: 16,
@@ -73,9 +73,9 @@ export const editorStyles = stylex.create({
     gridTemplateColumns: 'minmax(0, 1fr)',
   },
   canvasWrap: {
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.bg,
     ...border(colors.border),
-    borderRadius: 14,
+    borderRadius: 4,
     padding: 10,
     overflow: 'auto',
     maxWidth: '100%',
@@ -100,7 +100,7 @@ export const editorStyles = stylex.create({
     paddingBottom: 8,
     paddingStart: 14,
     paddingEnd: 14,
-    borderRadius: 10,
+    borderRadius: 2,
     ...border(colors.border),
     backgroundColor: colors.surface,
     color: colors.text,
@@ -117,7 +117,7 @@ export const editorStyles = stylex.create({
   panel: {
     backgroundColor: colors.surface,
     ...border(colors.border),
-    borderRadius: 14,
+    borderRadius: 4,
     padding: 16,
     boxSizing: 'border-box',
     maxWidth: '100%',
@@ -130,7 +130,7 @@ export const editorStyles = stylex.create({
     overflowY: 'auto',
     boxShadow: {
       default: 'none',
-      '@media (max-width: 860px)': '0 -6px 24px rgba(41, 32, 25, 0.18)',
+      '@media (max-width: 860px)': '0 -6px 20px rgba(28, 28, 25, 0.16)',
     },
     zIndex: 45,
   },
@@ -145,7 +145,8 @@ export const editorStyles = stylex.create({
     display: 'inline-flex',
     alignItems: 'center',
     gap: 8,
-    fontSize: 17,
+    fontFamily: fonts.headline,
+    fontSize: 18,
     fontWeight: 600,
     margin: 0,
     minWidth: 0,
@@ -195,33 +196,6 @@ export const editorStyles = stylex.create({
     alignItems: 'end',
     marginBottom: 12,
   },
-  input: {
-    fontFamily: 'inherit',
-    fontSize: 15,
-    lineHeight: 1.4,
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingStart: 10,
-    paddingEnd: 10,
-    ...border(colors.border),
-    borderRadius: 10,
-    backgroundColor: colors.surface,
-    color: colors.text,
-    width: '100%',
-    minHeight: 44,
-    boxSizing: 'border-box',
-    outlineStyle: 'none',
-    borderColor: {
-      default: colors.border,
-      ':focus': colors.accent,
-      ':focus-visible': colors.accent,
-    },
-    boxShadow: {
-      default: 'none',
-      ':focus': `0 0 0 2px color-mix(in srgb, ${colors.accent} 22%, transparent)`,
-      ':focus-visible': `0 0 0 2px color-mix(in srgb, ${colors.accent} 22%, transparent)`,
-    },
-  },
   checkRow: {
     display: 'flex',
     gap: 16,
@@ -246,7 +220,7 @@ export const editorStyles = stylex.create({
     paddingBottom: 4,
     paddingStart: 10,
     paddingEnd: 10,
-    borderRadius: 7,
+    borderRadius: 2,
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: 'transparent',
@@ -263,7 +237,16 @@ export const editorStyles = stylex.create({
     outlineOffset: { default: null, ':focus-visible': 2 },
   },
   hiddenInput: { display: 'none' },
-  zoomValue: { fontSize: 14, color: colors.muted, minWidth: 52, textAlign: 'center', whiteSpace: 'nowrap' },
+  zoomValue: {
+    fontFamily: fonts.mono,
+    fontSize: 12,
+    fontWeight: 500,
+    fontVariantNumeric: 'tabular-nums',
+    color: colors.muted,
+    minWidth: 52,
+    textAlign: 'center',
+    whiteSpace: 'nowrap',
+  },
   pasLabelFull: { display: { default: 'inline', '@media (max-width: 860px)': 'none' }, whiteSpace: 'nowrap' },
   pasLabelShort: { display: { default: 'none', '@media (max-width: 860px)': 'inline' }, whiteSpace: 'nowrap' },
 });

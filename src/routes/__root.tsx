@@ -9,7 +9,8 @@ import type { RouterContext } from '@/router';
 import { useEffect, useState, type ReactNode } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { styles } from '@/styles/shared';
-import { AppShell, BackLink, ConfirmProvider, SaveStatusProvider, ToastProvider } from '@/components';
+import { ArrowLeft } from 'lucide-react';
+import { AppShell, BackLink, ConfirmProvider, EmptyState, SaveStatusProvider, ToastProvider } from '@/components';
 import {
   THEME_INIT_SCRIPT,
   applyThemePreference,
@@ -23,10 +24,15 @@ import '@fontsource/playfair-display/700.css';
 import '@fontsource/playfair-display/400-italic.css';
 import '@fontsource/playfair-display/700-italic.css';
 import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import '@fontsource/inter/400-italic.css';
 import '@fontsource/inter/700-italic.css';
+// Font antarmuka Cetak Undang Studio (OFL, dibundel lokal agar tetap luring).
+import '@fontsource/fraunces/500.css';
+import '@fontsource/fraunces/600.css';
+import '@fontsource/jetbrains-mono/500.css';
 
 // Font script Google Fonts dimuat dengan tautan stylesheet (pola
 // preconnect + css2) untuk tampilan web; font yang sama disematkan ke
@@ -67,10 +73,16 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootLayout,
   notFoundComponent: () => (
     <main {...stylex.props(styles.page)}>
-      <h1>Halaman tidak ditemukan</h1>
-      <p>
-        <BackLink to="/">Kembali ke daftar proyek</BackLink>
-      </p>
+      <EmptyState
+        title="Halaman tidak ditemukan"
+        description="Alamat yang Anda buka tidak tersedia di CetakUndang."
+        action={
+          <BackLink to="/" aria-label="Kembali ke daftar proyek">
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Daftar Proyek</span>
+          </BackLink>
+        }
+      />
     </main>
   ),
 });

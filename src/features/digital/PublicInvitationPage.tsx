@@ -15,6 +15,7 @@ import {
   submitPublicRsvp,
   submitPublicWish,
 } from '@/publish/supabase';
+import { EmptyState } from '@/components';
 import { styles } from '@/styles/shared';
 
 /** Halaman publik tamu: membaca salinan terbit dari server lewat cache TanStack Query SSR. */
@@ -40,7 +41,7 @@ export function PublicInvitationPage({
   if (invitationQuery.isPending) {
     return (
       <main {...stylex.props(styles.page)}>
-        <p>Memuat undangan…</p>
+        <p {...stylex.props(styles.loadingText)}>Memuat undangan…</p>
       </main>
     );
   }
@@ -51,17 +52,15 @@ export function PublicInvitationPage({
         : invitationQuery.isError
           ? 'Undangan tidak bisa dimuat.'
           : '';
+    const baseDescription = config
+      ? 'Tautan ini mungkin salah, atau undangannya belum diterbitkan / sudah dicabut oleh pemilik.'
+      : SUPABASE_NOT_CONFIGURED_MESSAGE;
     return (
       <main {...stylex.props(styles.page)}>
-        <div {...stylex.props(styles.emptyState)}>
-          <h1>Undangan tidak ditemukan</h1>
-          <p>
-            {config
-              ? 'Tautan ini mungkin salah, atau undangannya belum diterbitkan / sudah dicabut oleh pemilik.'
-              : SUPABASE_NOT_CONFIGURED_MESSAGE}
-          </p>
-          {errorMessage ? <p>{errorMessage}</p> : null}
-        </div>
+        <EmptyState
+          title="Undangan tidak ditemukan"
+          description={errorMessage ? `${baseDescription} (${errorMessage})` : baseDescription}
+        />
       </main>
     );
   }

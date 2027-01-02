@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
+import { isValidSlug } from '@/domain/digital';
 import type { InvitationWish } from '@/features/digital/DigitalInvitationView';
 import {
   fetchPublicWishes,
@@ -12,12 +13,14 @@ export function publicInvitationQueryOptions(
   slug: string,
   env?: Record<string, string | undefined>,
 ) {
+  const normalizedSlug = slug.trim();
   return queryOptions({
-    queryKey: ['public-invitation', slug] as const,
+    queryKey: ['public-invitation', normalizedSlug] as const,
     queryFn: async (): Promise<PublicInvitation | null> => {
+      if (!isValidSlug(normalizedSlug)) return null;
       const config = getSupabaseConfig(env);
       if (!config) return null;
-      return fetchPublishedInvitation(config, slug);
+      return fetchPublishedInvitation(config, normalizedSlug);
     },
   });
 }

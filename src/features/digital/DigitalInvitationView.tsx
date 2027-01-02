@@ -18,12 +18,14 @@ import {
   safeHexColor,
   safeHttpUrl,
   safeMediaUrl,
+  sanitizeDownloadFilename,
 } from '@/domain/safety';
 import type { ElementProps } from '@/domain/template';
 import { PagePreview } from '@/features/templates/PagePreview';
 import { styles } from '@/styles/shared';
 import { digitalStyles } from '@/styles/digital';
 import { templateStyles } from '@/styles/templates';
+import { Music, Pause } from 'lucide-react';
 import { Alert, AnchorButton, Badge, Button, TextAreaField, TextField } from '@/components';
 
 export interface InvitationWish {
@@ -139,7 +141,7 @@ export function DigitalInvitationView({
       (snapshot.envelopeAccounts.length > 0 || Boolean(safeQrisUrl)),
     music: baseSections.music && Boolean(safeMusicUrl),
   };
-  const themeColor = safeHexColor(snapshot.theme.primaryColor, '#7c4a2d');
+  const themeColor = safeHexColor(snapshot.theme.primaryColor, '#7f3015');
   const mainDateTime = summary.mainSession
     ? eventDateTime(summary.mainSession.date, summary.mainSession.time, summary.timeZone)
     : null;
@@ -369,7 +371,7 @@ export function DigitalInvitationView({
                     
                     onClick={() =>
                       downloadTextFile(
-                        `${snapshot.slug || 'undangan'}.ics`,
+                        `${sanitizeDownloadFilename(snapshot.slug, 'undangan')}.ics`,
                         buildIcs({
                           slug: snapshot.slug,
                           title: summary.title,
@@ -638,7 +640,11 @@ export function DigitalInvitationView({
               aria-label={musicPlaying ? 'Bisukan musik' : 'Putar musik'}
               title={snapshot.music.title || 'Musik latar'}
             >
-              {musicPlaying ? '❚❚' : '♪'}
+              {musicPlaying ? (
+                <Pause size={18} aria-hidden="true" />
+              ) : (
+                <Music size={18} aria-hidden="true" />
+              )}
             </button>
           ) : null}
         </>

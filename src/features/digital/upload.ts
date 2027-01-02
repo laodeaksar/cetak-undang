@@ -1,5 +1,8 @@
+import { isSafeRasterImageMime } from '@/domain/safety';
+
 /** Unggahan undangan digital: foto diperkecil, musik dibatasi ukurannya. */
 
+export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 export const MAX_MUSIC_BYTES = 10 * 1024 * 1024;
 
 export function readFileAsDataUrl(file: File): Promise<string> {
@@ -50,8 +53,11 @@ export async function resizeImageFile(
   maxLongSide: number,
   options: { png?: boolean } = {},
 ): Promise<string> {
-  if (!file.type.startsWith('image/')) {
-    throw new Error('Berkas ini bukan gambar. Pilih foto/gambar lain.');
+  if (!isSafeRasterImageMime(file.type)) {
+    throw new Error('Format gambar tidak didukung. Pilih foto JPG, PNG, WebP, atau GIF.');
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    throw new Error('Ukuran gambar terlalu besar (maksimal 15 MB). Pilih foto yang lebih kecil.');
   }
   const bitmap = await createImageBitmap(file).catch(() => null);
   const objectUrl = URL.createObjectURL(file);

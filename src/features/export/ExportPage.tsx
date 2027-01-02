@@ -1,5 +1,4 @@
 import * as stylex from '@stylexjs/stylex';
-import { componentStyles } from '@/styles/components';
 import { useEffect, useMemo, useState } from 'react';
 import type { Project, ProjectAsset } from '@/domain/project';
 import { safePositiveMm } from '@/domain/safety';
@@ -26,7 +25,7 @@ import { getProjectAssets } from '@/storage/editor';
 import { styles } from '@/styles/shared';
 import { exportStyles } from '@/styles/export';
 import { ArrowLeft, Pencil } from 'lucide-react';
-import { Alert, BackLink, Button, Card, EmptyState, HeaderPage, LinkButton, SelectField, TextField } from '@/components';
+import { Alert, BackLink, Button, Card, CheckboxField, EmptyState, HeaderPage, LinkButton, SelectField, TextField } from '@/components';
 
 function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
@@ -309,7 +308,7 @@ export function ExportPage({ projectId }: { projectId: string }) {
   return (
     <main {...stylex.props(styles.page)}>
       {!mounted || project === undefined ? (
-        <p>Memuat proyek…</p>
+        <p {...stylex.props(styles.loadingText)}>Memuat proyek…</p>
       ) : project === null || !paper ? (
         <>
           <HeaderPage
@@ -449,24 +448,16 @@ export function ExportPage({ projectId }: { projectId: string }) {
                     : ' (persis ukuran kertas undangan).'}
                 </p>
                 <div {...stylex.props(exportStyles.checkList)}>
-                  <label {...stylex.props(exportStyles.checkRow)}>
-                    <input
-                      type="checkbox"
-                        {...stylex.props(componentStyles.checkbox)}
-                      checked={bleed}
-                      onChange={(event) => setBleed(event.target.checked)}
-                    />
-                    Bleed 3 mm (latar diperluas 3 mm tiap sisi untuk percetakan)
-                  </label>
-                  <label {...stylex.props(exportStyles.checkRow)}>
-                    <input
-                      type="checkbox"
-                        {...stylex.props(componentStyles.checkbox)}
-                      checked={cropMarks}
-                      onChange={(event) => setCropMarks(event.target.checked)}
-                    />
-                    Tanda potong (crop mark) di sudut undangan
-                  </label>
+                  <CheckboxField
+                    label="Bleed 3 mm (latar diperluas 3 mm tiap sisi untuk percetakan)"
+                    checked={bleed}
+                    onChange={setBleed}
+                  />
+                  <CheckboxField
+                    label="Tanda potong (crop mark) di sudut undangan"
+                    checked={cropMarks}
+                    onChange={setCropMarks}
+                  />
                 </div>
                 <div {...stylex.props(exportStyles.actions)}>
                   <Button variant="primary"

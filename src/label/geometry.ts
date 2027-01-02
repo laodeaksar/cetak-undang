@@ -121,3 +121,21 @@ export function sheetCount(
   const start = Math.min(Math.max(0, Math.floor(startPosition)), perSheet - 1);
   return Math.ceil((start + itemCount) / perSheet);
 }
+
+/**
+ * Hitung faktor skala (px/mm) pratinjau agar lebar objek tetap muat
+ * di dalam lebar ruang wadah yang tersedia tanpa scroll horizontal.
+ */
+export function fitPreviewScale(
+  itemWidthMm: number,
+  availableWidthPx: number,
+  maxScale: number,
+  minScale = 0.2,
+): number {
+  const safeWidthMm = Number.isFinite(itemWidthMm) && itemWidthMm > 0 ? itemWidthMm : 1;
+  const safeAvailPx =
+    Number.isFinite(availableWidthPx) && availableWidthPx > 0 ? availableWidthPx : 180;
+  const fitted = safeAvailPx / safeWidthMm;
+  if (fitted < minScale) return Math.max(0.05, fitted);
+  return Math.min(maxScale, fitted);
+}

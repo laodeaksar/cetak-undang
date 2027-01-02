@@ -3,8 +3,15 @@ import { hasDangerousKeys, isSafeStorageId, safeMediaUrl } from '@/domain/safety
 import { setMeta, type CetakUndangDb } from './db';
 
 export const BACKUP_FORMAT_VERSION = 1;
+export const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
 export const LAST_BACKUP_META_KEY = 'lastBackupAt';
 export const BACKUP_REMINDER_DISMISSED_META_KEY = 'backupReminderDismissedAt';
+
+export function validateBackupFileSize(byteLength: number): void {
+  if (byteLength > MAX_BACKUP_BYTES) {
+    throw new Error('Ukuran file cadangan terlalu besar (maksimal 50 MB).');
+  }
+}
 
 const TABLE_NAMES = [
   'projects',

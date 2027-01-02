@@ -188,7 +188,7 @@ export function PagePreview({
                 ...base,
                 fontFamily: FONT_STACKS[props.fontFamily ?? 'serif'],
                 fontSize: (props.fontSizeMm ?? 3.6) * scale,
-                color: props.color ?? '#292019',
+                color: props.color ?? '#1c1c19',
                 textAlign: props.align ?? 'center',
                 fontWeight: props.bold ? 700 : 400,
                 fontStyle: props.italic ? 'italic' : 'normal',
@@ -203,7 +203,7 @@ export function PagePreview({
         if (element.kind === 'ornamen' && props.ornament) {
           return (
             <div key={index} {...stylex.props(templateStyles.previewElement)} style={base}>
-              <OrnamentSvg kind={props.ornament} color={props.color ?? '#7c4a2d'} />
+              <OrnamentSvg kind={props.ornament} color={props.color ?? '#7f3015'} />
             </div>
           );
         }

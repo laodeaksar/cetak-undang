@@ -8,7 +8,9 @@ import {
   presetGeometry,
   validateGeometry,
 } from '@/domain/label';
+import { isLightHexColor } from '@/domain/safety';
 import {
+  fitPreviewScale,
   labelPosition,
   labelsPerSheet,
   mmToPt,
@@ -112,6 +114,18 @@ describe('geometri label', () => {
     const sheets = paginateLabels(names, geometry);
     expect(sheets[0]!.labels.map((placed) => placed.item)).toEqual(names);
   });
+
+  it('skala pratinjau otomatis menyesuaikan lebar wadah agar tidak meluap ke samping', () => {
+    const narrowSheetScale = fitPreviewScale(210, 220, 2.6);
+    expect(210 * narrowSheetScale).toBeLessThanOrEqual(220.001);
+
+    const extraWideLabelScale = fitPreviewScale(200, 240, 4.2);
+    expect(200 * extraWideLabelScale).toBeLessThanOrEqual(240.001);
+
+    const desktopStickerScale = fitPreviewScale(64, 600, 4.2);
+    expect(desktopStickerScale).toBe(4.2);
+    expect(64 * desktopStickerScale).toBeLessThanOrEqual(600);
+  });
 });
 
 describe('tata letak teks label', () => {
@@ -180,6 +194,16 @@ describe('tata letak teks label', () => {
     expect(normalized.appearance.fontId).toBe('sans');
     expect(normalized.appearance.align).toBe('left');
     expect(normalized.startPosition).toBe(2);
+
+    const brokenColor = normalizeLabelSettings({
+      ...oldSettings,
+      appearance: { ...oldSettings.appearance, textColor: '' },
+    });
+    expect(brokenColor.appearance.textColor).toBe('#292019');
+    expect(isLightHexColor('#FFFFFF')).toBe(true);
+    expect(isLightHexColor('#F6EFE6')).toBe(true);
+    expect(isLightHexColor('#292019')).toBe(false);
+    expect(isLightHexColor('#7C4A2D')).toBe(false);
   });
 
   it('menghormati urutan blok, sembunyi, teks tambahan, fallback alamat, dan perataan per baris', () => {

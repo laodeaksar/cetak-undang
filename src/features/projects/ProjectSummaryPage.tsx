@@ -69,7 +69,7 @@ export function ProjectSummaryPage({ projectId }: { projectId: string }) {
   return (
     <main {...stylex.props(styles.page)}>
       {!mounted || project === undefined ? (
-        <p>Memuat proyek…</p>
+        <p {...stylex.props(styles.loadingText)}>Memuat proyek…</p>
       ) : project === null ? (
         <>
           <HeaderPage

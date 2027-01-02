@@ -106,16 +106,23 @@ export function DigitalPreviewPage({
   if (!mounted || project === undefined) {
     return (
       <main {...stylex.props(styles.page)}>
-        <p>Memuat pratinjau undangan…</p>
+        <p {...stylex.props(styles.loadingText)}>Memuat pratinjau undangan…</p>
       </main>
     );
   }
   if (project === null || !snapshot) {
     return (
       <main {...stylex.props(styles.page)}>
-        <p>
-          <BackLink to="/" >← Kembali ke daftar proyek</BackLink>
-        </p>
+        <HeaderPage
+          title="Pratinjau"
+          description="Lihat tampilan undangan digital persis seperti yang dibuka tamu."
+          back={
+            <BackLink to="/" aria-label="Kembali ke daftar proyek">
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>Daftar Proyek</span>
+            </BackLink>
+          }
+        />
         <EmptyState
           title="Proyek tidak ditemukan di browser ini"
           description={error ?? undefined}
@@ -126,7 +133,7 @@ export function DigitalPreviewPage({
 
   return (
     <>
-      <div {...stylex.props(styles.page)} style={{ paddingBottom: 0 }}>
+      <div {...stylex.props(styles.page, styles.pageFlushBottom)}>
         <HeaderPage
           title="Pratinjau"
           back={

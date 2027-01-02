@@ -19,6 +19,7 @@ import {
   parseBackup,
   shouldRemindBackup,
   summarizeBackup,
+  validateBackupFileSize,
   type BackupFile,
 } from '@/storage/backup';
 import { db, getMeta, setMeta } from '@/storage/db';
@@ -186,7 +187,7 @@ export function ProjectListPage() {
       )}
 
       {!mounted ? (
-        <p>Memuat proyek…</p>
+        <p {...stylex.props(styles.loadingText)}>Memuat proyek…</p>
       ) : projects.length === 0 ? (
         <EmptyState
           title="Belum ada proyek"
@@ -476,6 +477,7 @@ function ImportBackupDialog(props: {
     setError(null);
     setBackup(null);
     try {
+      validateBackupFileSize(file.size);
       const text = await file.text();
       setBackup(parseBackup(text));
     } catch (caught) {

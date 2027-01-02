@@ -74,6 +74,36 @@ export function safeHexColor(raw: string | null | undefined, fallback = '#7c4a2d
   return HEX_COLOR_PATTERN.test(trimmed) ? trimmed : fallback;
 }
 
+/**
+ * Periksa apakah warna hex tergolong sangat terang (luminansi relatif tinggi),
+ * sehingga tidak akan terbaca di atas kertas stiker putih tanpa penyesuaian latar.
+ */
+export function isLightHexColor(
+  raw: string | null | undefined,
+  threshold = 0.72,
+): boolean {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!HEX_COLOR_PATTERN.test(trimmed)) return false;
+  const hex = trimmed.slice(1);
+  const expanded =
+    hex.length === 3
+      ? hex
+          .split('')
+          .map((ch) => ch + ch)
+          .join('')
+      : hex;
+  const toLinear = (channel: number) => {
+    const srgb = channel / 255;
+    return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  };
+  const r = toLinear(Number.parseInt(expanded.slice(0, 2), 16));
+  const g = toLinear(Number.parseInt(expanded.slice(2, 4), 16));
+  const b = toLinear(Number.parseInt(expanded.slice(4, 6), 16));
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminance > threshold;
+}
+
 /** Pastikan id aset aman dipakai sebagai nama berkas di penyimpanan server. */
 export function isSafeStorageId(id: string | null | undefined): boolean {
   return typeof id === 'string' && STORAGE_ID_PATTERN.test(id);
@@ -116,3 +146,28 @@ export function safePositiveMm(value: number, fallback: number): number {
     ? Math.round(value * 1000) / 1000
     : fallback;
 }
+
+/** Pastikan tipe MIME gambar adalah gambar raster aman (menolak SVG). */
+export function isSafeRasterImageMime(mime: string | null | undefined): boolean {
+  if (typeof mime !== 'string') return false;
+  return ALLOWED_IMAGE_DATA_MIME.has(mime.trim().toLowerCase());
+}
+
+/** Bersihkan nama file unduhan dari karakter pemisah jalur, kontrol, dan panjang berlebih. */
+export function sanitizeDownloadFilename(
+  raw: string | null | undefined,
+  fallback = 'berkas',
+): string {
+  if (typeof raw !== 'string') return fallback;
+  const cleaned = raw
+    .replace(/[\x00-\x1f\x7f<>:"/\\|?*]+/g, '-')
+    .replace(/\.\.+/g, '.')
+    .replace(/^\.+|\.+$/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/-+/g, '-')
+    .trim()
+    .slice(0, 80)
+    .replace(/^[-.\s]+|[-.\s]+$/g, '');
+  return cleaned || fallback;
+}
+

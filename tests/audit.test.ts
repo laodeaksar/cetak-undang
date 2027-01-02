@@ -2,19 +2,31 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
+import {
+  buildIcs,
+  isValidPublishedSnapshot,
+  sanitizeSnapshotForPublish,
+  validateRsvp,
+  validateWish,
+  type PublishedSnapshot,
+} from '@/domain/digital';
+import { defaultEventData } from '@/domain/eventData';
 import { defaultLabelSettings } from '@/domain/label';
 import type { Guest, PageElement } from '@/domain/project';
 import {
   formatDateTimeSafe,
   hasDangerousKeys,
+  isSafeRasterImageMime,
   isSafeStorageId,
   safeHexColor,
   safeHttpUrl,
   safeMediaUrl,
   safePositiveMm,
+  sanitizeDownloadFilename,
 } from '@/domain/safety';
 import { generateInvitationPdf, type ExportPageData } from '@/export/pdf';
 import { normalizeTextForPdf } from '@/export/textSanitize';
+import { publicInvitationQueryOptions } from '@/features/digital/publicInvitationQueries';
 import { labelsPerSheet, paginateLabels, sheetCount } from '@/label/geometry';
 import {
   MAX_IMPORT_BYTES,
@@ -22,7 +34,11 @@ import {
   validateImportFileSize,
 } from '@/label/importGuests';
 import { generateLabelPdf } from '@/label/pdf';
-import { parseBackup } from '@/storage/backup';
+import {
+  MAX_BACKUP_BYTES,
+  parseBackup,
+  validateBackupFileSize,
+} from '@/storage/backup';
 
 function sampleFontBytes(): Map<string, Uint8Array> {
   return new Map([
@@ -265,3 +281,105 @@ describe('ketahanan geometri label, PDF teks WhatsApp/emoji, dan batas impor Exc
     await expect(parseExcelTable(oversized)).rejects.toThrow('maksimal 5 MB');
   });
 });
+
+describe('penguatan keamanan lanjutan', () => {
+  it('membersihkan nama file unduhan dan menolak gambar SVG', () => {
+    expect(sanitizeDownloadFilename('../../rahasia/andi:sari', 'tamu')).toBe('rahasia-andi-sari');
+    expect(sanitizeDownloadFilename('a\r\nb\x00c', 'tamu')).toBe('a-b-c');
+    expect(sanitizeDownloadFilename('///', 'undangan')).toBe('undangan');
+    expect(sanitizeDownloadFilename('x'.repeat(150), 'tamu').length).toBeLessThanOrEqual(80);
+
+    expect(isSafeRasterImageMime('image/jpeg')).toBe(true);
+    expect(isSafeRasterImageMime('image/png')).toBe(true);
+    expect(isSafeRasterImageMime('image/webp')).toBe(true);
+    expect(isSafeRasterImageMime('image/svg+xml')).toBe(false);
+    expect(isSafeRasterImageMime('text/html')).toBe(false);
+    expect(isSafeRasterImageMime('')).toBe(false);
+  });
+
+  it('menolak file cadangan JSON di atas batas 50 MB', () => {
+    expect(() => validateBackupFileSize(MAX_BACKUP_BYTES)).not.toThrow();
+    expect(() => validateBackupFileSize(MAX_BACKUP_BYTES + 1)).toThrow('maksimal 50 MB');
+  });
+
+  it('mencegah injeksi baris baru di UID file .ics dan memblokir tautan pendek spam', () => {
+    const ics = buildIcs({
+      slug: 'andi\r\nSUMMARY:Acara Palsu',
+      title: 'Pernikahan Andi & Sari',
+      start: new Date('2027-02-14T03:00:00.000Z'),
+      location: 'Gedung',
+      description: 'Selamat datang',
+      now: new Date('2027-01-01T00:00:00.000Z'),
+    });
+    expect(ics).not.toContain('\r\nSUMMARY:Acara Palsu');
+    expect(ics).toContain('UID:andi--SUMMARY-Acara-Palsu@cetakundang');
+
+    expect(validateWish('Budi', 'cek bit.ly/hadiah')).toContain('Tautan tidak boleh');
+    expect(validateWish('Budi', 'hubungi wa.me/628123')).toContain('Tautan tidak boleh');
+    expect(
+      validateRsvp({ name: 'Budi', attendance: 'hadir', guestCount: 1, message: 'join t.me/grup' }),
+    ).toContain('Tautan tidak boleh');
+  });
+
+  it('menghapus projectId dan memvalidasi struktur snapshot publik', () => {
+    const validSnapshot: PublishedSnapshot = {
+      version: 1,
+      projectId: 'rahasia-id-proyek',
+      slug: 'andi-sari',
+      projectName: 'Pernikahan Andi & Sari',
+      eventType: 'pernikahan',
+      paper: { presetId: '12x18', label: '12x18', widthMm: 120, heightMm: 180 },
+      theme: { primaryColor: '#7c4a2d', fontFamily: 'serif' },
+      eventData: defaultEventData('pernikahan'),
+      pages: [{ id: 'p1', order: 1, name: 'Sampul', backgroundColor: '#ffffff', elements: [] }],
+      assetUrls: {},
+      sections: { gallery: false, envelope: false, music: false, rsvp: true, wishes: true },
+      galleryImages: [],
+      envelopeAccounts: [],
+      qrisImageUrl: null,
+      music: null,
+      publishedAt: '2027-01-01T00:00:00.000Z',
+    };
+    const sanitized = sanitizeSnapshotForPublish(validSnapshot);
+    expect(sanitized.projectId).toBe('');
+    expect(isValidPublishedSnapshot(sanitized)).toBe(true);
+    expect(isValidPublishedSnapshot({ ...sanitized, version: 2 })).toBe(false);
+    expect(isValidPublishedSnapshot({ ...sanitized, pages: 'rusak' })).toBe(false);
+    const polluted = JSON.parse(
+      JSON.stringify(sanitized).replace('"assetUrls":{}', '"assetUrls":{"__proto__":{}}'),
+    ) as unknown;
+    expect(isValidPublishedSnapshot(polluted)).toBe(false);
+  });
+
+  it('menolak slug tidak valid pada query undangan publik dan memverifikasi penguatan berkas konfigurasi', async () => {
+    const opts = publicInvitationQueryOptions('../../admin', {
+      VITE_SUPABASE_URL: 'https://contoh.supabase.co',
+      VITE_SUPABASE_ANON_KEY: 'anon',
+    });
+    await expect(
+      opts.queryFn!({ queryKey: opts.queryKey, meta: undefined, signal: new AbortController().signal } as never),
+    ).resolves.toBeNull();
+
+    const serverSource = readFileSync(path.join(process.cwd(), 'src/server.ts'), 'utf8');
+    expect(serverSource).toContain('Strict-Transport-Security');
+    expect(serverSource).toContain('Cross-Origin-Opener-Policy');
+    expect(serverSource).not.toContain('X-Frame-Options');
+
+    const digitalSettingsSource = readFileSync(
+      path.join(process.cwd(), 'src/features/digital/DigitalSettingsPage.tsx'),
+      'utf8',
+    );
+    expect(digitalSettingsSource).toContain('safeMediaUrl(asset.dataUrl');
+    expect(digitalSettingsSource).toContain('window.location.origin}${window.location.pathname}');
+
+    const migrationSql = readFileSync(
+      path.join(process.cwd(), 'supabase/migrations/20270103000000_penguatan_keamanan_lanjutan.sql'),
+      'utf8',
+    );
+    expect(migrationSql).toContain('set search_path = public');
+    expect(migrationSql).toContain('pg_advisory_xact_lock');
+    expect(migrationSql).toContain('published_invitations_reserved_slug_check');
+    expect(migrationSql).toContain("name !~ '\\.\\.'");
+  });
+});
+

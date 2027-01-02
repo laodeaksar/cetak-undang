@@ -1,5 +1,4 @@
 import * as stylex from '@stylexjs/stylex';
-import { componentStyles } from '@/styles/components';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import type { Guest } from '@/domain/project';
@@ -36,6 +35,7 @@ import {
   Badge,
   Button,
   Card,
+  CheckboxField,
   EmptyState,
   HeaderPage,
   LinkButton,
@@ -141,7 +141,7 @@ export function GuestsPage({ projectId }: { projectId: string }) {
   return (
     <main {...stylex.props(styles.page)}>
       {!mounted || project === undefined || guests === undefined ? (
-        <p>Memuat daftar tamu…</p>
+        <p {...stylex.props(styles.loadingText)}>Memuat daftar tamu…</p>
       ) : project === null ? (
         <>
           <HeaderPage
@@ -268,17 +268,13 @@ export function GuestsPage({ projectId }: { projectId: string }) {
                         {guest.address || 'di Tempat'}
                       </div>
                     </div>
-                    <label {...stylex.props(labelStyles.checkboxRow)}>
-                      <input
-                        type="checkbox"
-                        {...stylex.props(componentStyles.checkbox)}
-                        checked={guest.printed}
-                        onChange={(event) =>
-                          void setGuestPrinted(db, guest.id, event.target.checked)
-                        }
-                      />
-                      Dicetak
-                    </label>
+                    <CheckboxField
+                      label="Dicetak"
+                      checked={guest.printed}
+                      onChange={(checked) =>
+                        void setGuestPrinted(db, guest.id, checked)
+                      }
+                    />
                     <Button size="sm"
                       onClick={() => {
                         setEditing(guest);

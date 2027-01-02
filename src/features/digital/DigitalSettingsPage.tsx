@@ -17,7 +17,7 @@ import {
 } from '@/domain/digital';
 import { normalizeEventData } from '@/domain/eventData';
 import type { Guest, Project, ProjectAsset } from '@/domain/project';
-import { formatDateTimeSafe } from '@/domain/safety';
+import { formatDateTimeSafe, safeMediaUrl } from '@/domain/safety';
 import { readMusicFile, resizeImageFile } from '@/features/digital/upload';
 import {
   SUPABASE_NOT_CONFIGURED_MESSAGE,
@@ -313,16 +313,23 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
   if (!mounted || project === undefined) {
     return (
       <main {...stylex.props(styles.page)}>
-        <p>Memuat undangan digital…</p>
+        <p {...stylex.props(styles.loadingText)}>Memuat undangan digital…</p>
       </main>
     );
   }
   if (project === null) {
     return (
       <main {...stylex.props(styles.page)}>
-        <p>
-          <BackLink to="/" >← Kembali ke daftar proyek</BackLink>
-        </p>
+        <HeaderPage
+          title="Digital"
+          description="Atur galeri, amplop digital, musik, RSVP, ucapan, dan tautan undangan."
+          back={
+            <BackLink to="/" aria-label="Kembali ke daftar proyek">
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>Daftar Proyek</span>
+            </BackLink>
+          }
+        />
         <EmptyState title="Proyek tidak ditemukan" />
       </main>
     );
@@ -417,10 +424,11 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
           <div {...stylex.props(digitalStyles.thumbGrid)}>
             {settings.galleryAssetIds.map((id) => {
               const asset = assetById.get(id);
-              if (!asset) return null;
+              const safeUrl = asset ? safeMediaUrl(asset.dataUrl, 'image') : null;
+              if (!asset || !safeUrl) return null;
               return (
                 <div key={id} {...stylex.props(digitalStyles.thumbCard)}>
-                  <img src={asset.dataUrl} alt={asset.originalFileName} {...stylex.props(digitalStyles.thumbImage)} />
+                  <img src={safeUrl} alt={asset.originalFileName} {...stylex.props(digitalStyles.thumbImage)} />
                   <span {...stylex.props(styles.meta)}>{asset.originalFileName}</span>
                   <Button variant="danger" size="sm"
                     
@@ -516,9 +524,13 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
           disabled={busy === 'qris'}
           onFiles={(files) => void handleQrisFile(files?.[0])}
         />
-        {qrisAsset ? (
+        {qrisAsset && safeMediaUrl(qrisAsset.dataUrl, 'image') ? (
           <>
-            <img src={qrisAsset.dataUrl} alt="Gambar QRIS tersimpan" {...stylex.props(digitalStyles.qrisImage)} />
+            <img
+              src={safeMediaUrl(qrisAsset.dataUrl, 'image')!}
+              alt="Gambar QRIS tersimpan"
+              {...stylex.props(digitalStyles.qrisImage)}
+            />
             <div {...stylex.props(styles.toolbar)}>
               <Button variant="danger" size="sm"
                 
@@ -550,10 +562,14 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
           disabled={busy === 'musik'}
           onFiles={(files) => void handleMusicFile(files?.[0])}
         />
-        {musicAsset ? (
+        {musicAsset && safeMediaUrl(musicAsset.dataUrl, 'audio') ? (
           <>
             <p {...stylex.props(styles.meta)}>{musicAsset.originalFileName}</p>
-            <audio controls src={musicAsset.dataUrl} {...stylex.props(digitalStyles.audioPlayer)} />
+            <audio
+              controls
+              src={safeMediaUrl(musicAsset.dataUrl, 'audio')!}
+              {...stylex.props(digitalStyles.audioPlayer)}
+            />
             <TextField label="Judul musik (boleh kosong)"
                 
                 value={settings.musicTitle}
@@ -744,7 +760,11 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
                 onClick={() =>
                   void runBusy('tautan-email', async () => {
                     setMessage(
-                      await signInPublisherWithEmailLink(config, email, window.location.href),
+                      await signInPublisherWithEmailLink(
+                        config,
+                        email,
+                        `${window.location.origin}${window.location.pathname}`,
+                      ),
                     );
                   })
                 }

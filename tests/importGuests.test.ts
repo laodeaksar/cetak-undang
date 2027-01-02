@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+import writeXlsxFile from 'write-excel-file/universal';
 import { describe, expect, it } from 'vitest';
 import {
   findDuplicateNames,
@@ -41,15 +41,12 @@ describe('impor tamu', () => {
   });
 
   it('Excel .xlsx terbaca dan terpetakan', async () => {
-    const sheet = XLSX.utils.aoa_to_sheet([
-      ['Nama', 'Alamat'],
-      ['Bapak Andi Saputra', 'Jalan Melati 12'],
-      ['Ibu Sari Wulandari', ''],
-      ['', 'Baris tanpa nama dibuang'],
-    ]);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, sheet, 'Tamu');
-    const data = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+    const data = await writeXlsxFile([
+      [{ value: 'Nama' }, { value: 'Alamat' }],
+      [{ value: 'Bapak Andi Saputra' }, { value: 'Jalan Melati 12' }],
+      [{ value: 'Ibu Sari Wulandari' }, { value: '' }],
+      [{ value: '' }, { value: 'Baris tanpa nama dibuang' }],
+    ]).toArrayBuffer();
 
     const table = await parseExcelTable(data);
     const guests = guestsFromTable(table, guessColumnMapping(table.headers));
