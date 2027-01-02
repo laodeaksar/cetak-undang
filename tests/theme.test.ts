@@ -117,4 +117,40 @@ describe('pengelolaan tema Terang / Gelap / Sistem', () => {
       ).toContain(`${cssVar}:`);
     }
   });
+
+  it('palet dan font PAQ Logistics terpasang di :root, mode gelap, serta undangan tamu [data-invitation-theme=paq]', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const globalCss = readFileSync(path.join(rootDir, 'src/styles/global.css'), 'utf8');
+
+    const paqLightBlock = globalCss.match(/:root\s*\{([\s\S]*?)\}/)?.[1] ?? '';
+    expect(paqLightBlock).toContain("'Wix Madefor Display'");
+    expect(paqLightBlock).toContain("'Instrument Sans'");
+    expect(paqLightBlock).toContain("'Source Code Pro'");
+    expect(paqLightBlock).toContain('--cu-bg: #ffffff;');
+    expect(paqLightBlock).toContain('--cu-surface: #f4f6fa;');
+    expect(paqLightBlock).toContain('--cu-text: #111111;');
+    expect(paqLightBlock).toContain('--cu-accent: #111111;');
+    expect(paqLightBlock).toContain('--cu-accent-text: #ffffff;');
+    expect(paqLightBlock).toContain('--cu-secondary: #0052e1;');
+    expect(paqLightBlock).toContain('--cu-danger: #b12b2f;');
+    expect(paqLightBlock).toContain('--cu-success-text: #003914;');
+
+    const paqSystemDarkBlock =
+      globalCss.match(/@media \(prefers-color-scheme: dark\)\s*\{\s*html:not\(\[data-theme='light'\]\)\s*\{([\s\S]*?)\}\s*\}/)?.[1] ??
+      '';
+    const paqForcedDarkBlock = globalCss.match(/html\[data-theme='dark'\]\s*\{([\s\S]*?)\}/)?.[1] ?? '';
+
+    for (const darkBlock of [paqSystemDarkBlock, paqForcedDarkBlock]) {
+      expect(darkBlock).toContain('--cu-bg: #0b0d12;');
+      expect(darkBlock).toContain('--cu-surface: #151922;');
+      expect(darkBlock).toContain('--cu-text: #f4f6fa;');
+      expect(darkBlock).toContain('--cu-accent: #f4f6fa;');
+      expect(darkBlock).toContain('--cu-accent-text: #111111;');
+      expect(darkBlock).toContain('--cu-secondary: #7999ff;');
+      expect(darkBlock).toContain('--cu-danger: #ee7d77;');
+    }
+
+    expect(globalCss).toContain("[data-invitation-theme='paq']");
+    expect(globalCss).not.toMatch(/\bembun\b/);
+  });
 });

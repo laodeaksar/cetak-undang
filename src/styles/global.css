@@ -3,43 +3,44 @@
   box-sizing: border-box;
 }
 
-/* Sistem tema Terang / Gelap / Ikuti Sistem — Cetak Undang Studio. */
+/* Sistem desain PAQ Logistics — Terang / Gelap / Ikuti Sistem. */
 :root {
   color-scheme: light dark;
-  --font-cu-headline: 'Fraunces', Georgia, serif;
-  --font-cu-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-cu-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --cu-bg: #f6f3ee;
-  --cu-surface: #fcf9f4;
+  --font-cu-headline: 'Wix Madefor Display', 'Instrument Sans', system-ui, sans-serif;
+  --font-cu-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-cu-mono: 'Source Code Pro', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --cu-bg: #ffffff;
+  --cu-surface: #f4f6fa;
   --cu-surface-lowest: #ffffff;
-  --cu-surface-subtle: #f0ede9;
-  --cu-surface-high: #ebe8e3;
-  --cu-surface-highest: #e5e2dd;
-  --cu-surface-glass: rgba(252, 249, 244, 0.92);
-  --cu-text: #1c1c19;
-  --cu-muted: #55423d;
-  --cu-border: #dcc1b9;
-  --cu-outline: #88726c;
-  --cu-accent: #7f3015;
-  --cu-accent-hover: #9e472a;
-  --cu-accent-soft: #f9dcd4;
+  --cu-surface-subtle: #f7f8fb;
+  --cu-surface-high: #e9edf5;
+  --cu-surface-highest: #dce2ee;
+  --cu-surface-glass: rgba(255, 255, 255, 0.92);
+  --cu-text: #111111;
+  --cu-muted: #5c6470;
+  --cu-border: #e4e8f0;
+  --cu-outline: #717986;
+  --cu-accent: #111111;
+  --cu-accent-hover: #262c3b;
+  --cu-accent-soft: #e9edf5;
   --cu-accent-text: #ffffff;
-  --cu-gold: #c88a3b;
-  --cu-secondary: #815344;
-  --cu-danger: #ba1a1a;
-  --cu-danger-bg: #ffdad6;
-  --cu-danger-border: #e09f99;
-  --cu-danger-text: #93000a;
-  --cu-warning-bg: #fff1dc;
-  --cu-warning-border: #e3be84;
-  --cu-warning-text: #694000;
-  --cu-success-bg: #e7f0ea;
-  --cu-success-border: #9fc0ab;
-  --cu-success-text: #2d5a3c;
-  --cu-info-bg: #f0ede9;
-  --cu-info-border: #dcc1b9;
-  --cu-info-text: #55423d;
-  --cu-backdrop: rgba(28, 28, 25, 0.45);
+  --cu-gold: #486272;
+  --cu-secondary: #0052e1;
+  --cu-danger: #b12b2f;
+  --cu-danger-bg: #ffdad7;
+  --cu-danger-border: #ee7d77;
+  --cu-danger-text: #410005;
+  --cu-warning-bg: #ffdad7;
+  --cu-warning-border: #e09f99;
+  --cu-warning-text: #410005;
+  --cu-success-bg: #dcfce7;
+  --cu-success-border: #86efac;
+  --cu-success-text: #003914;
+  --cu-info-bg: #dbe1ff;
+  --cu-info-border: #b3c4ff;
+  --cu-info-text: #0046c4;
+  --cu-backdrop: rgba(17, 17, 17, 0.45);
+  --paq-shadow: 0 10px 30px rgba(17, 17, 17, 0.08);
 }
 
 html[data-theme='light'] {
@@ -48,73 +49,125 @@ html[data-theme='light'] {
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme='light']) {
-    --cu-bg: #131411;
-    --cu-surface: #1c1c19;
-    --cu-surface-lowest: #0e0e0c;
-    --cu-surface-subtle: #20201d;
-    --cu-surface-high: #2a2a27;
-    --cu-surface-highest: #353532;
-    --cu-surface-glass: rgba(28, 28, 25, 0.92);
-    --cu-text: #e5e2dd;
-    --cu-muted: #dcc1b9;
-    --cu-border: #55423d;
-    --cu-outline: #a38c85;
-    --cu-accent: #ffb59e;
-    --cu-accent-hover: #ffc5b3;
-    --cu-accent-soft: #693e30;
-    --cu-accent-text: #5d1800;
-    --cu-gold: #feb965;
-    --cu-secondary: #f5b9a6;
-    --cu-danger: #ffb4ab;
-    --cu-danger-bg: #4b1210;
-    --cu-danger-border: #8a2c24;
-    --cu-danger-text: #ffdad6;
-    --cu-warning-bg: #3b260b;
-    --cu-warning-border: #78501c;
-    --cu-warning-text: #ffd5a9;
-    --cu-success-bg: #1c3124;
-    --cu-success-border: #385e45;
-    --cu-success-text: #a9d9b6;
-    --cu-info-bg: #20201d;
-    --cu-info-border: #55423d;
-    --cu-info-text: #dcc1b9;
-    --cu-backdrop: rgba(14, 14, 12, 0.72);
+    --cu-bg: #0b0d12;
+    --cu-surface: #151922;
+    --cu-surface-lowest: #07090d;
+    --cu-surface-subtle: #11141c;
+    --cu-surface-high: #1d222e;
+    --cu-surface-highest: #262c3b;
+    --cu-surface-glass: rgba(11, 13, 18, 0.92);
+    --cu-text: #f4f6fa;
+    --cu-muted: #9ba3b2;
+    --cu-border: #282f3d;
+    --cu-outline: #6c7484;
+    --cu-accent: #f4f6fa;
+    --cu-accent-hover: #dce2ee;
+    --cu-accent-soft: #1e222a;
+    --cu-accent-text: #111111;
+    --cu-gold: #afcadc;
+    --cu-secondary: #7999ff;
+    --cu-danger: #ee7d77;
+    --cu-danger-bg: #7f2927;
+    --cu-danger-border: #b54b48;
+    --cu-danger-text: #ffdad7;
+    --cu-warning-bg: #8f0e1a;
+    --cu-warning-border: #b12b2f;
+    --cu-warning-text: #ffdad7;
+    --cu-success-bg: #005320;
+    --cu-success-border: #006e2d;
+    --cu-success-text: #c5ffc8;
+    --cu-info-bg: #003293;
+    --cu-info-border: #2d5be3;
+    --cu-info-text: #dbe1ff;
+    --cu-backdrop: rgba(7, 9, 13, 0.72);
+    --paq-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
   }
 }
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --cu-bg: #131411;
-  --cu-surface: #1c1c19;
-  --cu-surface-lowest: #0e0e0c;
-  --cu-surface-subtle: #20201d;
-  --cu-surface-high: #2a2a27;
-  --cu-surface-highest: #353532;
-  --cu-surface-glass: rgba(28, 28, 25, 0.92);
-  --cu-text: #e5e2dd;
-  --cu-muted: #dcc1b9;
-  --cu-border: #55423d;
-  --cu-outline: #a38c85;
-  --cu-accent: #ffb59e;
-  --cu-accent-hover: #ffc5b3;
-  --cu-accent-soft: #693e30;
-  --cu-accent-text: #5d1800;
-  --cu-gold: #feb965;
-  --cu-secondary: #f5b9a6;
-  --cu-danger: #ffb4ab;
-  --cu-danger-bg: #4b1210;
-  --cu-danger-border: #8a2c24;
-  --cu-danger-text: #ffdad6;
-  --cu-warning-bg: #3b260b;
-  --cu-warning-border: #78501c;
-  --cu-warning-text: #ffd5a9;
-  --cu-success-bg: #1c3124;
-  --cu-success-border: #385e45;
-  --cu-success-text: #a9d9b6;
-  --cu-info-bg: #20201d;
-  --cu-info-border: #55423d;
-  --cu-info-text: #dcc1b9;
-  --cu-backdrop: rgba(14, 14, 12, 0.72);
+  --cu-bg: #0b0d12;
+  --cu-surface: #151922;
+  --cu-surface-lowest: #07090d;
+  --cu-surface-subtle: #11141c;
+  --cu-surface-high: #1d222e;
+  --cu-surface-highest: #262c3b;
+  --cu-surface-glass: rgba(11, 13, 18, 0.92);
+  --cu-text: #f4f6fa;
+  --cu-muted: #9ba3b2;
+  --cu-border: #282f3d;
+  --cu-outline: #6c7484;
+  --cu-accent: #f4f6fa;
+  --cu-accent-hover: #dce2ee;
+  --cu-accent-soft: #1e222a;
+  --cu-accent-text: #111111;
+  --cu-gold: #afcadc;
+  --cu-secondary: #7999ff;
+  --cu-danger: #ee7d77;
+  --cu-danger-bg: #7f2927;
+  --cu-danger-border: #b54b48;
+  --cu-danger-text: #ffdad7;
+  --cu-warning-bg: #8f0e1a;
+  --cu-warning-border: #b12b2f;
+  --cu-warning-text: #ffdad7;
+  --cu-success-bg: #005320;
+  --cu-success-border: #006e2d;
+  --cu-success-text: #c5ffc8;
+  --cu-info-bg: #003293;
+  --cu-info-border: #2d5be3;
+  --cu-info-text: #dbe1ff;
+  --cu-backdrop: rgba(7, 9, 13, 0.72);
+  --paq-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+}
+
+/* Penyesuaian tampilan undangan digital tamu [data-invitation-theme='paq']. */
+[data-invitation-theme='paq'] input:not([type='radio']):not([type='checkbox']),
+[data-invitation-theme='paq'] textarea,
+[data-invitation-theme='paq'] select {
+  border-radius: 12px;
+  transition:
+    border-color 100ms ease-out,
+    box-shadow 100ms ease-out,
+    background-color 100ms ease-out;
+}
+
+[data-invitation-theme='paq'] input[type='radio'] {
+  accent-color: var(--cu-accent);
+}
+
+[data-invitation-theme='paq'] button,
+[data-invitation-theme='paq'] a[href] {
+  border-radius: 9999px;
+  transition:
+    background-color 100ms ease-out,
+    border-color 100ms ease-out,
+    transform 100ms ease-out,
+    box-shadow 100ms ease-out;
+}
+
+[data-invitation-theme='paq'] [data-paq-badge='true'] span {
+  border-radius: 9999px;
+  padding-inline: 12px;
+  padding-block: 4px;
+}
+
+[data-invitation-theme='paq'] [role='alert'] {
+  border-radius: 16px;
+}
+
+@keyframes paqReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-invitation-theme='paq'] [data-paq-reveal='true'] {
+  animation: paqReveal 240ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 /* Bekukan transisi sementara saat mengganti tema agar seluruh layar berubah serentak tanpa kedip. */
@@ -195,13 +248,13 @@ html[data-theme-switching='true'] *::after {
     --cu-bg: #ffffff;
     --cu-surface: #ffffff;
     --cu-surface-lowest: #ffffff;
-    --cu-surface-subtle: #f0ede9;
+    --cu-surface-subtle: #f4f6fa;
     --cu-surface-glass: #ffffff;
-    --cu-text: #1c1c19;
-    --cu-muted: #55423d;
-    --cu-border: #dcc1b9;
+    --cu-text: #111111;
+    --cu-muted: #5c6470;
+    --cu-border: #e4e8f0;
     background: #ffffff !important;
-    color: #1c1c19 !important;
+    color: #111111 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }

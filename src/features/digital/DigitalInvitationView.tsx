@@ -15,14 +15,12 @@ import {
 import { eventTypeLabel } from '@/domain/project';
 import {
   formatDateTimeSafe,
-  safeHexColor,
   safeHttpUrl,
   safeMediaUrl,
   sanitizeDownloadFilename,
 } from '@/domain/safety';
 import type { ElementProps } from '@/domain/template';
 import { PagePreview } from '@/features/templates/PagePreview';
-import { styles } from '@/styles/shared';
 import { digitalStyles } from '@/styles/digital';
 import { templateStyles } from '@/styles/templates';
 import { Music, Pause } from 'lucide-react';
@@ -141,7 +139,6 @@ export function DigitalInvitationView({
       (snapshot.envelopeAccounts.length > 0 || Boolean(safeQrisUrl)),
     music: baseSections.music && Boolean(safeMusicUrl),
   };
-  const themeColor = safeHexColor(snapshot.theme.primaryColor, '#7f3015');
   const mainDateTime = summary.mainSession
     ? eventDateTime(summary.mainSession.date, summary.mainSession.time, summary.timeZone)
     : null;
@@ -156,7 +153,7 @@ export function DigitalInvitationView({
   }, [snapshot.assetUrls]);
 
   useEffect(() => {
-    const update = () => setPageWidth(Math.max(240, Math.min(448, window.innerWidth - 72)));
+    const update = () => setPageWidth(Math.max(220, Math.min(380, window.innerWidth - 88)));
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
@@ -227,62 +224,236 @@ export function DigitalInvitationView({
   }
 
   const firstPage = snapshot.pages[0];
+  const hasBothForms = sections.rsvp && sections.wishes;
+
+  const rsvpSection = sections.rsvp ? (
+    <section
+      {...stylex.props(
+        digitalStyles.section,
+        !hasBothForms && digitalStyles.sectionNarrow,
+      )}
+      aria-label="Konfirmasi kehadiran"
+    >
+      <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
+      <h2 {...stylex.props(digitalStyles.sectionTitle)}>Konfirmasi kehadiran</h2>
+      {mode === 'lokal' ? (
+        <p data-paq-badge="true">
+          <Badge variant="warning">Contoh pratinjau lokal — belum terkirim</Badge>
+        </p>
+      ) : null}
+      <form
+        {...stylex.props(digitalStyles.form)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void runForm(
+            'rsvp',
+            () =>
+              onSubmitRsvp({
+                name: rsvpName,
+                attendance,
+                guestCount,
+                message: rsvpMessage,
+              }),
+            mode === 'lokal'
+              ? 'Contoh konfirmasi tersimpan di perangkat ini (belum terkirim).'
+              : 'Terima kasih, konfirmasi kehadiran Anda sudah kami terima.',
+          );
+        }}
+      >
+        <TextField
+          compact
+          label="Nama"
+          value={rsvpName}
+          onChange={(event) => setRsvpName(event.target.value)}
+          required
+          maxLength={80}
+        />
+        <div {...stylex.props(digitalStyles.radioRow)} role="radiogroup" aria-label="Kehadiran">
+          {(
+            [
+              ['hadir', 'Hadir'],
+              ['ragu', 'Masih ragu'],
+              ['tidak', 'Tidak hadir'],
+            ] as [Attendance, string][]
+          ).map(([value, label]) => (
+            <label
+              key={value}
+              {...stylex.props(
+                digitalStyles.radioLabel,
+                attendance === value && digitalStyles.radioLabelActive,
+              )}
+            >
+              <input
+                type="radio"
+                name="kehadiran"
+                value={value}
+                checked={attendance === value}
+                onChange={() => setAttendance(value)}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+        {attendance !== 'tidak' ? (
+          <TextField
+            compact
+            label="Jumlah orang yang datang"
+            type="number"
+            min={1}
+            max={10}
+            value={guestCount}
+            onChange={(event) => setGuestCount(Number(event.target.value))}
+            required
+          />
+        ) : null}
+        <TextAreaField
+          compact
+          label="Pesan (boleh kosong)"
+          rows={3}
+          value={rsvpMessage}
+          onChange={(event) => setRsvpMessage(event.target.value)}
+          maxLength={500}
+        />
+        <Button variant="primary" type="submit" disabled={busy === 'rsvp'}>
+          {busy === 'rsvp' ? 'Mengirim…' : 'Kirim konfirmasi'}
+        </Button>
+      </form>
+    </section>
+  ) : null;
+
+  const wishesSection = sections.wishes ? (
+    <section
+      {...stylex.props(
+        digitalStyles.section,
+        !hasBothForms && digitalStyles.sectionNarrow,
+      )}
+      aria-label="Ucapan dan doa"
+    >
+      <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
+      <h2 {...stylex.props(digitalStyles.sectionTitle)}>Ucapan &amp; doa</h2>
+      {mode === 'lokal' ? (
+        <p data-paq-badge="true">
+          <Badge variant="warning">Contoh pratinjau lokal — belum terkirim</Badge>
+        </p>
+      ) : null}
+      <form
+        {...stylex.props(digitalStyles.form)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void runForm(
+            'ucapan',
+            async () => {
+              await onSubmitWish({ name: wishName, message: wishMessage });
+              setWishMessage('');
+            },
+            mode === 'lokal'
+              ? 'Contoh ucapan tersimpan di perangkat ini (belum terkirim).'
+              : 'Terima kasih, doa dan ucapan Anda sudah terkirim.',
+          );
+        }}
+      >
+        <TextField
+          compact
+          label="Nama"
+          value={wishName}
+          onChange={(event) => setWishName(event.target.value)}
+          required
+          maxLength={80}
+        />
+        <TextAreaField
+          compact
+          label="Ucapan & doa"
+          rows={3}
+          value={wishMessage}
+          onChange={(event) => setWishMessage(event.target.value)}
+          required
+          maxLength={500}
+        />
+        <Button variant="primary" type="submit" disabled={busy === 'ucapan'}>
+          {busy === 'ucapan' ? 'Mengirim…' : 'Kirim ucapan'}
+        </Button>
+      </form>
+      {wishes.length > 0 ? (
+        <div {...stylex.props(digitalStyles.wishList)}>
+          {wishes.map((wish) => (
+            <article key={wish.id} {...stylex.props(digitalStyles.wishCard)}>
+              <p {...stylex.props(digitalStyles.wishName)}>{wish.name}</p>
+              <p {...stylex.props(digitalStyles.wishMeta)}>
+                {wish.attendance ? `${attendanceLabel(wish.attendance)} · ` : ''}
+                {formatDateTimeSafe(wish.createdAt)}
+                {wish.localOnly ? ' · contoh lokal' : ''}
+              </p>
+              <p {...stylex.props(digitalStyles.wishMessage)}>{wish.message}</p>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p {...stylex.props(digitalStyles.helperMeta)}>
+          Belum ada ucapan. Jadilah yang pertama memberi doa.
+        </p>
+      )}
+    </section>
+  ) : null;
 
   return (
-    <div {...stylex.props(digitalStyles.guestPage)}>
+    <div data-invitation-theme="paq" {...stylex.props(digitalStyles.guestPage)}>
       <div {...stylex.props(digitalStyles.guestColumn)}>
         <section {...stylex.props(digitalStyles.cover)} aria-label="Sampul undangan">
-          <p {...stylex.props(digitalStyles.coverKicker)} style={{ color: themeColor }}>
-            Undangan {eventTypeLabel(snapshot.eventType)}
-          </p>
-          {firstPage ? (
-            <PagePreview
-              paperWidthMm={snapshot.paper.widthMm}
-              paperHeightMm={snapshot.paper.heightMm}
-              backgroundColor={firstPage.backgroundColor}
-              elements={firstPage.elements.map((element) => ({
-                ...element,
-                props: element.props as ElementProps,
-              }))}
-              assetsById={assetsById}
-              widthPx={Math.min(240, pageWidth)}
-            />
-          ) : null}
-          <h1 {...stylex.props(digitalStyles.coverNames)} style={{ color: themeColor }}>
-            {summary.headlineNames}
-          </h1>
-          {summary.mainSession?.dateLabel ? (
-            <p {...stylex.props(digitalStyles.coverDate)}>{summary.mainSession.dateLabel}</p>
-          ) : null}
-          <p {...stylex.props(digitalStyles.coverGuestLabel)}>Kepada Yth. Bapak/Ibu/Saudara/i</p>
-          <p {...stylex.props(digitalStyles.coverGuestName)}>{guestName.trim() || 'Tamu Undangan'}</p>
-          <p {...stylex.props(digitalStyles.coverPlace)}>di Tempat</p>
-          {mode === 'lokal' ? (
-            <Badge variant="warning">
-              Pratinjau lokal — belum diterbitkan
-            </Badge>
-          ) : null}
-          {!opened ? (
-            <button
-              type="button"
-              {...stylex.props(digitalStyles.openButton)}
-              style={{ backgroundColor: themeColor }}
-              onClick={handleOpen}
-            >
-              Buka Undangan
-            </button>
-          ) : null}
+          <div {...stylex.props(digitalStyles.coverCard)} data-paq-reveal="true">
+            <p {...stylex.props(digitalStyles.coverKicker)}>
+              Undangan {eventTypeLabel(snapshot.eventType)}
+            </p>
+            {firstPage ? (
+              <PagePreview
+                paperWidthMm={snapshot.paper.widthMm}
+                paperHeightMm={snapshot.paper.heightMm}
+                backgroundColor={firstPage.backgroundColor}
+                elements={firstPage.elements.map((element) => ({
+                  ...element,
+                  props: element.props as ElementProps,
+                }))}
+                assetsById={assetsById}
+                widthPx={Math.min(220, pageWidth)}
+              />
+            ) : null}
+            <h1 {...stylex.props(digitalStyles.coverNames)}>{summary.headlineNames}</h1>
+            {summary.mainSession?.dateLabel ? (
+              <p {...stylex.props(digitalStyles.coverDate)}>{summary.mainSession.dateLabel}</p>
+            ) : null}
+            <div {...stylex.props(digitalStyles.coverGuestBox)}>
+              <p {...stylex.props(digitalStyles.coverGuestLabel)}>
+                Kepada Yth. Bapak/Ibu/Saudara/i
+              </p>
+              <p {...stylex.props(digitalStyles.coverGuestName)}>
+                {guestName.trim() || 'Tamu Undangan'}
+              </p>
+              <p {...stylex.props(digitalStyles.coverPlace)}>di tempat</p>
+            </div>
+            {mode === 'lokal' ? (
+              <div data-paq-badge="true">
+                <Badge variant="warning">Pratinjau lokal — belum diterbitkan</Badge>
+              </div>
+            ) : null}
+            {!opened ? (
+              <button
+                type="button"
+                {...stylex.props(digitalStyles.openButton)}
+                onClick={handleOpen}
+              >
+                Buka undangan
+              </button>
+            ) : null}
+          </div>
         </section>
 
         {opened ? (
-          <div ref={contentRef} {...stylex.props(digitalStyles.designPages)}>
+          <div ref={contentRef} {...stylex.props(digitalStyles.designPages)} data-paq-reveal="true">
             <section {...stylex.props(digitalStyles.section)}>
-              <h2 {...stylex.props(digitalStyles.sectionTitle)} style={{ color: themeColor }}>
-                {summary.title}
-              </h2>
+              <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
+              <h2 {...stylex.props(digitalStyles.sectionTitle)}>{summary.title}</h2>
               <p {...stylex.props(digitalStyles.bodyText)}>{summary.openingText}</p>
               {snapshot.pages.length > 0 ? (
-                <div {...stylex.props(digitalStyles.designPages)}>
+                <div {...stylex.props(digitalStyles.previewStack)}>
                   {snapshot.pages.map((page) => (
                     <figure key={page.id} {...stylex.props(templateStyles.previewFigure)}>
                       <PagePreview
@@ -306,15 +477,14 @@ export function DigitalInvitationView({
             </section>
 
             <section {...stylex.props(digitalStyles.section)} aria-label="Waktu dan tempat acara">
-              <h2 {...stylex.props(digitalStyles.sectionTitle)} style={{ color: themeColor }}>
-                Waktu &amp; Tempat
-              </h2>
+              <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
+              <h2 {...stylex.props(digitalStyles.sectionTitle)}>Waktu &amp; tempat</h2>
               {mainDateTime ? (
                 <>
-                  <p {...stylex.props(styles.meta)}>
+                  <p {...stylex.props(digitalStyles.helperMeta)}>
                     {countdown.finished
-                      ? 'Acara sudah dimulai / telah berlangsung.'
-                      : 'Hitung mundur menuju acara:'}
+                      ? 'Acara sudah dimulai atau telah berlangsung.'
+                      : 'Menuju hari bahagia:'}
                   </p>
                   <div {...stylex.props(digitalStyles.countdownGrid)} aria-label="Hitung mundur acara">
                     {[
@@ -323,11 +493,7 @@ export function DigitalInvitationView({
                       [countdown.minutes, 'Menit'],
                       [countdown.seconds, 'Detik'],
                     ].map(([value, label]) => (
-                      <div
-                        key={label}
-                        {...stylex.props(digitalStyles.countdownBox)}
-                        style={{ backgroundColor: themeColor }}
-                      >
+                      <div key={label} {...stylex.props(digitalStyles.countdownBox)}>
                         <div {...stylex.props(digitalStyles.countdownNumber)}>{value}</div>
                         <div {...stylex.props(digitalStyles.countdownLabel)}>{label}</div>
                       </div>
@@ -335,20 +501,22 @@ export function DigitalInvitationView({
                   </div>
                 </>
               ) : null}
-              {summary.sessions.map((item) => (
-                <div key={item.label} {...stylex.props(digitalStyles.sessionCard)}>
-                  <p {...stylex.props(digitalStyles.sessionLabel)} style={{ color: themeColor }}>
-                    {item.label}
-                  </p>
-                  {item.dateLabel ? (
-                    <p {...stylex.props(digitalStyles.sessionDate)}>{item.dateLabel}</p>
-                  ) : null}
-                  {item.timeLabel ? (
-                    <p {...stylex.props(digitalStyles.sessionMeta)}>{item.timeLabel}</p>
-                  ) : null}
-                  {item.place ? <p {...stylex.props(digitalStyles.sessionMeta)}>{item.place}</p> : null}
-                </div>
-              ))}
+              <div {...stylex.props(digitalStyles.sessionGrid)}>
+                {summary.sessions.map((item) => (
+                  <div key={item.label} {...stylex.props(digitalStyles.sessionCard)}>
+                    <p {...stylex.props(digitalStyles.sessionLabel)}>{item.label}</p>
+                    {item.dateLabel ? (
+                      <p {...stylex.props(digitalStyles.sessionDate)}>{item.dateLabel}</p>
+                    ) : null}
+                    {item.timeLabel ? (
+                      <p {...stylex.props(digitalStyles.sessionMeta)}>{item.timeLabel}</p>
+                    ) : null}
+                    {item.place ? (
+                      <p {...stylex.props(digitalStyles.sessionMeta)}>{item.place}</p>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
               {summary.address ? (
                 <p {...stylex.props(digitalStyles.bodyText)}>{summary.address}</p>
               ) : null}
@@ -358,17 +526,22 @@ export function DigitalInvitationView({
                   alt="Kode QR tautan peta lokasi acara"
                   width={160}
                   height={160}
+                  {...stylex.props(digitalStyles.mapQrImage)}
                 />
               ) : null}
               <div {...stylex.props(digitalStyles.actionRow)}>
                 {safeMapLink ? (
-                  <AnchorButton variant="primary" href={safeMapLink} target="_blank" rel="noopener noreferrer">
-                    Buka Peta
+                  <AnchorButton
+                    variant="primary"
+                    href={safeMapLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Buka peta lokasi
                   </AnchorButton>
                 ) : null}
                 {mainDateTime ? (
                   <Button
-                    
                     onClick={() =>
                       downloadTextFile(
                         `${sanitizeDownloadFilename(snapshot.slug, 'undangan')}.ics`,
@@ -385,7 +558,7 @@ export function DigitalInvitationView({
                       )
                     }
                   >
-                    Simpan Tanggal
+                    Simpan ke kalender
                   </Button>
                 ) : null}
               </div>
@@ -393,9 +566,8 @@ export function DigitalInvitationView({
 
             {sections.gallery ? (
               <section {...stylex.props(digitalStyles.section)} aria-label="Galeri foto">
-                <h2 {...stylex.props(digitalStyles.sectionTitle)} style={{ color: themeColor }}>
-                  Galeri Foto
-                </h2>
+                <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
+                <h2 {...stylex.props(digitalStyles.sectionTitle)}>Galeri foto</h2>
                 <div {...stylex.props(digitalStyles.galleryGrid)}>
                   {safeGalleryImages.map((image) => (
                     <img
@@ -413,215 +585,71 @@ export function DigitalInvitationView({
 
             {sections.envelope ? (
               <section {...stylex.props(digitalStyles.section)} aria-label="Amplop digital">
-                <h2 {...stylex.props(digitalStyles.sectionTitle)} style={{ color: themeColor }}>
-                  Amplop Digital
-                </h2>
+                <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
+                <h2 {...stylex.props(digitalStyles.sectionTitle)}>Amplop digital</h2>
                 <p {...stylex.props(digitalStyles.bodyText)}>
                   Doa restu Anda adalah hadiah terindah. Bila berkenan memberi tanda kasih,
                   dapat melalui:
                 </p>
-                {snapshot.envelopeAccounts.map((account) => (
-                  <div key={account.id} {...stylex.props(digitalStyles.envelopeCard)}>
-                    <p {...stylex.props(digitalStyles.envelopeProvider)}>{account.provider}</p>
-                    <p {...stylex.props(digitalStyles.envelopeNumber)}>{account.accountNumber}</p>
-                    <p {...stylex.props(digitalStyles.envelopeName)}>
-                      a.n. {account.accountName}
-                    </p>
-                    <div {...stylex.props(digitalStyles.actionRow)}>
-                      <Button size="sm"
-                        
-                        onClick={() =>
-                          void copyText(envelopeCopyText(account)).then((ok) =>
-                            setCopiedId(ok ? account.id : ''),
-                          )
-                        }
-                      >
-                        {copiedId === account.id ? 'Nomor Tersalin' : 'Salin Nomor'}
-                      </Button>
+                <div {...stylex.props(digitalStyles.envelopeGrid)}>
+                  {snapshot.envelopeAccounts.map((account) => (
+                    <div key={account.id} {...stylex.props(digitalStyles.envelopeCard)}>
+                      <p {...stylex.props(digitalStyles.envelopeProvider)}>{account.provider}</p>
+                      <p {...stylex.props(digitalStyles.envelopeNumber)}>{account.accountNumber}</p>
+                      <p {...stylex.props(digitalStyles.envelopeName)}>
+                        a.n. {account.accountName}
+                      </p>
+                      <div {...stylex.props(digitalStyles.actionRow)}>
+                        <Button
+                          size="sm"
+                          onClick={() =>
+                            void copyText(envelopeCopyText(account)).then((ok) =>
+                              setCopiedId(ok ? account.id : ''),
+                            )
+                          }
+                        >
+                          {copiedId === account.id ? 'Nomor tersalin' : 'Salin nomor'}
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                ))}
-                {safeQrisUrl ? (
-                  <div {...stylex.props(digitalStyles.envelopeCard)}>
-                    <p {...stylex.props(digitalStyles.envelopeProvider)}>QRIS</p>
-                    <img
-                      src={safeQrisUrl}
-                      alt="Gambar QRIS untuk amplop digital"
-                      loading="lazy"
-                      decoding="async"
-                      {...stylex.props(digitalStyles.qrisImage)}
-                    />
-                  </div>
-                ) : null}
-              </section>
-            ) : null}
-
-            {sections.rsvp ? (
-              <section {...stylex.props(digitalStyles.section)} aria-label="Konfirmasi kehadiran">
-                <h2 {...stylex.props(digitalStyles.sectionTitle)} style={{ color: themeColor }}>
-                  Konfirmasi Kehadiran
-                </h2>
-                {mode === 'lokal' ? (
-                  <p>
-                    <Badge variant="warning">Contoh pratinjau lokal — belum terkirim</Badge>
-                  </p>
-                ) : null}
-                <form
-                  {...stylex.props(digitalStyles.form)}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void runForm(
-                      'rsvp',
-                      () =>
-                        onSubmitRsvp({
-                          name: rsvpName,
-                          attendance,
-                          guestCount,
-                          message: rsvpMessage,
-                        }),
-                      mode === 'lokal'
-                        ? 'Contoh RSVP tersimpan di perangkat ini (belum terkirim).'
-                        : 'Terima kasih, konfirmasi kehadiran Anda sudah terkirim.',
-                    );
-                  }}
-                >
-                  <TextField compact label="Nama"
-                      
-                      value={rsvpName}
-                      onChange={(event) => setRsvpName(event.target.value)}
-                      required
-                      maxLength={80}
-                     />
-                  <div {...stylex.props(digitalStyles.radioRow)} role="radiogroup" aria-label="Kehadiran">
-                    {(
-                      [
-                        ['hadir', 'Hadir'],
-                        ['ragu', 'Masih ragu'],
-                        ['tidak', 'Tidak hadir'],
-                      ] as [Attendance, string][]
-                    ).map(([value, label]) => (
-                      <label key={value} {...stylex.props(digitalStyles.radioLabel)}>
-                        <input
-                          type="radio"
-                          name="kehadiran"
-                          value={value}
-                          checked={attendance === value}
-                          onChange={() => setAttendance(value)}
-                        />
-                        {label}
-                      </label>
-                    ))}
-                  </div>
-                  {attendance !== 'tidak' ? (
-                    <TextField compact label="Jumlah orang yang datang"
-                        
-                        type="number"
-                        min={1}
-                        max={10}
-                        value={guestCount}
-                        onChange={(event) => setGuestCount(Number(event.target.value))}
-                        required
-                       />
+                  ))}
+                  {safeQrisUrl ? (
+                    <div {...stylex.props(digitalStyles.envelopeCard)}>
+                      <p {...stylex.props(digitalStyles.envelopeProvider)}>QRIS</p>
+                      <img
+                        src={safeQrisUrl}
+                        alt="Gambar QRIS untuk amplop digital"
+                        loading="lazy"
+                        decoding="async"
+                        {...stylex.props(digitalStyles.qrisImage)}
+                      />
+                    </div>
                   ) : null}
-                  <TextAreaField compact label="Pesan (boleh kosong)"
-                      
-                      rows={3}
-                      value={rsvpMessage}
-                      onChange={(event) => setRsvpMessage(event.target.value)}
-                      maxLength={500}
-                    ></TextAreaField>
-                  <Button variant="primary"
-                    type="submit"
-                    
-                    disabled={busy === 'rsvp'}
-                  >
-                    {busy === 'rsvp' ? 'Mengirim…' : 'Kirim Konfirmasi'}
-                  </Button>
-                </form>
+                </div>
               </section>
             ) : null}
 
-            {sections.wishes ? (
-              <section {...stylex.props(digitalStyles.section)} aria-label="Ucapan dan doa">
-                <h2 {...stylex.props(digitalStyles.sectionTitle)} style={{ color: themeColor }}>
-                  Ucapan &amp; Doa
-                </h2>
-                {mode === 'lokal' ? (
-                  <p>
-                    <Badge variant="warning">Contoh pratinjau lokal — belum terkirim</Badge>
-                  </p>
-                ) : null}
-                <form
-                  {...stylex.props(digitalStyles.form)}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void runForm(
-                      'ucapan',
-                      async () => {
-                        await onSubmitWish({ name: wishName, message: wishMessage });
-                        setWishMessage('');
-                      },
-                      mode === 'lokal'
-                        ? 'Contoh ucapan tersimpan di perangkat ini (belum terkirim).'
-                        : 'Terima kasih, ucapan Anda sudah terkirim.',
-                    );
-                  }}
-                >
-                  <TextField compact label="Nama"
-                      
-                      value={wishName}
-                      onChange={(event) => setWishName(event.target.value)}
-                      required
-                      maxLength={80}
-                     />
-                  <TextAreaField compact label="Ucapan"
-                      
-                      rows={3}
-                      value={wishMessage}
-                      onChange={(event) => setWishMessage(event.target.value)}
-                      required
-                      maxLength={500}
-                    ></TextAreaField>
-                  <Button variant="primary"
-                    type="submit"
-                    
-                    disabled={busy === 'ucapan'}
-                  >
-                    {busy === 'ucapan' ? 'Mengirim…' : 'Kirim Ucapan'}
-                  </Button>
-                </form>
-                {wishes.length > 0 ? (
-                  <div {...stylex.props(digitalStyles.wishList)}>
-                    {wishes.map((wish) => (
-                      <article key={wish.id} {...stylex.props(digitalStyles.wishCard)}>
-                        <p {...stylex.props(digitalStyles.wishName)}>{wish.name}</p>
-                        <p {...stylex.props(digitalStyles.wishMeta)}>
-                          {wish.attendance ? `${attendanceLabel(wish.attendance)} · ` : ''}
-                          {formatDateTimeSafe(wish.createdAt)}
-                          {wish.localOnly ? ' · contoh lokal' : ''}
-                        </p>
-                        <p {...stylex.props(digitalStyles.wishMessage)}>{wish.message}</p>
-                      </article>
-                    ))}
-                  </div>
-                ) : (
-                  <p {...stylex.props(styles.meta)}>Belum ada ucapan. Jadilah yang pertama.</p>
-                )}
-              </section>
-            ) : null}
+            {hasBothForms ? (
+              <div {...stylex.props(digitalStyles.interactionGrid)}>
+                {rsvpSection}
+                {wishesSection}
+              </div>
+            ) : (
+              <>
+                {rsvpSection}
+                {wishesSection}
+              </>
+            )}
 
-            {formError ? (
-              <Alert variant="error">{formError}</Alert>
-            ) : null}
+            {formError ? <Alert variant="error">{formError}</Alert> : null}
             {formMessage ? (
-              <Alert variant="warning">{formMessage}</Alert>
+              <Alert variant={mode === 'lokal' ? 'warning' : 'success'}>{formMessage}</Alert>
             ) : null}
 
             <section {...stylex.props(digitalStyles.section)}>
+              <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
               <p {...stylex.props(digitalStyles.bodyText)}>{summary.closingText}</p>
-              <p {...stylex.props(digitalStyles.coverNames)} style={{ color: themeColor, fontSize: 40 }}>
-                {summary.headlineNames}
-              </p>
+              <p {...stylex.props(digitalStyles.coverClosingNames)}>{summary.headlineNames}</p>
             </section>
             <p {...stylex.props(digitalStyles.footerNote)}>Dibuat dengan CetakUndang</p>
           </div>
@@ -635,7 +663,6 @@ export function DigitalInvitationView({
             <button
               type="button"
               {...stylex.props(digitalStyles.musicButton)}
-              style={{ backgroundColor: themeColor }}
               onClick={() => void toggleMusic()}
               aria-label={musicPlaying ? 'Bisukan musik' : 'Putar musik'}
               title={snapshot.music.title || 'Musik latar'}

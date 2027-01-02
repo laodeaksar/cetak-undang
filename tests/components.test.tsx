@@ -948,6 +948,19 @@ describe('komponen bersama', () => {
     const layoutTabBlock =
       labelPageSource.match(/activeTab === 'tata-letak'[\s\S]*?activeTab === 'cetak'/)?.[0] ?? '';
     expect(layoutTabBlock).toContain('labelStyles.singlePreviewWrap');
+    expect(layoutTabBlock).toContain('labelStyles.singlePreviewCornerAction');
+    expect(layoutTabBlock).toContain('<Settings size={18}');
+    expect(layoutTabBlock).toContain('aria-pressed={layoutPanelOpen}');
+    expect(layoutTabBlock).toContain('editorStyles.layout');
+    expect(layoutTabBlock).toContain('editorStyles.panel');
+    expect(layoutTabBlock).toContain('Posisi &amp; Jarak');
+    expect(layoutTabBlock).toContain('<X size={18}');
+    expect(layoutTabBlock).toContain('id="layout-vertical-align"');
+    expect(layoutTabBlock).toContain("'Jarak tepi samping'");
+    expect(layoutTabBlock).toContain("'Jarak tepi atas/bawah'");
+    expect(layoutTabBlock).toContain("'Jarak antarbaris'");
+    expect(layoutTabBlock).not.toContain('labelStyles.formGrid');
+    expect(labelPageSource).not.toContain('popoverTarget=');
     expect(layoutTabBlock).toContain('<LabelContent');
     expect(layoutTabBlock).toContain('labelStyles.blockTabsWrap');
     expect(layoutTabBlock).toContain('size="xs"');
@@ -955,10 +968,6 @@ describe('komponen bersama', () => {
     expect(layoutTabBlock.indexOf('labelStyles.blockTabsWrap')).toBeGreaterThan(
       layoutTabBlock.indexOf('labelStyles.singlePreviewWrap'),
     );
-    expect(layoutTabBlock).toContain('id="layout-vertical-align"');
-    expect(layoutTabBlock).toContain("'Jarak tepi samping'");
-    expect(layoutTabBlock).toContain("'Jarak tepi atas/bawah'");
-    expect(layoutTabBlock).toContain("'Jarak antarbaris'");
     expect(layoutTabBlock).toContain('moveBlock(index, -1)');
     expect(layoutTabBlock).toContain('moveBlock(index, 1)');
     expect(layoutTabBlock).toContain('removeCustomBlock(block.id)');
@@ -970,14 +979,16 @@ describe('komponen bersama', () => {
     expect(labelPageSource).toContain("line.align === 'center'");
     expect(labelPageSource).toContain("line.align === 'right'");
 
-    // Pratinjau stiker mengunci color-scheme light, tinta aman, dan latar gelap untuk tinta terang.
+    // Pratinjau stiker mengunci color-scheme light, tinta aman, latar gelap untuk tinta terang, dan ikon pojok.
     const labelStylesSource = readFileSync(
       path.join(rootDir, 'src/styles/labels.ts'),
       'utf8',
     );
     expect(labelStylesSource).toContain("colorScheme: 'light'");
-    expect(labelStylesSource).toContain("color: '#1c1c19'");
+    expect(labelStylesSource).toContain("color: '#111111'");
     expect(labelStylesSource).toContain('paperDarkPreview');
+    expect(labelStylesSource).toContain('singlePreviewCornerAction:');
+    expect(labelStylesSource).toContain("position: 'absolute'");
     expect(labelStylesSource).toContain("overflowX: 'hidden'");
     expect(labelStylesSource).not.toMatch(/previewWrap:\s*\{[^}]*overflowX:\s*'auto'/);
     expect(labelStylesSource).not.toMatch(/singlePreviewWrap:\s*\{[^}]*overflowX:\s*'auto'/);
@@ -1138,5 +1149,107 @@ describe('komponen bersama', () => {
     expect(labelStyle).not.toContain('checkboxRow:');
     expect(labelStyle).not.toContain('success:');
     expect(exportStyle).not.toContain('checkRow:');
+  });
+
+  it('seluruh aplikasi dan undangan digital memakai sistem desain PAQ Logistics sambil menjaga kertas pratinjau tetap tajam 0px', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const inviteViewSrc = readFileSync(
+      path.join(rootDir, 'src/features/digital/DigitalInvitationView.tsx'),
+      'utf8',
+    );
+    const publicPageSrc = readFileSync(
+      path.join(rootDir, 'src/features/digital/PublicInvitationPage.tsx'),
+      'utf8',
+    );
+    const digitalStyleSrc = readFileSync(
+      path.join(rootDir, 'src/styles/digital.ts'),
+      'utf8',
+    );
+    const componentStyleSrc = readFileSync(
+      path.join(rootDir, 'src/styles/components.ts'),
+      'utf8',
+    );
+    const labelStyleSrc = readFileSync(path.join(rootDir, 'src/styles/labels.ts'), 'utf8');
+    const templateStyleSrc = readFileSync(path.join(rootDir, 'src/styles/templates.ts'), 'utf8');
+    const exportStyleSrc = readFileSync(path.join(rootDir, 'src/styles/export.ts'), 'utf8');
+
+    expect(inviteViewSrc).toContain('data-invitation-theme="paq"');
+    expect(inviteViewSrc).toContain('digitalStyles.coverCard');
+    expect(inviteViewSrc).toContain('digitalStyles.sessionGrid');
+    expect(inviteViewSrc).toContain('digitalStyles.envelopeGrid');
+    expect(inviteViewSrc).toContain('digitalStyles.interactionGrid');
+    expect(inviteViewSrc).not.toContain('safeHexColor(');
+    expect(inviteViewSrc).not.toContain('style={{ color: themeColor');
+
+    for (const label of [
+      'Buka undangan',
+      'Waktu &amp; tempat',
+      'Galeri foto',
+      'Amplop digital',
+      'Konfirmasi kehadiran',
+      'Ucapan &amp; doa',
+      'Buka peta lokasi',
+      'Simpan ke kalender',
+      'Salin nomor',
+      'Kirim konfirmasi',
+      'Kirim ucapan',
+    ]) {
+      expect(inviteViewSrc).toContain(label);
+    }
+
+    expect(publicPageSrc).toContain('data-invitation-theme="paq"');
+    expect(publicPageSrc).toContain('digitalStyles.guestPage');
+
+    expect(digitalStyleSrc).toContain('maxWidth: 960');
+    expect(digitalStyleSrc).toContain('borderRadius: 24');
+    expect(digitalStyleSrc).toContain('borderRadius: 16');
+    expect(digitalStyleSrc).toContain('borderRadius: 9999');
+    expect(digitalStyleSrc).not.toContain('Great Vibes');
+    expect(digitalStyleSrc).not.toContain('--embun-');
+
+    expect(componentStyleSrc).toContain('borderRadius: 9999');
+    expect(componentStyleSrc).toContain('borderRadius: 24');
+    expect(componentStyleSrc).toContain('borderRadius: 16');
+    expect(componentStyleSrc).toContain('borderRadius: 12');
+
+    // Permukaan kertas cetak & stiker wajib tetap 0px tajam.
+    expect(labelStyleSrc).toContain('borderRadius: 0');
+    expect(templateStyleSrc).toContain('borderRadius: 0');
+    expect(exportStyleSrc).toContain('borderRadius: 0');
+  });
+
+  it('kepala panel Editor dan Posisi & Jarak tetap menempel dengan judul utama mengecil saat badan panel digulir', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const editorStyleSrc = readFileSync(path.join(rootDir, 'src/styles/editor.ts'), 'utf8');
+    const editorPageSrc = readFileSync(
+      path.join(rootDir, 'src/features/editor/EditorPage.tsx'),
+      'utf8',
+    );
+    const labelPageSrc = readFileSync(
+      path.join(rootDir, 'src/features/labels/LabelPage.tsx'),
+      'utf8',
+    );
+
+    expect(editorStyleSrc).toContain("overflow: 'hidden'");
+    expect(editorStyleSrc).toContain('panelHeaderFixed:');
+    expect(editorStyleSrc).toContain('panelTitleFixed:');
+    expect(editorStyleSrc).toContain('panelTitleText:');
+    expect(editorStyleSrc).toContain('panelBody:');
+    expect(editorStyleSrc).toContain('fontSize: 18');
+    expect(editorStyleSrc).toContain('fontSize: 15');
+
+    // EditorPage menerapkan header tetap & mengecilkan judul di kedua cabang panel (elemen & halaman).
+    expect(editorPageSrc).toContain('panelScrolled && editorStyles.panelHeaderFixed');
+    expect(editorPageSrc).toContain('panelScrolled && editorStyles.panelTitleFixed');
+    expect(editorPageSrc).toContain('onScroll={handlePanelBodyScroll}');
+    expect(editorPageSrc.match(/editorStyles\.panelHeaderFixed/g)?.length).toBe(2);
+    expect(editorPageSrc.match(/editorStyles\.panelTitleFixed/g)?.length).toBe(2);
+    expect(editorPageSrc.match(/editorStyles\.panelBody/g)?.length).toBe(2);
+
+    // LabelPage menerapkan perilaku yang sama pada panel Posisi & Jarak.
+    expect(labelPageSrc).toContain('layoutPanelScrolled && editorStyles.panelHeaderFixed');
+    expect(labelPageSrc).toContain('layoutPanelScrolled && editorStyles.panelTitleFixed');
+    expect(labelPageSrc).toContain('onScroll={handleLayoutPanelScroll}');
+    expect(labelPageSrc).toContain('editorStyles.panelBody');
   });
 });

@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import {
   LABEL_BLOCK_LABELS,
   LABEL_FONTS,
@@ -42,6 +42,7 @@ import {
   sanitizeDownloadFilename,
 } from '@/domain/safety';
 import { componentStyles } from '@/styles/components';
+import { editorStyles } from '@/styles/editor';
 import { labelStyles } from '@/styles/labels';
 import { styles } from '@/styles/shared';
 import {
@@ -56,7 +57,9 @@ import {
   Plus,
   Printer,
   RotateCcw,
+  Settings,
   Trash2,
+  X,
 } from 'lucide-react';
 import {
   Alert,
@@ -131,6 +134,8 @@ export function LabelPage({ projectId }: { projectId: string }) {
   const [selection, setSelection] = useState<PrintSelection>('all');
   const [activeTab, setActiveTab] = useState<LabelTab>('pratinjau');
   const [selectedBlockId, setSelectedBlockId] = useState<string>('opening');
+  const [layoutPanelOpen, setLayoutPanelOpen] = useState(false);
+  const [layoutPanelScrolled, setLayoutPanelScrolled] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingPrintedIds, setPendingPrintedIds] = useState<string[]>([]);
   const [printJob, setPrintJob] = useState<
@@ -143,13 +148,27 @@ export function LabelPage({ projectId }: { projectId: string }) {
   const [singlePreviewWidth, setSinglePreviewWidth] = useState<number | null>(null);
   const sheetPreviewRef = useRef<HTMLDivElement | null>(null);
   const singlePreviewRef = useRef<HTMLDivElement | null>(null);
+  const layoutPanelBodyRef = useRef<HTMLDivElement | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingSettings = useRef<LabelProjectSettings | null>(null);
 
   useEffect(() => {
     setActiveTab('pratinjau');
     setSelectedBlockId('opening');
+    setLayoutPanelOpen(false);
   }, [projectId]);
+
+  useEffect(() => {
+    setLayoutPanelScrolled(false);
+    if (layoutPanelBodyRef.current) {
+      layoutPanelBodyRef.current.scrollTop = 0;
+    }
+  }, [layoutPanelOpen, activeTab, projectId]);
+
+  const handleLayoutPanelScroll = (event: UIEvent<HTMLDivElement>) => {
+    const nextScrolled = event.currentTarget.scrollTop > 4;
+    setLayoutPanelScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -701,33 +720,162 @@ export function LabelPage({ projectId }: { projectId: string }) {
             title="Tata Letak Label"
             subtitle="Atur urutan baris, posisi teks, jarak tepi dalam stiker, atau tambah baris teks bebas."
           >
-            <div ref={singlePreviewRef} {...stylex.props(labelStyles.singlePreviewWrap)}>
-              <div
-                {...stylex.props(
-                  labelStyles.singleSticker,
-                  darkPreviewBacking ? labelStyles.paperDarkPreview : null,
-                )}
-                style={{
-                  width: geometry.labelWidthMm * singleScale,
-                  height: geometry.labelHeightMm * singleScale,
-                }}
-              >
-                <LabelContent
-                  guest={sampleGuest}
-                  settings={settings}
-                  xMm={0}
-                  yMm={0}
-                  scale={singleScale}
-                  measure={measure}
-                  showBad
-                />
+            <div
+              {...stylex.props(
+                editorStyles.layout,
+                !layoutPanelOpen && editorStyles.layoutFull,
+                labelStyles.singlePreviewLayout,
+              )}
+            >
+              <div ref={singlePreviewRef} {...stylex.props(labelStyles.singlePreviewWrap)}>
+                <div {...stylex.props(labelStyles.singlePreviewCornerAction)}>
+                  <IconButton
+                    variant={layoutPanelOpen ? 'primary' : 'secondary'}
+                    label={
+                      layoutPanelOpen
+                        ? 'Tutup panel posisi dan jarak'
+                        : 'Buka panel posisi dan jarak'
+                    }
+                    aria-pressed={layoutPanelOpen}
+                    icon={<Settings size={18} aria-hidden="true" />}
+                    onClick={() => setLayoutPanelOpen((open) => !open)}
+                  />
+                </div>
+                <div
+                  {...stylex.props(
+                    labelStyles.singleSticker,
+                    darkPreviewBacking ? labelStyles.paperDarkPreview : null,
+                  )}
+                  style={{
+                    width: geometry.labelWidthMm * singleScale,
+                    height: geometry.labelHeightMm * singleScale,
+                  }}
+                >
+                  <LabelContent
+                    guest={sampleGuest}
+                    settings={settings}
+                    xMm={0}
+                    yMm={0}
+                    scale={singleScale}
+                    measure={measure}
+                    showBad
+                  />
+                </div>
+                <p {...stylex.props(labelStyles.hint, labelStyles.singlePreviewHint)}>
+                  Pratinjau 1 stiker memakai contoh &quot;{sampleGuest.name}&quot;.
+                  {darkPreviewBacking
+                    ? ' Latar pratinjau digelapkan agar teks warna terang terbaca.'
+                    : ''}
+                </p>
               </div>
-              <p {...stylex.props(labelStyles.hint, labelStyles.singlePreviewHint)}>
-                Pratinjau 1 stiker memakai contoh &quot;{sampleGuest.name}&quot;.
-                {darkPreviewBacking
-                  ? ' Latar pratinjau digelapkan agar teks warna terang terbaca.'
-                  : ''}
-              </p>
+
+              <aside
+                {...stylex.props(
+                  editorStyles.panel,
+                  !layoutPanelOpen && editorStyles.panelHidden,
+                )}
+                aria-label="Panel posisi dan jarak label"
+              >
+                <div
+                  {...stylex.props(
+                    editorStyles.panelHeader,
+                    layoutPanelScrolled && editorStyles.panelHeaderFixed,
+                  )}
+                >
+                  <h2
+                    {...stylex.props(
+                      editorStyles.panelTitle,
+                      layoutPanelScrolled && editorStyles.panelTitleFixed,
+                    )}
+                  >
+                    <span {...stylex.props(editorStyles.panelTitleIcon)}>
+                      <Settings size={18} aria-hidden="true" />
+                    </span>
+                    <span {...stylex.props(editorStyles.panelTitleText)}>
+                      Posisi &amp; Jarak
+                    </span>
+                  </h2>
+                  <IconButton
+                    size="sm"
+                    variant="ghost"
+                    shape="circle"
+                    label="Tutup panel posisi dan jarak"
+                    icon={<X size={18} aria-hidden="true" />}
+                    onClick={() => setLayoutPanelOpen(false)}
+                  />
+                </div>
+                <div
+                  ref={layoutPanelBodyRef}
+                  onScroll={handleLayoutPanelScroll}
+                  {...stylex.props(editorStyles.panelBody)}
+                >
+                <div {...stylex.props(labelStyles.singlePanelFields)}>
+                  <SelectField
+                    compact
+                    label="Posisi vertikal"
+                    id="layout-vertical-align"
+                    value={appearance.verticalAlign ?? 'middle'}
+                    onChange={(event) =>
+                      updateSettings({
+                        ...settings,
+                        appearance: {
+                          ...appearance,
+                          verticalAlign: event.target.value as LabelVerticalAlign,
+                        },
+                      })
+                    }
+                  >
+                    <option value="top">Atas</option>
+                    <option value="middle">Tengah</option>
+                    <option value="bottom">Bawah</option>
+                  </SelectField>
+                  {numberField(
+                    'Jarak tepi samping',
+                    appearance.paddingXMm ?? 2.5,
+                    (value) =>
+                      updateSettings({
+                        ...settings,
+                        appearance: {
+                          ...appearance,
+                          paddingXMm: Number.isFinite(value) ? Math.max(0, Math.min(20, value)) : 0,
+                        },
+                      }),
+                    0.5,
+                    'mm',
+                  )}
+                  {numberField(
+                    'Jarak tepi atas/bawah',
+                    appearance.paddingYMm ?? 1.5,
+                    (value) =>
+                      updateSettings({
+                        ...settings,
+                        appearance: {
+                          ...appearance,
+                          paddingYMm: Number.isFinite(value) ? Math.max(0, Math.min(20, value)) : 0,
+                        },
+                      }),
+                    0.5,
+                    'mm',
+                  )}
+                  {numberField(
+                    'Jarak antarbaris',
+                    appearance.lineHeight ?? 1.25,
+                    (value) =>
+                      updateSettings({
+                        ...settings,
+                        appearance: {
+                          ...appearance,
+                          lineHeight:
+                            Number.isFinite(value) && value > 0
+                              ? Math.max(0.9, Math.min(2.5, value))
+                              : 1.25,
+                        },
+                      }),
+                    0.05,
+                  )}
+                </div>
+                </div>
+              </aside>
             </div>
 
             <div {...stylex.props(labelStyles.blockTabsWrap)}>
@@ -910,72 +1058,6 @@ export function LabelPage({ projectId }: { projectId: string }) {
                   </div>
                 );
               })()}
-            </div>
-
-            <div {...stylex.props(labelStyles.formGrid)}>
-              <SelectField
-                compact
-                label="Posisi vertikal"
-                id="layout-vertical-align"
-                value={appearance.verticalAlign ?? 'middle'}
-                onChange={(event) =>
-                  updateSettings({
-                    ...settings,
-                    appearance: {
-                      ...appearance,
-                      verticalAlign: event.target.value as LabelVerticalAlign,
-                    },
-                  })
-                }
-              >
-                <option value="top">Atas</option>
-                <option value="middle">Tengah</option>
-                <option value="bottom">Bawah</option>
-              </SelectField>
-              {numberField(
-                'Jarak tepi samping',
-                appearance.paddingXMm ?? 2.5,
-                (value) =>
-                  updateSettings({
-                    ...settings,
-                    appearance: {
-                      ...appearance,
-                      paddingXMm: Number.isFinite(value) ? Math.max(0, Math.min(20, value)) : 0,
-                    },
-                  }),
-                0.5,
-                'mm',
-              )}
-              {numberField(
-                'Jarak tepi atas/bawah',
-                appearance.paddingYMm ?? 1.5,
-                (value) =>
-                  updateSettings({
-                    ...settings,
-                    appearance: {
-                      ...appearance,
-                      paddingYMm: Number.isFinite(value) ? Math.max(0, Math.min(20, value)) : 0,
-                    },
-                  }),
-                0.5,
-                'mm',
-              )}
-              {numberField(
-                'Jarak antarbaris',
-                appearance.lineHeight ?? 1.25,
-                (value) =>
-                  updateSettings({
-                    ...settings,
-                    appearance: {
-                      ...appearance,
-                      lineHeight:
-                        Number.isFinite(value) && value > 0
-                          ? Math.max(0.9, Math.min(2.5, value))
-                          : 1.25,
-                    },
-                  }),
-                0.05,
-              )}
             </div>
 
             <div {...stylex.props(labelStyles.layoutToolbar)}>

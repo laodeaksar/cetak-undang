@@ -29,10 +29,14 @@ import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import '@fontsource/inter/400-italic.css';
 import '@fontsource/inter/700-italic.css';
-// Font antarmuka Cetak Undang Studio (OFL, dibundel lokal agar tetap luring).
-import '@fontsource/fraunces/500.css';
-import '@fontsource/fraunces/600.css';
-import '@fontsource/jetbrains-mono/500.css';
+// Font antarmuka PAQ Logistics (OFL, dibundel lokal agar tetap luring).
+import '@fontsource/wix-madefor-display/600.css';
+import '@fontsource/wix-madefor-display/700.css';
+import '@fontsource/instrument-sans/400.css';
+import '@fontsource/instrument-sans/500.css';
+import '@fontsource/instrument-sans/600.css';
+import '@fontsource/source-code-pro/500.css';
+import '@fontsource/source-code-pro/600.css';
 
 // Font script Google Fonts dimuat dengan tautan stylesheet (pola
 // preconnect + css2) untuk tampilan web; font yang sama disematkan ke

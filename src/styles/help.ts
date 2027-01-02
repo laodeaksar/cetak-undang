@@ -11,7 +11,7 @@ export const helpStyles = stylex.create({
   section: {
     backgroundColor: colors.surface,
     ...border(colors.border),
-    borderRadius: 4,
+    borderRadius: 24,
     paddingTop: 20,
     paddingBottom: 20,
     paddingStart: 20,
@@ -23,7 +23,8 @@ export const helpStyles = stylex.create({
     marginTop: 0,
     marginBottom: 8,
     fontSize: 21,
-    fontWeight: 600,
+    fontWeight: 700,
+    letterSpacing: '-0.015em',
   },
   steps: {
     marginTop: 0,

@@ -34,7 +34,7 @@ export const exportStyles = stylex.create({
     borderColor: { default: colors.border, ':hover': colors.muted },
     borderRadius: 0,
     backgroundColor: colors.surfaceLowest,
-    boxShadow: '0 1px 4px rgba(28, 28, 25, 0.08)',
+    boxShadow: '0 1px 4px rgba(17, 17, 17, 0.08)',
     overflow: 'hidden',
     display: 'inline-flex',
     alignItems: 'center',
@@ -59,7 +59,7 @@ export const exportStyles = stylex.create({
     height: 'auto',
     ...border(colors.border),
     borderRadius: 0,
-    boxShadow: '0 1px 4px rgba(28, 28, 25, 0.1)',
+    boxShadow: '0 1px 4px rgba(17, 17, 17, 0.1)',
     backgroundColor: colors.surfaceLowest,
   },
   previewImageSelectable: {

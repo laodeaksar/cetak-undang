@@ -32,9 +32,10 @@ License 1.1 (OFL)**, bebas dipakai komersial termasuk disematkan ke PDF:
 | Dancing Script | `@fontsource/dancing-script` | 6.0.2 | Script (id `dancing-script`) |
 | Pinyon Script | `@fontsource/pinyon-script` | 6.0.2 | Script (id `pinyon-script`) |
 | Parisienne | `@fontsource/parisienne` | 6.0.0 | Script (id `parisienne`) |
-| Inter | `@fontsource/inter` | 6.0.2 | Sans modern (id `sans`) & kontrol UI |
-| Fraunces | `@fontsource/fraunces` | 6.0.4 | Serif editorial judul antarmuka studio (500, 600) |
-| JetBrains Mono | `@fontsource/jetbrains-mono` | 6.0.3 | Angka & spesifikasi cetak monospace (500) |
+| Inter | `@fontsource/inter` | 6.0.2 | Sans modern kanvas & PDF (id `sans`) |
+| Wix Madefor Display | `@fontsource/wix-madefor-display` | 6.0.2 | Judul antarmuka Studio & Undangan Digital PAQ (600, 700) |
+| Instrument Sans | `@fontsource/instrument-sans` | 6.0.1 | Teks & kontrol antarmuka Studio & Undangan Digital PAQ (400, 500, 600) |
+| Source Code Pro | `@fontsource/source-code-pro` | 6.0.3 | Angka, hitungan mundur, & spesifikasi cetak monospace PAQ (500, 600) |
 
 Sumber asal font adalah Google Fonts. Varian yang dipakai: Playfair
 Display dan Inter 400 dan 700 tegak dan miring, Dancing Script 400 dan

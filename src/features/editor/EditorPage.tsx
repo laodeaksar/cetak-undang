@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { Group, Layer, Line, Rect, Stage, Transformer } from 'react-konva';
 import type Konva from 'konva';
 import QRCode from 'qrcode';
@@ -146,6 +146,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
   const confirm = useConfirm();
   const [ornamentKind, setOrnamentKind] = useState<OrnamentKind>('bunga');
   const [panelOpen, setPanelOpen] = useState(true);
+  const [panelScrolled, setPanelScrolled] = useState(false);
   const histories = useRef(new Map<string, PageHistory>());
   const [, setHistoryTick] = useState(0);
   const nodeRefs = useRef(new Map<string, Konva.Node>());
@@ -153,12 +154,26 @@ export function EditorPage({ projectId }: { projectId: string }) {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dirtyPages = useRef(new Map<string, PageElement[]>());
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const panelBodyRef = useRef<HTMLDivElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setMounted(true);
     if (window.innerWidth <= 860) setPanelOpen(false);
   }, []);
+
+  useEffect(() => {
+    setPanelScrolled(false);
+    if (panelBodyRef.current) {
+      panelBodyRef.current.scrollTop = 0;
+    }
+  }, [panelOpen, selectedId, activePageId]);
+
+  const handlePanelBodyScroll = useCallback((event: UIEvent<HTMLDivElement>) => {
+    const nextScrolled = event.currentTarget.scrollTop > 4;
+    setPanelScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+  }, []);
+
   useSyncSaveStatus(
     saveState,
     saveState === 'saved' ? 'Tersimpan otomatis di browser ini' : undefined,
@@ -923,12 +938,22 @@ export function EditorPage({ projectId }: { projectId: string }) {
             >
               {selected && selectedProps ? (
                 <>
-                  <div {...stylex.props(editorStyles.panelHeader)}>
-                    <h2 {...stylex.props(editorStyles.panelTitle)}>
+                  <div
+                    {...stylex.props(
+                      editorStyles.panelHeader,
+                      panelScrolled && editorStyles.panelHeaderFixed,
+                    )}
+                  >
+                    <h2
+                      {...stylex.props(
+                        editorStyles.panelTitle,
+                        panelScrolled && editorStyles.panelTitleFixed,
+                      )}
+                    >
                       <span {...stylex.props(editorStyles.panelTitleIcon)}>
                         {elementPanelIcon(selected.kind)}
                       </span>
-                      <span>
+                      <span {...stylex.props(editorStyles.panelTitleText)}>
                         Elemen {selected.kind === 'teks'
                           ? 'Teks'
                           : selected.kind === 'gambar'
@@ -949,6 +974,11 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       onClick={() => setPanelOpen(false)}
                     />
                   </div>
+                  <div
+                    ref={panelBodyRef}
+                    onScroll={handlePanelBodyScroll}
+                    {...stylex.props(editorStyles.panelBody)}
+                  >
                   {selectedProps.fieldKey ? (
                     <div {...stylex.props(editorStyles.panelBadgeRow)}>
                       <Badge variant={selectedProps.manualOverride ? 'warning' : 'neutral'}>
@@ -1357,15 +1387,28 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       }}
                     />
                   </div>
+                  </div>
                 </>
               ) : (
                 <>
-                  <div {...stylex.props(editorStyles.panelHeader)}>
-                    <h2 {...stylex.props(editorStyles.panelTitle)}>
+                  <div
+                    {...stylex.props(
+                      editorStyles.panelHeader,
+                      panelScrolled && editorStyles.panelHeaderFixed,
+                    )}
+                  >
+                    <h2
+                      {...stylex.props(
+                        editorStyles.panelTitle,
+                        panelScrolled && editorStyles.panelTitleFixed,
+                      )}
+                    >
                       <span {...stylex.props(editorStyles.panelTitleIcon)}>
                         <FileText size={18} aria-hidden="true" />
                       </span>
-                      <span>Halaman {activePage?.name}</span>
+                      <span {...stylex.props(editorStyles.panelTitleText)}>
+                        Halaman {activePage?.name}
+                      </span>
                     </h2>
                     <IconButton
                       size="sm"
@@ -1376,6 +1419,11 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       onClick={() => setPanelOpen(false)}
                     />
                   </div>
+                  <div
+                    ref={panelBodyRef}
+                    onScroll={handlePanelBodyScroll}
+                    {...stylex.props(editorStyles.panelBody)}
+                  >
                   <p {...stylex.props(editorStyles.panelHint)}>
                     Ketuk elemen di kanvas untuk mengubahnya, atau tambah elemen baru dari
                     tombol di atas kanvas. Geser elemen sampai menempel ke garis tengah/tepi
@@ -1439,6 +1487,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       </div>
                     </>
                   ) : null}
+                  </div>
                 </>
               )}
             </aside>

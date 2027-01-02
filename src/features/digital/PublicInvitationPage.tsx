@@ -16,6 +16,7 @@ import {
   submitPublicWish,
 } from '@/publish/supabase';
 import { EmptyState } from '@/components';
+import { digitalStyles } from '@/styles/digital';
 import { styles } from '@/styles/shared';
 
 /** Halaman publik tamu: membaca salinan terbit dari server lewat cache TanStack Query SSR. */
@@ -40,8 +41,10 @@ export function PublicInvitationPage({
 
   if (invitationQuery.isPending) {
     return (
-      <main {...stylex.props(styles.page)}>
-        <p {...stylex.props(styles.loadingText)}>Memuat undangan…</p>
+      <main data-invitation-theme="paq" {...stylex.props(digitalStyles.guestPage)}>
+        <div {...stylex.props(digitalStyles.guestStatusShell)}>
+          <p {...stylex.props(styles.loadingText)}>Memuat undangan…</p>
+        </div>
       </main>
     );
   }
@@ -56,11 +59,13 @@ export function PublicInvitationPage({
       ? 'Tautan ini mungkin salah, atau undangannya belum diterbitkan / sudah dicabut oleh pemilik.'
       : SUPABASE_NOT_CONFIGURED_MESSAGE;
     return (
-      <main {...stylex.props(styles.page)}>
-        <EmptyState
-          title="Undangan tidak ditemukan"
-          description={errorMessage ? `${baseDescription} (${errorMessage})` : baseDescription}
-        />
+      <main data-invitation-theme="paq" {...stylex.props(digitalStyles.guestPage)}>
+        <div {...stylex.props(digitalStyles.guestStatusShell)}>
+          <EmptyState
+            title="Undangan tidak ditemukan"
+            description={errorMessage ? `${baseDescription} (${errorMessage})` : baseDescription}
+          />
+        </div>
       </main>
     );
   }
