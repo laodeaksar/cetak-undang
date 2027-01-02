@@ -118,7 +118,7 @@ describe('pengelolaan tema Terang / Gelap / Sistem', () => {
     }
   });
 
-  it('palet dan font PAQ Logistics terpasang di :root, mode gelap, serta undangan tamu [data-invitation-theme=paq]', () => {
+  it('palet dan font PAQ Logistics terpasang di :root, mode gelap, serta undangan tamu [data-invitation-theme=burgundy]', () => {
     const rootDir = path.resolve(import.meta.dirname, '..');
     const globalCss = readFileSync(path.join(rootDir, 'src/styles/global.css'), 'utf8');
 
@@ -150,7 +150,7 @@ describe('pengelolaan tema Terang / Gelap / Sistem', () => {
       expect(darkBlock).toContain('--cu-danger: #ee7d77;');
     }
 
-    expect(globalCss).toContain("[data-invitation-theme='paq']");
+    expect(globalCss).toContain("[data-invitation-theme='burgundy']");
     expect(globalCss).not.toMatch(/\bembun\b/);
   });
 });

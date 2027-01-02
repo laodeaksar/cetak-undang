@@ -18,6 +18,7 @@ import {
 import { EmptyState } from '@/components';
 import { digitalStyles } from '@/styles/digital';
 import { styles } from '@/styles/shared';
+import { invitationFonts, invitationTheme } from '@/styles/tokens.stylex';
 
 /** Halaman publik tamu: membaca salinan terbit dari server lewat cache TanStack Query SSR. */
 export function PublicInvitationPage({
@@ -41,7 +42,7 @@ export function PublicInvitationPage({
 
   if (invitationQuery.isPending) {
     return (
-      <main data-invitation-theme="paq" {...stylex.props(digitalStyles.guestPage)}>
+      <main data-invitation-theme="burgundy" {...stylex.props(invitationTheme, invitationFonts, digitalStyles.guestPage)}>
         <div {...stylex.props(digitalStyles.guestStatusShell)}>
           <p {...stylex.props(styles.loadingText)}>Memuat undangan…</p>
         </div>
@@ -59,7 +60,7 @@ export function PublicInvitationPage({
       ? 'Tautan ini mungkin salah, atau undangannya belum diterbitkan / sudah dicabut oleh pemilik.'
       : SUPABASE_NOT_CONFIGURED_MESSAGE;
     return (
-      <main data-invitation-theme="paq" {...stylex.props(digitalStyles.guestPage)}>
+      <main data-invitation-theme="burgundy" {...stylex.props(invitationTheme, invitationFonts, digitalStyles.guestPage)}>
         <div {...stylex.props(digitalStyles.guestStatusShell)}>
           <EmptyState
             title="Undangan tidak ditemukan"

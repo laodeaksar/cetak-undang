@@ -63,6 +63,8 @@ function weddingData(): WeddingData {
     ...(defaultEventData('pernikahan') as WeddingData),
     groomNickname: 'Andi',
     groomFullName: 'Andi Saputra',
+    groomFather: 'Bapak Hendra',
+    groomMother: 'Ibu Sari',
     brideNickname: 'Sari',
     brideFullName: 'Sari Wulandari',
     akadDate: '2027-02-14',
@@ -165,6 +167,11 @@ describe('acara, hitung mundur, dan simpan tanggal', () => {
     expect(summary.sessions.map((item) => item.label)).toEqual(['Akad Nikah', 'Resepsi']);
     expect(summary.mainSession?.label).toBe('Resepsi');
     expect(summary.mainSession?.dateLabel).toContain('14 Februari 2027');
+    expect(summary.people.map((person) => person.name)).toEqual([
+      'Andi Saputra',
+      'Sari Wulandari',
+    ]);
+    expect(summary.people[0]?.detail).toContain('Putra dari');
   });
 
   it('judul ringkasan tidak ganda saat nama masih kosong', () => {

@@ -202,9 +202,16 @@ export interface EventSession {
   place: string;
 }
 
+export interface EventPerson {
+  name: string;
+  detail: string;
+}
+
 export interface EventSummary {
   title: string;
   headlineNames: string;
+  /** Kartu mempelai/anak pada undangan digital. */
+  people: EventPerson[];
   openingText: string;
   closingText: string;
   sessions: EventSession[];
@@ -247,6 +254,20 @@ export function summarizeEvent(eventType: EventType, rawData: EventData): EventS
     return {
       title: names === 'Undangan Pernikahan' ? names : `Pernikahan ${names}`,
       headlineNames: names,
+      people: [
+        {
+          name: d.groomFullName.trim() || d.groomNickname.trim(),
+          detail: [d.groomFather.trim(), d.groomMother.trim()].filter(Boolean).length
+            ? `Putra dari ${[d.groomFather.trim(), d.groomMother.trim()].filter(Boolean).join(' & ')}`
+            : '',
+        },
+        {
+          name: d.brideFullName.trim() || d.brideNickname.trim(),
+          detail: [d.brideFather.trim(), d.brideMother.trim()].filter(Boolean).length
+            ? `Putri dari ${[d.brideFather.trim(), d.brideMother.trim()].filter(Boolean).join(' & ')}`
+            : '',
+        },
+      ].filter((person) => person.name),
       openingText: d.openingText,
       closingText: d.closingText,
       sessions,
@@ -266,6 +287,14 @@ export function summarizeEvent(eventType: EventType, rawData: EventData): EventS
     return {
       title: names === 'Undangan Khitanan' ? names : `Khitanan ${names}`,
       headlineNames: names,
+      people: d.childName.trim()
+        ? [{
+            name: d.childName.trim(),
+            detail: [d.fatherName.trim(), d.motherName.trim()].filter(Boolean).length
+              ? `Putra dari ${[d.fatherName.trim(), d.motherName.trim()].filter(Boolean).join(' & ')}`
+              : '',
+          }]
+        : [],
       openingText: d.openingText,
       closingText: d.closingText,
       sessions,
@@ -283,6 +312,14 @@ export function summarizeEvent(eventType: EventType, rawData: EventData): EventS
   return {
     title: names === 'Undangan Aqiqah' ? names : `Aqiqah ${names}`,
     headlineNames: names,
+    people: d.babyName.trim()
+      ? [{
+          name: d.babyName.trim(),
+          detail: [d.fatherName.trim(), d.motherName.trim()].filter(Boolean).length
+            ? `Anak dari ${[d.fatherName.trim(), d.motherName.trim()].filter(Boolean).join(' & ')}`
+            : '',
+        }]
+      : [],
     openingText: d.openingText,
     closingText: d.closingText,
     sessions,
