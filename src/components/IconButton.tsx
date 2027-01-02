@@ -17,6 +17,7 @@ function variantStyle(variant: ButtonVariant) {
   if (variant === 'primary') return componentStyles.buttonPrimary;
   if (variant === 'ghost') return componentStyles.buttonGhost;
   if (variant === 'danger') return componentStyles.buttonDanger;
+  if (variant === 'ghost-danger') return componentStyles.buttonGhostDanger;
   return null;
 }
 
@@ -26,7 +27,7 @@ export function IconButton({
   icon,
   variant = 'ghost',
   size = 'md',
-  shape = 'square',
+  shape = 'circle',
   type = 'button',
   ...rest
 }: IconButtonProps) {
@@ -40,6 +41,11 @@ export function IconButton({
         variantStyle(variant),
         componentStyles.iconButton,
         size === 'sm' && componentStyles.iconButtonSmall,
+        size === 'xs' && componentStyles.iconButtonExtraSmall,
+        shape === 'square' &&
+          (size === 'xs'
+            ? componentStyles.iconButtonSquareXs
+            : componentStyles.iconButtonSquare),
         shape === 'circle' && componentStyles.iconButtonCircle,
       )}
       {...rest}

@@ -87,6 +87,7 @@ export function TemplateGalleryPage({ projectId }: { projectId: string }) {
         <HeaderPage
           title="Template"
           description="Pilih template sampul, isi, dan penutup."
+          showProjectMenu={false}
           back={
             <BackLink to="/" aria-label="Kembali ke daftar proyek">
               <ArrowLeft size={16} aria-hidden="true" />

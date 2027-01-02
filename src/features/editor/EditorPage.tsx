@@ -145,7 +145,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
   const [message, setMessage] = useState('');
   const confirm = useConfirm();
   const [ornamentKind, setOrnamentKind] = useState<OrnamentKind>('bunga');
-  const [panelOpen, setPanelOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [panelScrolled, setPanelScrolled] = useState(false);
   const histories = useRef(new Map<string, PageHistory>());
   const [, setHistoryTick] = useState(0);
@@ -159,7 +159,6 @@ export function EditorPage({ projectId }: { projectId: string }) {
 
   useEffect(() => {
     setMounted(true);
-    if (window.innerWidth <= 860) setPanelOpen(false);
   }, []);
 
   useEffect(() => {
@@ -331,6 +330,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
         <HeaderPage
           title="Editor"
           description="Ubah tata letak, teks, foto, dan ornamen undangan."
+          showProjectMenu={false}
           back={
             <BackLink to="/" aria-label="Kembali ke daftar proyek">
               <ArrowLeft size={16} aria-hidden="true" />
@@ -598,6 +598,12 @@ export function EditorPage({ projectId }: { projectId: string }) {
   const selectedProps = selected ? propsOf(selected) : null;
 
   return (
+    <div
+      {...stylex.props(
+        editorStyles.pageShell,
+        panelOpen && pages.length > 0 && editorStyles.pageShellWithSidebar,
+      )}
+    >
     <main {...stylex.props(editorStyles.page)}>
       <HeaderPage
         title="Editor"
@@ -645,15 +651,19 @@ export function EditorPage({ projectId }: { projectId: string }) {
           <div {...stylex.props(editorStyles.toolbar)}>
             <div {...stylex.props(editorStyles.toolbarGroup)} role="group" aria-label="Tambah elemen">
               <IconButton
-                variant="secondary"
+                variant="ghost"
+                size="xs"
+                shape="square"
                 label="Tambah teks"
-                icon={<Type size={18} aria-hidden="true" />}
+                icon={<Type size={16} aria-hidden="true" />}
                 onClick={addText}
               />
               <IconButton
-                variant="secondary"
+                variant="ghost"
+                size="xs"
+                shape="square"
                 label="Tambah foto"
-                icon={<ImagePlus size={18} aria-hidden="true" />}
+                icon={<ImagePlus size={16} aria-hidden="true" />}
                 onClick={() => photoInputRef.current?.click()}
               />
               <input
@@ -669,25 +679,32 @@ export function EditorPage({ projectId }: { projectId: string }) {
                 }}
               />
               <IconButton
-                variant="secondary"
+                variant="ghost"
+                size="xs"
+                shape="square"
                 label="Tambah garis"
-                icon={<Minus size={18} aria-hidden="true" />}
+                icon={<Minus size={16} aria-hidden="true" />}
                 onClick={() => addShape('garis')}
               />
               <IconButton
-                variant="secondary"
+                variant="ghost"
+                size="xs"
+                shape="square"
                 label="Tambah kotak"
-                icon={<Square size={18} aria-hidden="true" />}
+                icon={<Square size={16} aria-hidden="true" />}
                 onClick={() => addShape('kotak')}
               />
               <IconButton
-                variant="secondary"
+                variant="ghost"
+                size="xs"
+                shape="square"
                 label="Tambah lingkaran"
-                icon={<Circle size={18} aria-hidden="true" />}
+                icon={<Circle size={16} aria-hidden="true" />}
                 onClick={() => addShape('lingkaran')}
               />
               <PopoverSelect
                 autoWidth
+                size="xs"
                 ariaLabel="Pilih ornamen"
                 title="Pilih jenis ornamen"
                 popoverTitle="Pilih ornamen"
@@ -699,65 +716,83 @@ export function EditorPage({ projectId }: { projectId: string }) {
                 ))}
               </PopoverSelect>
               <IconButton
-                variant="secondary"
+                variant="ghost"
+                size="xs"
+                shape="square"
                 label="Tambah ornamen"
-                icon={<Sparkles size={18} aria-hidden="true" />}
+                icon={<Sparkles size={16} aria-hidden="true" />}
                 onClick={addOrnament}
               />
               <IconButton
-                variant="secondary"
+                variant="ghost"
+                size="xs"
+                shape="square"
                 label="Tambah QR peta"
-                icon={<QrCode size={18} aria-hidden="true" />}
+                icon={<QrCode size={16} aria-hidden="true" />}
                 onClick={() => void addQr()}
               />
             </div>
 
             <div {...stylex.props(editorStyles.toolbarGroup)} role="group" aria-label="Kontrol kanvas">
               <IconButton
-                variant="secondary"
+                variant="ghost"
+                size="xs"
+                shape="square"
                 label="Urungkan"
-                icon={<Undo2 size={18} aria-hidden="true" />}
+                icon={<Undo2 size={16} aria-hidden="true" />}
                 disabled={history.past.length === 0}
                 onClick={doUndo}
               />
               <IconButton
-                variant="secondary"
+                variant="ghost"
+                size="xs"
+                shape="square"
                 label="Ulangi"
-                icon={<Redo2 size={18} aria-hidden="true" />}
+                icon={<Redo2 size={16} aria-hidden="true" />}
                 disabled={history.future.length === 0}
                 onClick={doRedo}
               />
               <IconButton
-                variant="secondary"
+                variant="ghost"
+                size="xs"
+                shape="square"
                 label="Perkecil tampilan"
-                icon={<ZoomOut size={18} aria-hidden="true" />}
+                icon={<ZoomOut size={16} aria-hidden="true" />}
                 onClick={() => setZoom((value) => Math.max(0.4, round2(value - 0.2)))}
               />
               <span {...stylex.props(editorStyles.zoomValue)}>{Math.round(zoom * 100)}%</span>
               <IconButton
-                variant="secondary"
+                variant="ghost"
+                size="xs"
+                shape="square"
                 label="Perbesar tampilan"
-                icon={<ZoomIn size={18} aria-hidden="true" />}
+                icon={<ZoomIn size={16} aria-hidden="true" />}
                 onClick={() => setZoom((value) => Math.min(3, round2(value + 0.2)))}
               />
               <IconButton
-                variant="secondary"
+                variant="ghost"
+                size="xs"
+                shape="square"
                 label="Pas layar"
-                icon={<Maximize2 size={18} aria-hidden="true" />}
+                icon={<Maximize2 size={16} aria-hidden="true" />}
                 onClick={() => setZoom(1)}
               />
               <IconButton
-                variant={panelOpen ? 'primary' : 'secondary'}
+                variant={panelOpen ? 'primary' : 'ghost'}
+                size="xs"
+                shape="square"
                 label={panelOpen ? 'Tutup panel properti' : 'Buka panel properti'}
                 aria-pressed={panelOpen}
-                icon={<PanelRight size={18} aria-hidden="true" />}
+                icon={<PanelRight size={16} aria-hidden="true" />}
                 onClick={() => setPanelOpen((open) => !open)}
               />
               <IconButton
-                variant={showGuides ? 'primary' : 'secondary'}
+                variant={showGuides ? 'primary' : 'ghost'}
+                size="xs"
+                shape="square"
                 label={showGuides ? 'Sembunyikan garis bantu' : 'Tampilkan garis bantu'}
                 aria-pressed={showGuides}
-                icon={<Grid3x3 size={18} aria-hidden="true" />}
+                icon={<Grid3x3 size={16} aria-hidden="true" />}
                 onClick={() => setShowGuides((value) => !value)}
               />
             </div>
@@ -766,7 +801,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
           <div
             {...stylex.props(
               editorStyles.layout,
-              !panelOpen && editorStyles.layoutFull,
+              editorStyles.layoutFull,
             )}
           >
             <div>
@@ -932,6 +967,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
             <aside
               {...stylex.props(
                 editorStyles.panel,
+                editorStyles.panelDesktopSidebar,
                 !panelOpen && editorStyles.panelHidden,
               )}
               aria-label="Panel properti"
@@ -966,11 +1002,11 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       </span>
                     </h2>
                     <IconButton
-                      size="sm"
+                      size="xs"
                       variant="ghost"
-                      shape="circle"
+                      shape="square"
                       label="Tutup panel properti"
-                      icon={<X size={18} aria-hidden="true" />}
+                      icon={<X size={16} aria-hidden="true" />}
                       onClick={() => setPanelOpen(false)}
                     />
                   </div>
@@ -986,8 +1022,9 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       </Badge>
                       {selected.kind === 'teks' && selectedProps.manualOverride ? (
                         <IconButton
-                          size="sm"
-                          variant="secondary"
+                          size="xs"
+                          variant="ghost"
+                          shape="square"
                           label="Kembalikan ke teks otomatis"
                           icon={<RotateCcw size={16} aria-hidden="true" />}
                           onClick={() =>
@@ -1022,24 +1059,23 @@ export function EditorPage({ projectId }: { projectId: string }) {
                           })
                         }
                       />
+                      <SelectField
+                        label="Font"
+                        id="el-font"
+                        value={selectedProps.fontFamily ?? 'serif'}
+                        onChange={(event) =>
+                          updateElement(selected.id, {}, {
+                            fontFamily: event.target.value as TextFont,
+                          })
+                        }
+                      >
+                        {FONT_DEFS.map((def) => (
+                          <option key={def.id} value={def.id}>
+                            {def.label}
+                          </option>
+                        ))}
+                      </SelectField>
                       <div {...stylex.props(editorStyles.textStyleRow)}>
-                        <SelectField
-                          compact
-                          label="Font"
-                          id="el-font"
-                          value={selectedProps.fontFamily ?? 'serif'}
-                          onChange={(event) =>
-                            updateElement(selected.id, {}, {
-                              fontFamily: event.target.value as TextFont,
-                            })
-                          }
-                        >
-                          {FONT_DEFS.map((def) => (
-                            <option key={def.id} value={def.id}>
-                              {def.label}
-                            </option>
-                          ))}
-                        </SelectField>
                         <TextField
                           compact
                           id="el-font-size"
@@ -1069,43 +1105,53 @@ export function EditorPage({ projectId }: { projectId: string }) {
                         aria-label="Format dan perataan teks"
                       >
                         <IconButton
-                          variant={selectedProps.bold ? 'primary' : 'secondary'}
+                          size="xs"
+                          shape="square"
+                          variant={selectedProps.bold ? 'primary' : 'ghost'}
                           label={selectedProps.bold ? 'Nonaktifkan teks tebal' : 'Teks tebal'}
                           aria-pressed={selectedProps.bold ?? false}
-                          icon={<Bold size={18} aria-hidden="true" />}
+                          icon={<Bold size={16} aria-hidden="true" />}
                           onClick={() =>
                             updateElement(selected.id, {}, { bold: !(selectedProps.bold ?? false) })
                           }
                         />
                         <IconButton
-                          variant={selectedProps.italic ? 'primary' : 'secondary'}
+                          size="xs"
+                          shape="square"
+                          variant={selectedProps.italic ? 'primary' : 'ghost'}
                           label={selectedProps.italic ? 'Nonaktifkan teks miring' : 'Teks miring'}
                           aria-pressed={selectedProps.italic ?? false}
-                          icon={<Italic size={18} aria-hidden="true" />}
+                          icon={<Italic size={16} aria-hidden="true" />}
                           onClick={() =>
                             updateElement(selected.id, {}, { italic: !(selectedProps.italic ?? false) })
                           }
                         />
                         <span {...stylex.props(editorStyles.panelIconDivider)} aria-hidden="true" />
                         <IconButton
-                          variant={(selectedProps.align ?? 'center') === 'left' ? 'primary' : 'secondary'}
+                          size="xs"
+                          shape="square"
+                          variant={(selectedProps.align ?? 'center') === 'left' ? 'primary' : 'ghost'}
                           label="Rata kiri"
                           aria-pressed={(selectedProps.align ?? 'center') === 'left'}
-                          icon={<AlignLeft size={18} aria-hidden="true" />}
+                          icon={<AlignLeft size={16} aria-hidden="true" />}
                           onClick={() => updateElement(selected.id, {}, { align: 'left' })}
                         />
                         <IconButton
-                          variant={(selectedProps.align ?? 'center') === 'center' ? 'primary' : 'secondary'}
+                          size="xs"
+                          shape="square"
+                          variant={(selectedProps.align ?? 'center') === 'center' ? 'primary' : 'ghost'}
                           label="Rata tengah"
                           aria-pressed={(selectedProps.align ?? 'center') === 'center'}
-                          icon={<AlignCenter size={18} aria-hidden="true" />}
+                          icon={<AlignCenter size={16} aria-hidden="true" />}
                           onClick={() => updateElement(selected.id, {}, { align: 'center' })}
                         />
                         <IconButton
-                          variant={(selectedProps.align ?? 'center') === 'right' ? 'primary' : 'secondary'}
+                          size="xs"
+                          shape="square"
+                          variant={(selectedProps.align ?? 'center') === 'right' ? 'primary' : 'ghost'}
                           label="Rata kanan"
                           aria-pressed={(selectedProps.align ?? 'center') === 'right'}
-                          icon={<AlignRight size={18} aria-hidden="true" />}
+                          icon={<AlignRight size={16} aria-hidden="true" />}
                           onClick={() => updateElement(selected.id, {}, { align: 'right' })}
                         />
                       </div>
@@ -1323,9 +1369,11 @@ export function EditorPage({ projectId }: { projectId: string }) {
                     aria-label="Aksi elemen"
                   >
                     <IconButton
-                      variant="secondary"
+                      size="xs"
+                      shape="square"
+                      variant="ghost"
                       label="Ratakan ke tengah"
-                      icon={<AlignCenterHorizontal size={18} aria-hidden="true" />}
+                      icon={<AlignCenterHorizontal size={16} aria-hidden="true" />}
                       onClick={() =>
                         commit(
                           elements.map((element) =>
@@ -1337,26 +1385,32 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       }
                     />
                     <IconButton
-                      variant="secondary"
+                      size="xs"
+                      shape="square"
+                      variant="ghost"
                       label="Lapisan ke depan"
-                      icon={<BringToFront size={18} aria-hidden="true" />}
+                      icon={<BringToFront size={16} aria-hidden="true" />}
                       onClick={() => commit(moveLayer(elements, selected.id, 'depan'))}
                     />
                     <IconButton
-                      variant="secondary"
+                      size="xs"
+                      shape="square"
+                      variant="ghost"
                       label="Lapisan ke belakang"
-                      icon={<SendToBack size={18} aria-hidden="true" />}
+                      icon={<SendToBack size={16} aria-hidden="true" />}
                       onClick={() => commit(moveLayer(elements, selected.id, 'belakang'))}
                     />
                     <IconButton
-                      variant={selected.locked ? 'primary' : 'secondary'}
+                      size="xs"
+                      shape="square"
+                      variant={selected.locked ? 'primary' : 'ghost'}
                       label={selected.locked ? 'Buka kunci elemen' : 'Kunci elemen'}
                       aria-pressed={Boolean(selected.locked)}
                       icon={
                         selected.locked ? (
-                          <Lock size={18} aria-hidden="true" />
+                          <Lock size={16} aria-hidden="true" />
                         ) : (
-                          <LockOpen size={18} aria-hidden="true" />
+                          <LockOpen size={16} aria-hidden="true" />
                         )
                       }
                       onClick={() =>
@@ -1364,9 +1418,11 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       }
                     />
                     <IconButton
-                      variant="secondary"
+                      size="xs"
+                      shape="square"
+                      variant="ghost"
                       label="Duplikat elemen"
-                      icon={<Copy size={18} aria-hidden="true" />}
+                      icon={<Copy size={16} aria-hidden="true" />}
                       onClick={() => {
                         const copy = duplicateElement(
                           selected,
@@ -1378,9 +1434,11 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       }}
                     />
                     <IconButton
-                      variant="danger"
+                      size="xs"
+                      shape="square"
+                      variant="ghost-danger"
                       label="Hapus elemen"
-                      icon={<Trash2 size={18} aria-hidden="true" />}
+                      icon={<Trash2 size={16} aria-hidden="true" />}
                       onClick={() => {
                         commit(elements.filter((element) => element.id !== selected.id));
                         setSelectedId(null);
@@ -1411,11 +1469,11 @@ export function EditorPage({ projectId }: { projectId: string }) {
                       </span>
                     </h2>
                     <IconButton
-                      size="sm"
+                      size="xs"
                       variant="ghost"
-                      shape="circle"
+                      shape="square"
                       label="Tutup panel properti"
-                      icon={<X size={18} aria-hidden="true" />}
+                      icon={<X size={16} aria-hidden="true" />}
                       onClick={() => setPanelOpen(false)}
                     />
                   </div>
@@ -1431,57 +1489,71 @@ export function EditorPage({ projectId }: { projectId: string }) {
                   </p>
                   {activePage ? (
                     <>
-                      <TextField
-                        label="Nama halaman"
-                        id="page-name"
-                        type="text"
-                        value={activePage.name}
-                        onChange={(event) => {
-                          const name = event.target.value;
-                          setPages((list) =>
-                            list.map((page) =>
-                              page.id === activePage.id ? { ...page, name } : page,
-                            ),
-                          );
-                          void renamePage(db, activePage.id, name);
-                        }}
-                      />
-                      <ColorPickerField
-                        id="page-bg"
-                        label="Warna latar halaman"
-                        value={activePage.backgroundColor ?? '#ffffff'}
-                        onChange={(backgroundColor) => {
-                          setPages((list) =>
-                            list.map((page) =>
-                              page.id === activePage.id
-                                ? { ...page, backgroundColor }
-                                : page,
-                            ),
-                          );
-                          void renamePage(db, activePage.id, activePage.name, backgroundColor);
-                        }}
-                      />
+                      <div {...stylex.props(editorStyles.row)}>
+                        <div {...stylex.props(editorStyles.rowField)}>
+                          <TextField
+                            compact
+                            label="Nama halaman"
+                            id="page-name"
+                            type="text"
+                            value={activePage.name}
+                            onChange={(event) => {
+                              const name = event.target.value;
+                              setPages((list) =>
+                                list.map((page) =>
+                                  page.id === activePage.id ? { ...page, name } : page,
+                                ),
+                              );
+                              void renamePage(db, activePage.id, name);
+                            }}
+                          />
+                        </div>
+                        <div {...stylex.props(editorStyles.rowField)}>
+                          <ColorPickerField
+                            compact
+                            id="page-bg"
+                            label="Warna latar"
+                            value={activePage.backgroundColor ?? '#ffffff'}
+                            onChange={(backgroundColor) => {
+                              setPages((list) =>
+                                list.map((page) =>
+                                  page.id === activePage.id
+                                    ? { ...page, backgroundColor }
+                                    : page,
+                                ),
+                              );
+                              void renamePage(db, activePage.id, activePage.name, backgroundColor);
+                            }}
+                          />
+                        </div>
+                      </div>
                       <div
                         {...stylex.props(editorStyles.toolbarGroup)}
                         role="group"
                         aria-label="Aksi halaman"
                       >
                         <IconButton
-                          variant="secondary"
+                          size="xs"
+                          shape="square"
+                          variant="ghost"
                           label="Geser halaman ke depan"
-                          icon={<ArrowLeft size={18} aria-hidden="true" />}
+                          icon={<ArrowLeft size={16} aria-hidden="true" />}
                           onClick={() => void handleMovePage('sebelum')}
                         />
                         <IconButton
-                          variant="secondary"
+                          size="xs"
+                          shape="square"
+                          variant="ghost"
                           label="Geser halaman ke belakang"
-                          icon={<ArrowRight size={18} aria-hidden="true" />}
+                          icon={<ArrowRight size={16} aria-hidden="true" />}
                           onClick={() => void handleMovePage('sesudah')}
                         />
                         <IconButton
-                          variant="danger"
+                          size="xs"
+                          shape="square"
+                          variant="ghost-danger"
                           label="Hapus halaman"
-                          icon={<Trash2 size={18} aria-hidden="true" />}
+                          icon={<Trash2 size={16} aria-hidden="true" />}
                           onClick={() => void handleDeletePage(activePage)}
                         />
                       </div>
@@ -1495,5 +1567,6 @@ export function EditorPage({ projectId }: { projectId: string }) {
         </>
       )}
     </main>
+    </div>
   );
 }

@@ -314,6 +314,7 @@ export function ExportPage({ projectId }: { projectId: string }) {
           <HeaderPage
             title="Ekspor"
             description="Siapkan file cetak PDF atau gambar PNG dari halaman undangan."
+            showProjectMenu={false}
             back={
               <BackLink to="/" aria-label="Kembali ke daftar proyek">
                 <ArrowLeft size={16} aria-hidden="true" />

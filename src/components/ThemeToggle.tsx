@@ -33,6 +33,7 @@ export function ThemeToggle({
       aria-label="Tema tampilan"
       {...stylex.props(
         componentStyles.themeToggleGroup,
+        !showLabels && componentStyles.themeToggleGroupCompact,
         fullWidth && componentStyles.themeToggleFull,
       )}
     >
@@ -49,6 +50,7 @@ export function ThemeToggle({
             onClick={() => onChange(optionValue)}
             {...stylex.props(
               componentStyles.themeToggleOption,
+              !showLabels && componentStyles.themeToggleOptionIconOnly,
               checked && componentStyles.themeToggleOptionActive,
             )}
           >

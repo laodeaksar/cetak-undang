@@ -3,6 +3,7 @@ import path from 'node:path';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
+  ActiveProjectProvider,
   Alert,
   Badge,
   Button,
@@ -37,6 +38,7 @@ import {
   Wordmark,
 } from '@/components';
 import { acquireScrollLock, getActiveScrollLockCount } from '@/lib/scrollLock';
+import { PagePreview } from '@/features/templates/PagePreview';
 
 describe('komponen bersama', () => {
   it('Button menampilkan teks, varian ghost, ikon, dan loading menonaktifkan tombol', () => {
@@ -60,11 +62,49 @@ describe('komponen bersama', () => {
   });
 
   it('IconButton menyertakan aria-label dan title untuk aksesibilitas', () => {
-    const html = renderToString(
+    const circleHtml = renderToString(
       <IconButton label="Tutup panel" shape="circle" icon={<span>×</span>} />,
     );
-    expect(html).toContain('aria-label="Tutup panel"');
-    expect(html).toContain('title="Tutup panel"');
+    expect(circleHtml).toContain('aria-label="Tutup panel"');
+    expect(circleHtml).toContain('title="Tutup panel"');
+
+    const squareXsGhostHtml = renderToString(
+      <IconButton label="Tambah teks" variant="ghost" size="xs" shape="square" icon={<span>T</span>} />,
+    );
+    expect(squareXsGhostHtml).toContain('aria-label="Tambah teks"');
+    expect(squareXsGhostHtml).toContain('title="Tambah teks"');
+    expect(squareXsGhostHtml).not.toBe(circleHtml);
+
+    const ghostDangerHtml = renderToString(
+      <IconButton label="Hapus elemen" variant="ghost-danger" size="xs" shape="square" icon={<span>×</span>} />,
+    );
+    expect(ghostDangerHtml).toContain('aria-label="Hapus elemen"');
+    expect(ghostDangerHtml).not.toBe(squareXsGhostHtml);
+
+    const xsSelectHtml = renderToString(
+      <PopoverSelect ariaLabel="Pilih ornamen" autoWidth size="xs" value="bunga">
+        <option value="bunga">Bunga</option>
+      </PopoverSelect>,
+    );
+    expect(xsSelectHtml).toContain('aria-label="Pilih ornamen"');
+    expect(xsSelectHtml).toContain('Bunga');
+
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const editorSrc = readFileSync(path.join(rootDir, 'src/features/editor/EditorPage.tsx'), 'utf8');
+    const editorStyleSrc = readFileSync(path.join(rootDir, 'src/styles/editor.ts'), 'utf8');
+    const iconButtonBlocks = editorSrc.match(/<IconButton[\s\S]*?\/>/g) ?? [];
+    expect(iconButtonBlocks.length).toBeGreaterThanOrEqual(28);
+    for (const block of iconButtonBlocks) {
+      expect(block).toContain('size="xs"');
+      expect(block).toContain('shape="square"');
+      expect(block).not.toContain('variant="secondary"');
+      expect(block).not.toContain("'secondary'");
+      expect(block).not.toContain('variant="danger"');
+    }
+    expect(editorSrc).toContain('variant="ghost-danger"');
+    expect(editorSrc).toContain('to="/proyek/$id/ekspor"');
+    expect(editorStyleSrc).toContain('tabAddButton:');
+    expect(editorStyleSrc.match(/tabAddButton:[\s\S]*?borderRadius:\s*8/)).toBeTruthy();
   });
 
   it('TextField menghubungkan label, error, dan helperText', () => {
@@ -402,9 +442,39 @@ describe('komponen bersama', () => {
     expect(xs).toContain('Penutup');
     expect(xs).toContain('aria-selected="true"');
     expect(xs).toContain('+ Halaman');
+    expect(xs).toContain('data-tabs-track="true"');
     // Pastikan tombol trailing tetap di luar kontainer tablist agar semantik ARIA valid.
     const tablistEnd = xs.indexOf('</div>', xs.indexOf('role="tablist"'));
     expect(xs.indexOf('+ Halaman')).toBeGreaterThan(tablistEnd);
+
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const componentsStyleSource = readFileSync(
+      path.join(rootDir, 'src/styles/components.ts'),
+      'utf8',
+    );
+    const tabsSource = readFileSync(path.join(rootDir, 'src/components/Tabs.tsx'), 'utf8');
+
+    const tabsWrapBlock = componentsStyleSource.slice(
+      componentsStyleSource.indexOf('tabsWrap: {'),
+      componentsStyleSource.indexOf('tabsWrapXs: {'),
+    );
+    const tabsListBlock = componentsStyleSource.slice(
+      componentsStyleSource.indexOf('tabsList: {'),
+      componentsStyleSource.indexOf('tabsListXs: {'),
+    );
+    const tabsTrackBlock = componentsStyleSource.slice(
+      componentsStyleSource.indexOf('tabsTrack: {'),
+      componentsStyleSource.indexOf('tabsTrackXs: {'),
+    );
+
+    // Wadah luar dan kapsul tabs tidak menggulir; hanya jalur tombol tab yang menggulir.
+    expect(tabsWrapBlock).not.toContain("overflowX: 'auto'");
+    expect(tabsListBlock).toContain("overflow: 'hidden'");
+    expect(tabsListBlock).toContain("maxWidth: '100%'");
+    expect(tabsTrackBlock).toContain("overflowX: 'auto'");
+    expect(tabsTrackBlock).toContain("scrollbarWidth: 'none'");
+    expect(tabsSource).not.toContain('list.parentElement?.parentElement');
+    expect(tabsSource).toContain('list.scrollTo(');
   });
 
   it('EditorPage memakai toolbar ikon ber-tooltip, panel berikon, tombol tutup panel, auto-tutup setelah hapus halaman, dan + Halaman di dalam tabs', () => {
@@ -500,37 +570,86 @@ describe('komponen bersama', () => {
     expect(error).toContain('Gagal simpan');
   });
 
-  it('AppShell menyisakan ikon menu saja di bilah menu dan menempatkan Bantuan hanya di dalam menu', () => {
+  it('AppShell mengeluarkan Menu Proyek dari menu utama, menyembunyikan dock kapsul HP di dalam proyek, dan HeaderPage menampilkan tombol bulat Menu Proyek', () => {
     const rootDir = path.resolve(import.meta.dirname, '..');
     const appShellSource = readFileSync(path.join(rootDir, 'src/components/AppShell.tsx'), 'utf8');
     const headerPageSource = readFileSync(path.join(rootDir, 'src/components/HeaderPage.tsx'), 'utf8');
+    const projectMenuSource = readFileSync(path.join(rootDir, 'src/components/ProjectMenu.tsx'), 'utf8');
+    const componentStyleSource = readFileSync(
+      path.join(rootDir, 'src/styles/components.ts'),
+      'utf8',
+    );
 
-    // Tautan Bantuan hanya muncul sekali di AppShell (di dalam panel menu) dan tidak ada di HeaderPage.
+    // Tautan Bantuan hanya ada di AppShell dan tidak ada di HeaderPage.
     const helpLinksInShell = appShellSource.match(/to="\/bantuan"/g) ?? [];
-    expect(helpLinksInShell).toHaveLength(1);
+    expect(helpLinksInShell.length).toBeGreaterThanOrEqual(1);
     expect(headerPageSource).not.toContain('/bantuan');
     expect(headerPageSource).not.toContain('showHelp');
 
-    // Bilah menu desktop dan bar bawah HP memakai tombol ikon saja tanpa tombol Proyek/Bantuan tambahan.
+    // Dock bawah HP hanya tampil di luar proyek (Daftar Proyek & Bantuan), berbentuk dock kapsul berisi Proyek, Bantuan, & tombol Menu.
+    expect(appShellSource).toContain('const showMobileDock = !activeProject;');
+    expect(appShellSource).toContain('{showMobileDock ? (');
+    expect(appShellSource).toContain('showMobileDock ? componentStyles.shellMainWithMobileDock : null');
     const mobilePillBlock =
-      appShellSource.match(/shellMobilePill[\s\S]*?<\/div>/)?.[0] ?? '';
-    expect(mobilePillBlock).toContain('<IconButton');
-    expect(mobilePillBlock).not.toContain('Proyek');
-    expect(mobilePillBlock).not.toContain('Bantuan');
+      appShellSource.match(/shellMobilePill[\s\S]*?<\/nav>/)?.[0] ?? '';
+    expect(mobilePillBlock).toContain('shellMobileDockItem');
+    expect(mobilePillBlock).toContain('shellMobileDockItemActive');
+    expect(mobilePillBlock).toContain('isHomeActive ? componentStyles.shellMobileDockItemActive : null');
+    expect(mobilePillBlock).toContain('isHelpActive ? componentStyles.shellMobileDockItemActive : null');
+    expect(mobilePillBlock).toContain('>Proyek<');
+    expect(mobilePillBlock).toContain('>Bantuan<');
+    expect(mobilePillBlock).toContain('>Menu<');
+    expect(componentStyleSource).toContain('shellMobileDockItem:');
+    expect(componentStyleSource).toContain('shellMainWithMobileDock:');
 
-    const desktopMenuBlock =
-      appShellSource.match(/shellDesktopMenuWrap[\s\S]*?\{desktopMenuOpen/)?.[0] ?? '';
-    expect(desktopMenuBlock).toContain('<IconButton');
-    expect(desktopMenuBlock).not.toContain('>Menu<');
+    // Di bilah atas desktop, navigasi Daftar Proyek & Bantuan serta pengalih tema ikon saja tampil langsung tanpa tombol menu lipat.
+    const desktopHeaderBlock =
+      appShellSource.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
+    expect(desktopHeaderBlock).toContain('shellTopLeft');
+    expect(desktopHeaderBlock).toContain('shellDesktopNav');
+    expect(desktopHeaderBlock).toContain('>Daftar Proyek<');
+    expect(desktopHeaderBlock).toContain('>Bantuan<');
+    expect(desktopHeaderBlock).toContain('showLabels={false}');
+    expect(appShellSource).not.toContain('shellDesktopMenuWrap');
+    expect(appShellSource).not.toContain('shellDesktopPopover');
+    expect(appShellSource).not.toContain('Buka menu utama');
 
-    // Menu Proyek (8 item) hanya di AppShell (bagian atas menu saat proyek dibuka), bukan di HeaderPage.
-    expect(headerPageSource).not.toContain('Menu proyek');
-    expect(headerPageSource).not.toContain('PROJECT_NAV_ITEMS');
-    const menuProyekPos = appShellSource.indexOf('Menu Proyek');
-    const navigasiPos = appShellSource.indexOf('>Navigasi<');
-    expect(menuProyekPos).toBeGreaterThan(-1);
-    expect(menuProyekPos).toBeLessThan(navigasiPos);
-    expect(appShellSource).toContain('{activeProject ? (');
+    // Menu Proyek (8 item) sudah dikeluarkan dari menu utama AppShell dan dipindahkan ke HeaderPage (ProjectMenu).
+    expect(appShellSource).not.toContain('Menu Proyek');
+    expect(appShellSource).not.toContain('aria-label="Menu proyek"');
+    expect(appShellSource).toContain('<ActiveProjectProvider value={activeProject}>');
+
+    expect(headerPageSource).toContain('useActiveProject()');
+    expect(headerPageSource).toContain('<ProjectMenu project={activeProject} />');
+    expect(projectMenuSource).toContain('size="xs"');
+    expect(projectMenuSource).toContain('shape="circle"');
+    expect(projectMenuSource).toContain("open ? 'primary' : 'ghost'");
+    expect(projectMenuSource).toContain('Menu Proyek');
+    expect(projectMenuSource).toContain('PROJECT_NAV_ITEMS.map');
+    expect(projectMenuSource).toContain("event.key === 'Escape'");
+
+    // Render HeaderPage di dalam proyek menampilkan tombol ikon bulat Menu Proyek di pojok kanan atas.
+    const insideProjectHtml = renderToString(
+      <ActiveProjectProvider value={{ projectId: 'p1', section: 'editor' }}>
+        <HeaderPage
+          title="Editor"
+          back={<a href="/proyek/p1">Ringkasan Proyek</a>}
+        />
+      </ActiveProjectProvider>,
+    );
+    expect(insideProjectHtml).toContain('Buka menu proyek');
+    expect(insideProjectHtml.indexOf('Ringkasan Proyek')).toBeLessThan(
+      insideProjectHtml.indexOf('Buka menu proyek'),
+    );
+
+    // Di luar proyek atau saat showProjectMenu={false}, tombol Menu Proyek tidak muncul.
+    const hiddenHtml = renderToString(
+      <ActiveProjectProvider value={{ projectId: 'p1', section: 'editor' }}>
+        <HeaderPage title="Editor" showProjectMenu={false} />
+      </ActiveProjectProvider>,
+    );
+    expect(hiddenHtml).not.toContain('Buka menu proyek');
+    expect(renderToString(<HeaderPage title="Daftar Proyek" />)).not.toContain('Buka menu proyek');
   });
 
   it('parseProjectRoute hanya mengembalikan proyek aktif saat halaman proyek dibuka', () => {
@@ -609,22 +728,30 @@ describe('komponen bersama', () => {
     expect(labelSource).toContain("'pt'");
     expect(projectListSource).toContain('unit="mm"');
 
-    // Font, Ukuran, dan Warna selalu sejajar dalam 1 baris 3 kolom dengan tinggi 44px.
+    // Panel Editor memakai kisi 2 kolom per baris (Font lebar penuh, lalu Ukuran & Warna sejajar 2 kolom; row juga 2 kolom).
+    const rowBlock =
+      editorStyle.match(/\brow:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
+    expect(rowBlock).toContain("display: 'grid'");
+    expect(rowBlock).toContain("gridTemplateColumns: 'repeat(2, minmax(0, 1fr))'");
+
     const textStyleRowBlock =
       editorStyle.match(/textStyleRow:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
     expect(textStyleRowBlock).toContain("display: 'grid'");
-    expect(textStyleRowBlock).toMatch(
-      /gridTemplateColumns:\s*'minmax\(0,\s*[\d.]+fr\)\s+minmax\(0,\s*[\d.]+fr\)\s+minmax\(0,\s*[\d.]+fr\)'/,
-    );
+    expect(textStyleRowBlock).toContain("gridTemplateColumns: 'repeat(2, minmax(0, 1fr))'");
     expect(textStyleRowBlock).toContain("alignItems: 'end'");
 
+    expect(editorSource).toContain('id="el-font"');
     const fontRowSource =
       editorSource.match(/editorStyles\.textStyleRow[\s\S]*?<\/div>/)?.[0] ?? '';
-    expect(fontRowSource).toContain('id="el-font"');
+    expect(fontRowSource).not.toContain('id="el-font"');
     expect(fontRowSource).toContain('id="el-font-size"');
     expect(fontRowSource).toContain('label="Ukuran"');
     expect(fontRowSource).toContain('id="el-color"');
-    expect((fontRowSource.match(/\bcompact\b/g) ?? []).length).toBe(3);
+    expect((fontRowSource.match(/\bcompact\b/g) ?? []).length).toBe(2);
+    expect(editorSource.indexOf('id="el-font"')).toBeLessThan(
+      editorSource.indexOf('editorStyles.textStyleRow'),
+    );
+    expect(editorSource).toMatch(/editorStyles\.row[\s\S]*?id="page-name"[\s\S]*?id="page-bg"/);
 
     const inputWithUnitBlock =
       componentStyle.match(/inputWithUnit:\s*\{[\s\S]*?\n  \},/)?.[0] ?? '';
@@ -735,7 +862,6 @@ describe('komponen bersama', () => {
       'popoverSurface',
       'timeList',
       'modal',
-      'shellDesktopPopover',
       'shellMobilePopover',
     ]) {
       const block = componentStyle.match(new RegExp(`${styleName}:\\s*\\{[\\s\\S]*?\\n  \\},`))?.[0] ?? '';
@@ -949,17 +1075,21 @@ describe('komponen bersama', () => {
       labelPageSource.match(/activeTab === 'tata-letak'[\s\S]*?activeTab === 'cetak'/)?.[0] ?? '';
     expect(layoutTabBlock).toContain('labelStyles.singlePreviewWrap');
     expect(layoutTabBlock).toContain('labelStyles.singlePreviewCornerAction');
-    expect(layoutTabBlock).toContain('<Settings size={18}');
+    expect(layoutTabBlock).toContain('<Settings size={16}');
+    expect(layoutTabBlock).toContain('<RotateCcw size={16}');
+    expect(layoutTabBlock).toContain('label="Kembalikan tata letak bawaan"');
+    expect(layoutTabBlock).toContain('onClick={resetLayoutToDefault}');
     expect(layoutTabBlock).toContain('aria-pressed={layoutPanelOpen}');
     expect(layoutTabBlock).toContain('editorStyles.layout');
     expect(layoutTabBlock).toContain('editorStyles.panel');
     expect(layoutTabBlock).toContain('Posisi &amp; Jarak');
-    expect(layoutTabBlock).toContain('<X size={18}');
+    expect(layoutTabBlock).toContain('<X size={16}');
     expect(layoutTabBlock).toContain('id="layout-vertical-align"');
     expect(layoutTabBlock).toContain("'Jarak tepi samping'");
     expect(layoutTabBlock).toContain("'Jarak tepi atas/bawah'");
     expect(layoutTabBlock).toContain("'Jarak antarbaris'");
     expect(layoutTabBlock).not.toContain('labelStyles.formGrid');
+    expect(layoutTabBlock).not.toContain('labelStyles.layoutToolbar');
     expect(labelPageSource).not.toContain('popoverTarget=');
     expect(layoutTabBlock).toContain('<LabelContent');
     expect(layoutTabBlock).toContain('labelStyles.blockTabsWrap');
@@ -971,15 +1101,23 @@ describe('komponen bersama', () => {
     expect(layoutTabBlock).toContain('moveBlock(index, -1)');
     expect(layoutTabBlock).toContain('moveBlock(index, 1)');
     expect(layoutTabBlock).toContain('removeCustomBlock(block.id)');
-    expect(layoutTabBlock).toContain('Tambah Teks');
-    expect(layoutTabBlock).toContain('Kembalikan Bawaan');
+    expect(layoutTabBlock).not.toContain('Disembunyikan');
+
+    // Seluruh tombol ikon pada tab Tata Letak Label memakai xs + square + ghost (atau primary saat aktif / ghost-danger untuk hapus).
+    const layoutIconButtons = layoutTabBlock.match(/<IconButton[\s\S]*?\/>/g) ?? [];
+    expect(layoutIconButtons.length).toBeGreaterThanOrEqual(7);
+    for (const block of layoutIconButtons) {
+      expect(block).toContain('size="xs"');
+      expect(block).toContain('shape="square"');
+      expect(block).not.toContain('secondary');
+    }
 
     // Pilihan rata kanan ada di Tampilan Label dan LabelContent mengikuti line.align.
     expect(labelPageSource).toContain('<option value="right">Kanan</option>');
     expect(labelPageSource).toContain("line.align === 'center'");
     expect(labelPageSource).toContain("line.align === 'right'");
 
-    // Pratinjau stiker mengunci color-scheme light, tinta aman, latar gelap untuk tinta terang, dan ikon pojok.
+    // Pratinjau stiker mengunci color-scheme light, tinta aman, latar gelap untuk tinta terang, dan ikon pojok kiri atas.
     const labelStylesSource = readFileSync(
       path.join(rootDir, 'src/styles/labels.ts'),
       'utf8',
@@ -988,7 +1126,11 @@ describe('komponen bersama', () => {
     expect(labelStylesSource).toContain("color: '#111111'");
     expect(labelStylesSource).toContain('paperDarkPreview');
     expect(labelStylesSource).toContain('singlePreviewCornerAction:');
-    expect(labelStylesSource).toContain("position: 'absolute'");
+    expect(labelStylesSource).toMatch(
+      /singlePreviewCornerAction:\s*\{[^}]*position:\s*'absolute'[^}]*top:\s*10[^}]*start:\s*10/,
+    );
+    expect(labelStylesSource).toMatch(/tabAddButton:[\s\S]*?borderRadius:\s*8/);
+    expect(labelStylesSource).not.toContain('layoutToolbar:');
     expect(labelStylesSource).toContain("overflowX: 'hidden'");
     expect(labelStylesSource).not.toMatch(/previewWrap:\s*\{[^}]*overflowX:\s*'auto'/);
     expect(labelStylesSource).not.toMatch(/singlePreviewWrap:\s*\{[^}]*overflowX:\s*'auto'/);
@@ -1251,5 +1393,186 @@ describe('komponen bersama', () => {
     expect(labelPageSrc).toContain('layoutPanelScrolled && editorStyles.panelTitleFixed');
     expect(labelPageSrc).toContain('onScroll={handleLayoutPanelScroll}');
     expect(labelPageSrc).toContain('editorStyles.panelBody');
+  });
+
+  it('ProjectSummaryPage memindahkan pengeditan teks ke langsung di atas pratinjau yang diperbesar tanpa daftar teks terpisah', () => {
+    const sampleElements = [
+      {
+        id: 'frame-1',
+        kind: 'bentuk',
+        xMm: 4,
+        yMm: 4,
+        widthMm: 100,
+        heightMm: 140,
+        layer: 3,
+        props: { shape: 'kotak' as const, stroke: '#111111', strokeWidthMm: 0.4 },
+      },
+      {
+        id: 'text-1',
+        kind: 'teks',
+        xMm: 10,
+        yMm: 20,
+        widthMm: 88,
+        heightMm: 14,
+        layer: 1,
+        props: { text: 'Undangan Pernikahan', fontSizeMm: 5 },
+      },
+      {
+        id: 'text-2',
+        kind: 'teks',
+        xMm: 10,
+        yMm: 42,
+        widthMm: 88,
+        heightMm: 12,
+        layer: 2,
+        props: { text: '', fontSizeMm: 4 },
+      },
+    ];
+
+    // Mode pasif (Galeri/Ekspor/Digital) tidak merender tombol klik.
+    const passiveHtml = renderToString(
+      <PagePreview
+        paperWidthMm={108}
+        paperHeightMm={148}
+        backgroundColor="#ffffff"
+        elements={sampleElements}
+        widthPx={280}
+      />,
+    );
+    expect(passiveHtml).toContain('Undangan Pernikahan');
+    expect(passiveHtml).not.toContain('<button');
+
+    // Mode edit (Ringkasan Proyek) merender teks sebagai tombol aksesibel dan menampilkan tanda (kosong) bila teks kosong.
+    const editableHtml = renderToString(
+      <PagePreview
+        paperWidthMm={108}
+        paperHeightMm={148}
+        backgroundColor="#ffffff"
+        elements={sampleElements}
+        widthPx={400}
+        activeTextId="text-1"
+        onTextClick={() => {}}
+      />,
+    );
+    expect(editableHtml).toContain('<button');
+    expect(editableHtml).toContain('aria-label="Ubah teks: Undangan Pernikahan"');
+    expect(editableHtml).toContain('aria-label="Ubah teks kosong"');
+    expect(editableHtml).toContain('(kosong)');
+
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const summarySrc = readFileSync(
+      path.join(rootDir, 'src/features/projects/ProjectSummaryPage.tsx'),
+      'utf8',
+    );
+    const previewSrc = readFileSync(
+      path.join(rootDir, 'src/features/templates/PagePreview.tsx'),
+      'utf8',
+    );
+    const templateStyleSrc = readFileSync(path.join(rootDir, 'src/styles/templates.ts'), 'utf8');
+
+    // Daftar teks terpisah di bawah pratinjau sudah dipindahkan ke interaksi pratinjau & jendela Ubah Teks.
+    expect(summarySrc).not.toContain('Teks di Halaman');
+    expect(summarySrc).not.toContain('templateStyles.elementList');
+    expect(summarySrc).toContain('onTextClick={');
+    expect(summarySrc).toContain('ResizeObserver');
+    expect(summarySrc).toContain('MAX_PREVIEW_WIDTH_PX = 440');
+    expect(summarySrc).toContain('Kembalikan Otomatis');
+    expect(summarySrc).toContain('Ketuk teks langsung pada pratinjau untuk mengubah isinya.');
+
+    // Elemen dekorasi tidak menghalangi ketukan teks dan gaya tombol teks bersih saat diam.
+    expect(previewSrc).toContain('templateStyles.previewNonInteractive');
+    expect(templateStyleSrc).toContain("pointerEvents: 'none'");
+    expect(templateStyleSrc).toContain('previewTextButton:');
+    expect(templateStyleSrc).not.toContain('elementList:');
+  });
+
+  it('halaman Label, Daftar Tamu, dan Ringkasan Proyek tidak menampilkan kotak ringkasan StatGrid agar langsung ke isi utama', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const pages = [
+      'src/features/labels/LabelPage.tsx',
+      'src/features/guests/GuestsPage.tsx',
+      'src/features/projects/ProjectSummaryPage.tsx',
+    ];
+    for (const relPath of pages) {
+      const source = readFileSync(path.join(rootDir, relPath), 'utf8');
+      expect(source).not.toContain('<StatGrid');
+      expect(source).not.toContain('<StatCard');
+    }
+  });
+
+  it('sampul undangan digital menampilkan sapaan tamu bergaris halus tanpa gaya stiker dan tanpa tulisan di tempat', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const viewSource = readFileSync(
+      path.join(rootDir, 'src/features/digital/DigitalInvitationView.tsx'),
+      'utf8',
+    );
+    const styleSource = readFileSync(path.join(rootDir, 'src/styles/digital.ts'), 'utf8');
+    const guestBoxBlock = styleSource.slice(
+      styleSource.indexOf('coverGuestBox: {'),
+      styleSource.indexOf('coverGuestLabel:'),
+    );
+
+    expect(viewSource).toContain('Kepada Yth. Bapak/Ibu/Saudara/i');
+    expect(viewSource).not.toContain('di tempat');
+    expect(viewSource).not.toContain('coverPlace');
+    expect(viewSource).not.toContain('<figcaption');
+    expect(viewSource).not.toContain('previewCaption');
+    expect(viewSource).not.toContain('type="radio"');
+    expect(viewSource).toContain('role="radio"');
+    expect(viewSource).toContain('aria-checked={selected}');
+    const coverBlock =
+      viewSource.match(/aria-label="Sampul undangan"[\s\S]*?<\/section>/)?.[0] ?? '';
+    expect(coverBlock).not.toContain('<PagePreview');
+    expect(viewSource).toMatch(/\{!opened\s*\?\s*\(\s*<section[^>]*aria-label="Sampul undangan"/);
+    expect(styleSource).not.toContain('coverPlace');
+    expect(styleSource).not.toContain('radioLabel');
+    expect(guestBoxBlock).toContain("backgroundColor: 'transparent'");
+    expect(guestBoxBlock).toContain('borderTopWidth: 1');
+    expect(guestBoxBlock).toContain('borderBottomWidth: 1');
+    expect(guestBoxBlock).not.toContain('borderRadius:');
+    expect(guestBoxBlock).not.toContain('colors.surfaceLowest');
+  });
+
+  it('panel properti Editor menjadi sidebar penuh menempel di kanan pada desktop dan tetap bisa dibuka tutup', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const editorSrc = readFileSync(path.join(rootDir, 'src/features/editor/EditorPage.tsx'), 'utf8');
+    const editorStyleSrc = readFileSync(path.join(rootDir, 'src/styles/editor.ts'), 'utf8');
+    const labelSrc = readFileSync(path.join(rootDir, 'src/features/labels/LabelPage.tsx'), 'utf8');
+
+    expect(editorSrc).toContain('const [panelOpen, setPanelOpen] = useState(false);');
+    expect(editorSrc).toContain('editorStyles.pageShellWithSidebar');
+    expect(editorSrc).toContain('editorStyles.panelDesktopSidebar');
+    expect(editorSrc).toContain('!panelOpen && editorStyles.panelHidden');
+    expect(labelSrc).not.toContain('panelDesktopSidebar');
+
+    const sidebarBlock = editorStyleSrc.slice(
+      editorStyleSrc.indexOf('panelDesktopSidebar: {'),
+      editorStyleSrc.indexOf('panelHeader: {'),
+    );
+    expect(sidebarBlock).toContain("position: 'fixed'");
+    expect(sidebarBlock).toContain('end: { default: 0');
+    expect(sidebarBlock).toContain('width: { default: 340');
+    expect(sidebarBlock).toContain('bottom: 0');
+    expect(sidebarBlock).toContain('borderStartWidth: 1');
+  });
+
+  it('BackLink bergaya ghost kapsul tanpa garis bawah', () => {
+    const rootDir = path.resolve(import.meta.dirname, '..');
+    const componentStyleSrc = readFileSync(
+      path.join(rootDir, 'src/styles/components.ts'),
+      'utf8',
+    );
+    const backLinkBlock = componentStyleSrc.slice(
+      componentStyleSrc.indexOf('backLink: {'),
+      componentStyleSrc.indexOf('field: {'),
+    );
+
+    expect(backLinkBlock).toContain("textDecoration: 'none'");
+    expect(backLinkBlock).not.toContain('underline');
+    expect(backLinkBlock).toContain("default: 'transparent'");
+    expect(backLinkBlock).toContain("':hover': colors.surfaceHigh");
+    expect(backLinkBlock).toContain("borderColor: 'transparent'");
+    expect(backLinkBlock).toContain('borderRadius: 9999');
+    expect(backLinkBlock).toContain('minHeight: 44');
   });
 });

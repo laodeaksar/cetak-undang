@@ -116,6 +116,7 @@ export function DigitalPreviewPage({
         <HeaderPage
           title="Pratinjau"
           description="Lihat tampilan undangan digital persis seperti yang dibuka tamu."
+          showProjectMenu={false}
           back={
             <BackLink to="/" aria-label="Kembali ke daftar proyek">
               <ArrowLeft size={16} aria-hidden="true" />

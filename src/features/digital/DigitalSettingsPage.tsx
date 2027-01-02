@@ -323,6 +323,7 @@ export function DigitalSettingsPage({ projectId }: { projectId: string }) {
         <HeaderPage
           title="Digital"
           description="Atur galeri, amplop digital, musik, RSVP, ucapan, dan tautan undangan."
+          showProjectMenu={false}
           back={
             <BackLink to="/" aria-label="Kembali ke daftar proyek">
               <ArrowLeft size={16} aria-hidden="true" />

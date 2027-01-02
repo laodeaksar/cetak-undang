@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 import { componentStyles } from '@/styles/components';
+import { ProjectMenu, useActiveProject } from './ProjectMenu';
 
 export interface HeaderPageProps {
   /** Judul halaman ringkas. */
@@ -13,12 +14,14 @@ export interface HeaderPageProps {
   back?: ReactNode;
   /** Tombol aksi ringkas di bawah deskripsi. */
   actions?: ReactNode;
+  /** Tampilkan tombol ikon Menu Proyek di pojok kanan atas saat berada di dalam proyek. */
+  showProjectMenu?: boolean;
 }
 
 /**
  * Kepala halaman bersama CetakUndang:
- * tautan kembali (BackLink) di atas judul, diikuti judul, deskripsi & status,
- * lalu tombol aksi di bawah deskripsi.
+ * baris atas berisi tautan kembali (kiri) dan tombol Menu Proyek (pojok kanan atas saat di dalam proyek),
+ * diikuti judul, deskripsi & status, lalu tombol aksi di bawah deskripsi.
  */
 export function HeaderPage({
   title,
@@ -26,13 +29,26 @@ export function HeaderPage({
   status,
   back,
   actions,
+  showProjectMenu = true,
 }: HeaderPageProps) {
+  const activeProject = useActiveProject();
+  const hasProjectMenu = showProjectMenu && activeProject !== null;
+  const hasTopRow = Boolean(back) || hasProjectMenu;
   const hasActions = Boolean(actions);
   const hasMeta = Boolean(description) || Boolean(status);
 
   return (
     <header {...stylex.props(componentStyles.headerPage)}>
-      {back ? <div {...stylex.props(componentStyles.headerBackRow)}>{back}</div> : null}
+      {hasTopRow ? (
+        <div {...stylex.props(componentStyles.headerTopRow)}>
+          {back ? <div {...stylex.props(componentStyles.headerBackRow)}>{back}</div> : null}
+          {hasProjectMenu ? (
+            <div {...stylex.props(componentStyles.headerProjectMenuSlot)}>
+              <ProjectMenu project={activeProject} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       <h1 {...stylex.props(componentStyles.pageTitle)}>{title}</h1>
 

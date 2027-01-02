@@ -42,8 +42,6 @@ import {
   Modal,
   SearchInput,
   SelectField,
-  StatCard,
-  StatGrid,
   Tabs,
   TextAreaField,
   TextField,
@@ -147,6 +145,7 @@ export function GuestsPage({ projectId }: { projectId: string }) {
           <HeaderPage
             title="Tamu"
             description="Kelola daftar nama tamu untuk pencetakan label stiker dan undangan digital."
+            showProjectMenu={false}
             back={
               <BackLink to="/" aria-label="Kembali ke daftar proyek">
                 <ArrowLeft size={16} aria-hidden="true" />
@@ -200,26 +199,6 @@ export function GuestsPage({ projectId }: { projectId: string }) {
               </>
             }
           />
-
-          <StatGrid>
-            <StatCard label="Total Tamu" value={guests.length} />
-            <StatCard
-              label="Sudah Dicetak"
-              value={guests.filter((g) => g.printed).length}
-              tone="success"
-            />
-            <StatCard
-              label="Belum Dicetak"
-              value={guests.filter((g) => !g.printed).length}
-              tone={guests.some((g) => !g.printed) ? 'accent' : 'default'}
-            />
-            <StatCard
-              label="Nama Ganda"
-              value={duplicateNames.length}
-              tone={duplicateNames.length > 0 ? 'warning' : 'default'}
-              sublabel={duplicateNames.length > 0 ? 'Perlu diperiksa' : 'Semua unik'}
-            />
-          </StatGrid>
 
           {duplicateNames.length > 0 ? (
             <Alert variant="warning">

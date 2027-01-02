@@ -5,6 +5,7 @@ import { FONT_STACKS } from '@/export/fonts';
 import { templateStyles } from '@/styles/templates';
 
 export interface PreviewElement {
+  id?: string;
   kind: string;
   xMm: number;
   yMm: number;
@@ -107,6 +108,8 @@ export function PagePreview({
   elements,
   assetsById,
   widthPx,
+  onTextClick,
+  activeTextId,
 }: {
   paperWidthMm: number;
   paperHeightMm: number;
@@ -115,9 +118,14 @@ export function PagePreview({
   /** Foto hasil editor: id aset -> data URL. */
   assetsById?: Map<string, string>;
   widthPx: number;
+  /** Bila diisi, elemen teks di pratinjau bisa diketuk langsung untuk diubah. */
+  onTextClick?: (element: PreviewElement) => void;
+  /** ID elemen teks yang sedang dipilih/diedit agar sorotan tetap terlihat. */
+  activeTextId?: string | null;
 }) {
   const scale = widthPx / paperWidthMm;
   const sorted = [...elements].sort((a, b) => a.layer - b.layer);
+  const interactive = Boolean(onTextClick);
   return (
     <div
       {...stylex.props(templateStyles.previewPage)}
@@ -128,6 +136,7 @@ export function PagePreview({
       }}
     >
       {sorted.map((element, index) => {
+        const key = element.id ?? index;
         const props = element.props;
         const base = {
           left: element.xMm * scale,
@@ -147,8 +156,11 @@ export function PagePreview({
           const frame = props.frame ?? 'kotak';
           return (
             <div
-              key={index}
-              {...stylex.props(templateStyles.previewElement)}
+              key={key}
+              {...stylex.props(
+                templateStyles.previewElement,
+                interactive ? templateStyles.previewNonInteractive : null,
+              )}
               style={{
                 ...base,
                 overflow: 'hidden',
@@ -180,29 +192,64 @@ export function PagePreview({
           );
         }
         if (element.kind === 'teks') {
+          const textStyle = {
+            ...base,
+            fontFamily: FONT_STACKS[props.fontFamily ?? 'serif'],
+            fontSize: (props.fontSizeMm ?? 3.6) * scale,
+            color: props.color ?? '#1c1c19',
+            textAlign: props.align ?? 'center',
+            fontWeight: props.bold ? 700 : 400,
+            fontStyle: props.italic ? 'italic' : 'normal',
+            letterSpacing: (props.letterSpacingMm ?? 0) * scale,
+            lineHeight: props.lineHeight ?? 1.35,
+          };
+          const rawText = props.text ?? '';
+          if (onTextClick) {
+            const labelPreview = rawText.trim().replace(/\s+/g, ' ').slice(0, 60);
+            const isSelected = Boolean(activeTextId && element.id === activeTextId);
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => onTextClick(element)}
+                title="Ketuk untuk mengubah teks"
+                aria-label={labelPreview ? `Ubah teks: ${labelPreview}` : 'Ubah teks kosong'}
+                {...stylex.props(
+                  templateStyles.previewElement,
+                  templateStyles.previewText,
+                  templateStyles.previewTextButton,
+                  isSelected ? templateStyles.previewTextButtonActive : null,
+                )}
+                style={textStyle}
+              >
+                {rawText.trim() ? (
+                  rawText
+                ) : (
+                  <span {...stylex.props(templateStyles.previewTextEmpty)}>(kosong)</span>
+                )}
+              </button>
+            );
+          }
           return (
             <div
-              key={index}
+              key={key}
               {...stylex.props(templateStyles.previewElement, templateStyles.previewText)}
-              style={{
-                ...base,
-                fontFamily: FONT_STACKS[props.fontFamily ?? 'serif'],
-                fontSize: (props.fontSizeMm ?? 3.6) * scale,
-                color: props.color ?? '#1c1c19',
-                textAlign: props.align ?? 'center',
-                fontWeight: props.bold ? 700 : 400,
-                fontStyle: props.italic ? 'italic' : 'normal',
-                letterSpacing: (props.letterSpacingMm ?? 0) * scale,
-                lineHeight: props.lineHeight ?? 1.35,
-              }}
+              style={textStyle}
             >
-              {props.text ?? ''}
+              {rawText}
             </div>
           );
         }
         if (element.kind === 'ornamen' && props.ornament) {
           return (
-            <div key={index} {...stylex.props(templateStyles.previewElement)} style={base}>
+            <div
+              key={key}
+              {...stylex.props(
+                templateStyles.previewElement,
+                interactive ? templateStyles.previewNonInteractive : null,
+              )}
+              style={base}
+            >
               <OrnamentSvg kind={props.ornament} color={props.color ?? '#7f3015'} />
             </div>
           );
@@ -210,8 +257,11 @@ export function PagePreview({
         const shape = props.shape ?? 'kotak';
         return (
           <div
-            key={index}
-            {...stylex.props(templateStyles.previewElement)}
+            key={key}
+            {...stylex.props(
+              templateStyles.previewElement,
+              interactive ? templateStyles.previewNonInteractive : null,
+            )}
             style={{
               ...base,
               backgroundColor:

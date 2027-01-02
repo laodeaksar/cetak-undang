@@ -223,7 +223,6 @@ export function DigitalInvitationView({
     }
   }
 
-  const firstPage = snapshot.pages[0];
   const hasBothForms = sections.rsvp && sections.wishes;
 
   const rsvpSection = sections.rsvp ? (
@@ -275,24 +274,21 @@ export function DigitalInvitationView({
               ['ragu', 'Masih ragu'],
               ['tidak', 'Tidak hadir'],
             ] as [Attendance, string][]
-          ).map(([value, label]) => (
-            <label
-              key={value}
-              {...stylex.props(
-                digitalStyles.radioLabel,
-                attendance === value && digitalStyles.radioLabelActive,
-              )}
-            >
-              <input
-                type="radio"
-                name="kehadiran"
-                value={value}
-                checked={attendance === value}
-                onChange={() => setAttendance(value)}
-              />
-              {label}
-            </label>
-          ))}
+          ).map(([value, label]) => {
+            const selected = attendance === value;
+            return (
+              <Button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                variant={selected ? 'primary' : 'secondary'}
+                onClick={() => setAttendance(value)}
+              >
+                {label}
+              </Button>
+            );
+          })}
         </div>
         {attendance !== 'tidak' ? (
           <TextField
@@ -398,43 +394,29 @@ export function DigitalInvitationView({
   return (
     <div data-invitation-theme="paq" {...stylex.props(digitalStyles.guestPage)}>
       <div {...stylex.props(digitalStyles.guestColumn)}>
-        <section {...stylex.props(digitalStyles.cover)} aria-label="Sampul undangan">
-          <div {...stylex.props(digitalStyles.coverCard)} data-paq-reveal="true">
-            <p {...stylex.props(digitalStyles.coverKicker)}>
-              Undangan {eventTypeLabel(snapshot.eventType)}
-            </p>
-            {firstPage ? (
-              <PagePreview
-                paperWidthMm={snapshot.paper.widthMm}
-                paperHeightMm={snapshot.paper.heightMm}
-                backgroundColor={firstPage.backgroundColor}
-                elements={firstPage.elements.map((element) => ({
-                  ...element,
-                  props: element.props as ElementProps,
-                }))}
-                assetsById={assetsById}
-                widthPx={Math.min(220, pageWidth)}
-              />
-            ) : null}
-            <h1 {...stylex.props(digitalStyles.coverNames)}>{summary.headlineNames}</h1>
-            {summary.mainSession?.dateLabel ? (
-              <p {...stylex.props(digitalStyles.coverDate)}>{summary.mainSession.dateLabel}</p>
-            ) : null}
-            <div {...stylex.props(digitalStyles.coverGuestBox)}>
-              <p {...stylex.props(digitalStyles.coverGuestLabel)}>
-                Kepada Yth. Bapak/Ibu/Saudara/i
+        {!opened ? (
+          <section {...stylex.props(digitalStyles.cover)} aria-label="Sampul undangan">
+            <div {...stylex.props(digitalStyles.coverCard)} data-paq-reveal="true">
+              <p {...stylex.props(digitalStyles.coverKicker)}>
+                Undangan {eventTypeLabel(snapshot.eventType)}
               </p>
-              <p {...stylex.props(digitalStyles.coverGuestName)}>
-                {guestName.trim() || 'Tamu Undangan'}
-              </p>
-              <p {...stylex.props(digitalStyles.coverPlace)}>di tempat</p>
-            </div>
-            {mode === 'lokal' ? (
-              <div data-paq-badge="true">
-                <Badge variant="warning">Pratinjau lokal — belum diterbitkan</Badge>
+              <h1 {...stylex.props(digitalStyles.coverNames)}>{summary.headlineNames}</h1>
+              {summary.mainSession?.dateLabel ? (
+                <p {...stylex.props(digitalStyles.coverDate)}>{summary.mainSession.dateLabel}</p>
+              ) : null}
+              <div {...stylex.props(digitalStyles.coverGuestBox)}>
+                <p {...stylex.props(digitalStyles.coverGuestLabel)}>
+                  Kepada Yth. Bapak/Ibu/Saudara/i
+                </p>
+                <p {...stylex.props(digitalStyles.coverGuestName)}>
+                  {guestName.trim() || 'Tamu Undangan'}
+                </p>
               </div>
-            ) : null}
-            {!opened ? (
+              {mode === 'lokal' ? (
+                <div data-paq-badge="true">
+                  <Badge variant="warning">Pratinjau lokal — belum diterbitkan</Badge>
+                </div>
+              ) : null}
               <button
                 type="button"
                 {...stylex.props(digitalStyles.openButton)}
@@ -442,11 +424,9 @@ export function DigitalInvitationView({
               >
                 Buka undangan
               </button>
-            ) : null}
-          </div>
-        </section>
-
-        {opened ? (
+            </div>
+          </section>
+        ) : (
           <div ref={contentRef} {...stylex.props(digitalStyles.designPages)} data-paq-reveal="true">
             <section {...stylex.props(digitalStyles.section)}>
               <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
@@ -467,9 +447,6 @@ export function DigitalInvitationView({
                         assetsById={assetsById}
                         widthPx={pageWidth}
                       />
-                      <figcaption {...stylex.props(templateStyles.previewCaption)}>
-                        {page.name}
-                      </figcaption>
                     </figure>
                   ))}
                 </div>
@@ -653,7 +630,7 @@ export function DigitalInvitationView({
             </section>
             <p {...stylex.props(digitalStyles.footerNote)}>Dibuat dengan CetakUndang</p>
           </div>
-        ) : null}
+        )}
       </div>
 
       {sections.music && snapshot.music && safeMusicUrl ? (

@@ -325,6 +325,7 @@ export interface PopoverSelectProps {
   disabled?: boolean;
   required?: boolean;
   autoWidth?: boolean;
+  size?: 'md' | 'xs';
   error?: boolean;
   title?: string;
   ariaLabel?: string;
@@ -348,6 +349,7 @@ export function PopoverSelect({
   disabled,
   required,
   autoWidth,
+  size = 'md',
   error,
   title,
   ariaLabel,
@@ -419,6 +421,7 @@ export function PopoverSelect({
           componentStyles.input,
           componentStyles.popoverTrigger,
           autoWidth && componentStyles.popoverTriggerAuto,
+          size === 'xs' && componentStyles.popoverTriggerXs,
           error && componentStyles.inputError,
         )}
       >
@@ -426,7 +429,7 @@ export function PopoverSelect({
           {activeOption?.label ?? 'Pilih…'}
         </span>
         <span {...stylex.props(componentStyles.popoverTriggerChevron)} aria-hidden="true">
-          <ChevronDown size={16} />
+          <ChevronDown size={size === 'xs' ? 14 : 16} />
         </span>
       </button>
 

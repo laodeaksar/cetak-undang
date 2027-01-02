@@ -204,6 +204,11 @@ html[data-theme-switching='true'] *::after {
   opacity: 0.55;
 }
 
+/* Sembunyikan batang gulir pada jalur tombol tab di browser berbasis WebKit. */
+[data-tabs-track='true']::-webkit-scrollbar {
+  display: none;
+}
+
 /*
  * Reset bawaan browser untuk elemen popover di dalam @layer base agar selalu
  * berada di bawah layer priority StyleX dan tidak menghapus latar solid/bingkai.

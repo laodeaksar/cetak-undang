@@ -37,16 +37,17 @@ export function Tabs<T extends string = string>({
     const list = listRef.current;
     if (!list) return;
     const activeTab = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    const container = list.parentElement?.parentElement;
-    if (!activeTab || !container) return;
-    const tabLeft = activeTab.offsetLeft;
-    const tabRight = tabLeft + activeTab.offsetWidth;
-    const viewLeft = container.scrollLeft;
-    const viewRight = viewLeft + container.clientWidth;
+    if (!activeTab) return;
+    const listRect = list.getBoundingClientRect();
+    const tabRect = activeTab.getBoundingClientRect();
+    const tabLeft = tabRect.left - listRect.left + list.scrollLeft;
+    const tabRight = tabLeft + tabRect.width;
+    const viewLeft = list.scrollLeft;
+    const viewRight = viewLeft + list.clientWidth;
     if (tabLeft < viewLeft) {
-      container.scrollTo({ left: tabLeft, behavior: 'smooth' });
+      list.scrollTo({ left: tabLeft, behavior: 'smooth' });
     } else if (tabRight > viewRight) {
-      container.scrollTo({ left: tabRight - container.clientWidth, behavior: 'smooth' });
+      list.scrollTo({ left: tabRight - list.clientWidth, behavior: 'smooth' });
     }
   }, [value, items]);
 
@@ -60,6 +61,7 @@ export function Tabs<T extends string = string>({
           ref={listRef}
           role="tablist"
           aria-label={ariaLabel}
+          data-tabs-track="true"
           {...stylex.props(componentStyles.tabsTrack, isXs && componentStyles.tabsTrackXs)}
         >
           {items.map((item) => {

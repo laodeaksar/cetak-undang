@@ -224,6 +224,7 @@ export function EventDataPage({ projectId }: { projectId: string }) {
         <HeaderPage
           title="Data Acara"
           description="Isi data acara untuk otomatis mengisi halaman undangan."
+          showProjectMenu={false}
           back={
             <BackLink to="/" aria-label="Kembali ke daftar proyek">
               <ArrowLeft size={16} aria-hidden="true" />

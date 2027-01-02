@@ -64,7 +64,6 @@ import {
 import {
   Alert,
   BackLink,
-  Badge,
   Button,
   Card,
   CheckboxField,
@@ -74,8 +73,6 @@ import {
   IconButton,
   LinkButton,
   SelectField,
-  StatCard,
-  StatGrid,
   Tabs,
   TextField,
   useConfirm,
@@ -367,6 +364,7 @@ export function LabelPage({ projectId }: { projectId: string }) {
         <HeaderPage
           title="Label"
           description="Atur ukuran, tata letak, dan pencetakan stiker label nama tamu."
+          showProjectMenu={false}
           back={
             <BackLink to="/" aria-label="Kembali ke daftar proyek">
               <ArrowLeft size={16} aria-hidden="true" />
@@ -553,20 +551,6 @@ export function LabelPage({ projectId }: { projectId: string }) {
         }
       />
 
-      {guests.length > 0 ? (
-        <StatGrid>
-          <StatCard label="Total Tamu" value={guests.length} />
-          <StatCard label="Label / Lembar" value={labelsPerSheet(geometry)} />
-          <StatCard label="Jumlah Lembar" value={sheets.length} tone="accent" />
-          <StatCard
-            label="Tidak Muat"
-            value={notFitCount}
-            tone={notFitCount > 0 ? 'danger' : 'success'}
-            sublabel={notFitCount > 0 ? 'Perlu diperpendek' : 'Semua muat'}
-          />
-        </StatGrid>
-      ) : null}
-
       {duplicateNames.length > 0 ? (
         <Alert variant="warning">
           <strong>Ada nama ganda:</strong> {duplicateNames.join(', ')}. Periksa daftar
@@ -730,15 +714,25 @@ export function LabelPage({ projectId }: { projectId: string }) {
               <div ref={singlePreviewRef} {...stylex.props(labelStyles.singlePreviewWrap)}>
                 <div {...stylex.props(labelStyles.singlePreviewCornerAction)}>
                   <IconButton
-                    variant={layoutPanelOpen ? 'primary' : 'secondary'}
+                    size="xs"
+                    shape="square"
+                    variant={layoutPanelOpen ? 'primary' : 'ghost'}
                     label={
                       layoutPanelOpen
                         ? 'Tutup panel posisi dan jarak'
                         : 'Buka panel posisi dan jarak'
                     }
                     aria-pressed={layoutPanelOpen}
-                    icon={<Settings size={18} aria-hidden="true" />}
+                    icon={<Settings size={16} aria-hidden="true" />}
                     onClick={() => setLayoutPanelOpen((open) => !open)}
+                  />
+                  <IconButton
+                    size="xs"
+                    shape="square"
+                    variant="ghost"
+                    label="Kembalikan tata letak bawaan"
+                    icon={<RotateCcw size={16} aria-hidden="true" />}
+                    onClick={resetLayoutToDefault}
                   />
                 </div>
                 <div
@@ -796,11 +790,11 @@ export function LabelPage({ projectId }: { projectId: string }) {
                     </span>
                   </h2>
                   <IconButton
-                    size="sm"
+                    size="xs"
                     variant="ghost"
-                    shape="circle"
+                    shape="square"
                     label="Tutup panel posisi dan jarak"
-                    icon={<X size={18} aria-hidden="true" />}
+                    icon={<X size={16} aria-hidden="true" />}
                     onClick={() => setLayoutPanelOpen(false)}
                   />
                 </div>
@@ -920,22 +914,30 @@ export function LabelPage({ projectId }: { projectId: string }) {
                         <span {...stylex.props(labelStyles.blockTitle)}>
                           {index + 1}. {LABEL_BLOCK_LABELS[block.kind]}
                         </span>
-                        {!block.visible ? <Badge>Disembunyikan</Badge> : null}
                       </div>
                       <div {...stylex.props(labelStyles.blockActions)}>
                         <IconButton
+                          size="xs"
+                          shape="square"
+                          variant="ghost"
                           label={`Geser ${LABEL_BLOCK_LABELS[block.kind]} ke atas`}
                           disabled={index === 0}
                           onClick={() => moveBlock(index, -1)}
                           icon={<ArrowUp size={16} aria-hidden="true" />}
                         />
                         <IconButton
+                          size="xs"
+                          shape="square"
+                          variant="ghost"
                           label={`Geser ${LABEL_BLOCK_LABELS[block.kind]} ke bawah`}
                           disabled={index === blocks.length - 1}
                           onClick={() => moveBlock(index, 1)}
                           icon={<ArrowDown size={16} aria-hidden="true" />}
                         />
                         <IconButton
+                          size="xs"
+                          shape="square"
+                          variant="ghost"
                           label={
                             block.visible
                               ? `Sembunyikan ${LABEL_BLOCK_LABELS[block.kind]}`
@@ -952,6 +954,9 @@ export function LabelPage({ projectId }: { projectId: string }) {
                         />
                         {block.kind === 'custom' ? (
                           <IconButton
+                            size="xs"
+                            shape="square"
+                            variant="ghost-danger"
                             label="Hapus teks tambahan"
                             onClick={() => removeCustomBlock(block.id)}
                             icon={<Trash2 size={16} aria-hidden="true" />}
@@ -1058,24 +1063,6 @@ export function LabelPage({ projectId }: { projectId: string }) {
                   </div>
                 );
               })()}
-            </div>
-
-            <div {...stylex.props(labelStyles.layoutToolbar)}>
-              <Button
-                variant="primary"
-                size="sm"
-                leftIcon={<Plus size={16} aria-hidden="true" />}
-                onClick={addCustomBlock}
-              >
-                Tambah Teks
-              </Button>
-              <Button
-                size="sm"
-                leftIcon={<RotateCcw size={16} aria-hidden="true" />}
-                onClick={resetLayoutToDefault}
-              >
-                Kembalikan Bawaan
-              </Button>
             </div>
           </Card>
           ) : null}

@@ -62,5 +62,17 @@ export type {
   SaveStatusState,
   SaveStatusValue,
 } from './SaveStatus';
-export { AppShell, PROJECT_NAV_ITEMS, parseProjectRoute } from './AppShell';
-export type { AppShellProps, ParsedProjectRoute, ProjectNavSection } from './AppShell';
+export { AppShell } from './AppShell';
+export type { AppShellProps } from './AppShell';
+export {
+  ActiveProjectProvider,
+  PROJECT_NAV_ITEMS,
+  ProjectMenu,
+  parseProjectRoute,
+  useActiveProject,
+} from './ProjectMenu';
+export type {
+  ParsedProjectRoute,
+  ProjectMenuProps,
+  ProjectNavSection,
+} from './ProjectMenu';
