@@ -42,9 +42,21 @@ Butuh akun Cloudflare (gratis) dan Wrangler yang sudah termasuk di proyek.
 Tanpa variabel Supabase, aplikasi tetap ter-deploy dan bisa dipakai untuk
 desain, label, dan ekspor; hanya tombol Terbitkan yang belum aktif.
 
+Bila deploy lewat API Cloudflare (bukan `wrangler deploy`), pakai
+`scripts/deploy-cloudflare-api.mjs` sesudah `pnpm build` dan
+`npx wrangler deploy --dry-run --outdir .wrangler-bundle`. Aset wajib
+ter-upload dengan tipe MIME yang benar per ekstensi; aset bertipe
+`application/octet-stream` ditolak browser sehingga halaman tampil tanpa
+gaya dan berhenti di "Memuat proyek…" (kejadian 2 Januari 2027). Skrip itu
+memberi tipe yang benar dan gagal keras bila verifikasi sesudah deploy
+menemukan aset CSS/JS bertipe salah.
+
 ## 3. Uji sesudah deploy
 
-- Buka alamat rilis: daftar proyek tampil, buat proyek contoh.
+- Buka alamat rilis: daftar proyek tampil dengan gaya lengkap (bukan teks
+  polos, bukan berhenti di "Memuat proyek…"), buat proyek contoh. Status
+  200 saja tidak cukup; periksa juga tipe aset CSS/JS bukan
+  `application/octet-stream`.
 - Pilih template, isi data acara, periksa pratinjau.
 - Ekspor PDF undangan dan PDF label; periksa ukuran halaman.
 - Undangan Digital → daftar/masuk akun penerbit → Terbitkan undangan
