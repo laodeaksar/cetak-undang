@@ -55,7 +55,7 @@ const SECTION_LABELS: { key: keyof DigitalSections; label: string; hint: string 
   { key: 'gallery', label: 'Galeri foto', hint: 'Foto-foto pilihan tampil di halaman tamu.' },
   { key: 'envelope', label: 'Amplop digital', hint: 'Rekening bank/e-wallet dan gambar QRIS.' },
   { key: 'music', label: 'Musik latar', hint: 'Musik unggahan Anda, mulai sesudah tamu menekan Buka Undangan.' },
-  { key: 'rsvp', label: 'Konfirmasi kehadiran (RSVP)', hint: 'Tamu menjawab hadir/tidak/ragu dan jumlah orang.' },
+  { key: 'rsvp', label: 'Konfirmasi kehadiran (RSVP)', hint: 'Tamu menjawab hadir/tidak dan jumlah orang.' },
   { key: 'wishes', label: 'Ucapan & doa', hint: 'Tamu menulis ucapan yang tampil di undangan.' },
 ];
 

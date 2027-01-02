@@ -1319,21 +1319,25 @@ describe('komponen bersama', () => {
     expect(inviteViewSrc).toContain('digitalStyles.coverCard');
     expect(inviteViewSrc).toContain('digitalStyles.sessionGrid');
     expect(inviteViewSrc).toContain('digitalStyles.envelopeGrid');
-    expect(inviteViewSrc).toContain('digitalStyles.interactionGrid');
+    expect(inviteViewSrc).toContain('digitalStyles.rsvpCard');
     expect(inviteViewSrc).not.toContain('safeHexColor(');
     expect(inviteViewSrc).not.toContain('style={{ color: themeColor');
 
     for (const label of [
       'Buka Undangan',
-      'Waktu &amp; tempat',
-      'Galeri foto',
-      'Amplop digital',
+      'Rangkaian Acara',
+      '3 / 5',
+      'Galeri Momen',
+      'Amplop Digital',
       'Konfirmasi Kehadiran',
-      'Ucapan &amp; Doa',
+      'RSVP &amp; Ucapan',
+      '4 / 5',
+      '5 / 5',
+      'Belum Bisa',
       'Buka Petunjuk Arah',
       'Simpan ke kalender',
-      'Salin nomor',
-      'Kirim konfirmasi',
+      'Tersalin',
+      'Kirim Konfirmasi',
       'Kirim ucapan',
     ]) {
       expect(inviteViewSrc).toContain(label);

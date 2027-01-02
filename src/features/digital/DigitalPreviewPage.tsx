@@ -93,7 +93,7 @@ export function DigitalPreviewPage({
   }, [project, design, settings, assets]);
 
   const wishes: InvitationWish[] = responses
-    .filter((response) => response.kind === 'ucapan' || response.message)
+    .filter((response) => response.kind === 'ucapan')
     .map((response) => ({
       id: response.id,
       name: response.name,
