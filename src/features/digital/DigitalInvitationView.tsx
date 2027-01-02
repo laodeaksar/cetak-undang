@@ -171,6 +171,49 @@ export function DigitalInvitationView({
     return () => clearInterval(timer);
   }, [opened]);
 
+  // Tab aktif mengikuti posisi gulir. Bagian yang dimatikan tidak ada di
+  // DOM, jadi otomatis tidak pernah memicu tabnya.
+  const galleryVisible = sections.gallery || sections.envelope;
+  const rsvpVisible = sections.rsvp || sections.wishes;
+  useEffect(() => {
+    if (!opened) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const probe = window.innerHeight * 0.4;
+      // Sampul saat posisi paling atas (klik tab Sampul / belum digulir);
+      // sesudah sampul dibuka isi digulir ke atas layar jadi Mempelai.
+      let current =
+        (contentRef.current?.getBoundingClientRect().top ?? 0) > 8
+          ? 'sampul'
+          : 'mempelai';
+      for (const id of ['acara', 'galeri', 'rsvp']) {
+        const element = document.getElementById(id);
+        if (element && element.getBoundingClientRect().top <= probe) current = id;
+      }
+      // Di dasar halaman bagian terakhir menang, walau pendek dan
+      // tidak bisa digulir sampai garis probe.
+      const atBottom =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 2;
+      if (atBottom) {
+        current = rsvpVisible ? 'rsvp' : galleryVisible ? 'galeri' : 'acara';
+      }
+      setActiveTab((previous) => (previous === current ? previous : current));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [opened, galleryVisible, rsvpVisible]);
+
   useEffect(() => {
     if (!safeMapLink) {
       setMapQr('');
@@ -239,7 +282,7 @@ export function DigitalInvitationView({
             <p {...stylex.props(digitalStyles.pageEyebrow)}>Konfirmasi Kehadiran</p>
             <h2 {...stylex.props(digitalStyles.pageHeaderNames)}>RSVP &amp; Ucapan</h2>
           </div>
-          <span {...stylex.props(digitalStyles.coverPageCounter)}>4 / 5</span>
+          <span {...stylex.props(digitalStyles.coverPageCounter)}>5 / 5</span>
         </header>
         <div {...stylex.props(digitalStyles.rsvpCard)}>
           <h3 {...stylex.props(digitalStyles.rsvpCardTitle)}>
@@ -629,13 +672,6 @@ export function DigitalInvitationView({
               </div>
             </section>
 
-            {rsvpPageSection}
-
-            {formError ? <Alert variant="error">{formError}</Alert> : null}
-            {formMessage && !submitted ? (
-              <Alert variant={mode === 'lokal' ? 'warning' : 'success'}>{formMessage}</Alert>
-            ) : null}
-
             {sections.gallery || sections.envelope ? (
               <section {...stylex.props(digitalStyles.section)} aria-label="Galeri & Amplop" id="galeri">
                 <header {...stylex.props(digitalStyles.pageHeader)}>
@@ -643,7 +679,7 @@ export function DigitalInvitationView({
                     <p {...stylex.props(digitalStyles.pageEyebrow)}>Momen &amp; Tanda Kasih</p>
                     <h2 {...stylex.props(digitalStyles.pageHeaderNames)}>Galeri &amp; Amplop</h2>
                   </div>
-                  <span {...stylex.props(digitalStyles.coverPageCounter)}>5 / 5</span>
+                  <span {...stylex.props(digitalStyles.coverPageCounter)}>4 / 5</span>
                 </header>
                 {sections.gallery ? (
                   <div {...stylex.props(digitalStyles.galleryBlock)}>
@@ -723,6 +759,13 @@ export function DigitalInvitationView({
               </section>
             ) : null}
 
+            {rsvpPageSection}
+
+            {formError ? <Alert variant="error">{formError}</Alert> : null}
+            {formMessage && !submitted ? (
+              <Alert variant={mode === 'lokal' ? 'warning' : 'success'}>{formMessage}</Alert>
+            ) : null}
+
             <section {...stylex.props(digitalStyles.section)}>
               <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
               <p {...stylex.props(digitalStyles.bodyText)}>{summary.closingText}</p>
@@ -735,8 +778,8 @@ export function DigitalInvitationView({
               ['sampul', 'Sampul', BookOpen, '#sampul'],
               ['mempelai', 'Mempelai', Heart, '#mempelai'],
               ['acara', 'Acara', CalendarDays, '#acara'],
-              ['rsvp', 'RSVP', MailCheck, '#rsvp'],
               ['galeri', 'Galeri', Images, '#galeri'],
+              ['rsvp', 'RSVP', MailCheck, '#rsvp'],
             ] as const).map(([key, label, Icon, href]) => (
                 <a
                   key={key}
