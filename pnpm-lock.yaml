@@ -23,6 +23,9 @@ importers:
       '@fontsource/great-vibes':
         specifier: 6.0.3
         version: 6.0.3
+      '@fontsource/instrument-sans':
+        specifier: 6.0.1
+        version: 6.0.1
       '@fontsource/inter':
         specifier: 6.0.2
         version: 6.0.2
@@ -36,6 +39,12 @@ importers:
         specifier: 6.0.2
         version: 6.0.2
       '@fontsource/playfair-display':
+        specifier: 6.0.2
+        version: 6.0.2
+      '@fontsource/source-code-pro':
+        specifier: 6.0.3
+        version: 6.0.3
+      '@fontsource/wix-madefor-display':
         specifier: 6.0.2
         version: 6.0.2
       '@pdf-lib/fontkit':
@@ -478,6 +487,9 @@ packages:
   '@fontsource/great-vibes@6.0.3':
     resolution: {integrity: sha512-GIOM2JgUzKW95mRAhEEL3fdmW0BbRaudAoCREUBhhvAvY1lSTrpHwhnRsHj8Lsi6ci2uu9KVNFbBPBt5VtGFGA==}
 
+  '@fontsource/instrument-sans@6.0.1':
+    resolution: {integrity: sha512-qgFpBfGIDMdTDkoEiklMbcrBFmY0lx2swverLkdBkXtUq7Y+jTRDSYmXnHi4TQbyPkFaJA1Jk13EBC3qYx1/4Q==}
+
   '@fontsource/inter@6.0.2':
     resolution: {integrity: sha512-lQb2D94cYgDZBCXDv8N9LUyogl7BaUOoCsn1moNssfGnNXQ0tb237OOjIor8CbF4j6i0QGPwn1pLi501eKofog==}
 
@@ -492,6 +504,12 @@ packages:
 
   '@fontsource/playfair-display@6.0.2':
     resolution: {integrity: sha512-OFCgpdrBzd8ULeo39qC5/mvTqlfmiWdJ0ZRoJHAyrHDXI48IrqKRTCPdlRUMdwD/nJ9o1nG72LHq7gNip7x8Iw==}
+
+  '@fontsource/source-code-pro@6.0.3':
+    resolution: {integrity: sha512-2alhqfNbmG0I27xx/i5n5ktO6cchqPl5dqdj2WE5g17jaS5e+DqelkAjjwUJ++vvn+ZSERnruG5Ak9NicFOyJg==}
+
+  '@fontsource/wix-madefor-display@6.0.2':
+    resolution: {integrity: sha512-gWzotTocklj+SiFggsGR0L8tahlXDMpVIC/hQVnCUOa+Hv6Rc0YJvYNsqpYqdD/1OMYyR7SNMJRcUGbyvS/nZQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2477,6 +2495,8 @@ snapshots:
 
   '@fontsource/great-vibes@6.0.3': {}
 
+  '@fontsource/instrument-sans@6.0.1': {}
+
   '@fontsource/inter@6.0.2': {}
 
   '@fontsource/jetbrains-mono@6.0.3': {}
@@ -2486,6 +2506,10 @@ snapshots:
   '@fontsource/pinyon-script@6.0.2': {}
 
   '@fontsource/playfair-display@6.0.2': {}
+
+  '@fontsource/source-code-pro@6.0.3': {}
+
+  '@fontsource/wix-madefor-display@6.0.2': {}
 
   '@img/colour@1.1.0': {}
 
