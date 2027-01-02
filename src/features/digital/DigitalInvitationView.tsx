@@ -397,9 +397,12 @@ export function DigitalInvitationView({
         {!opened ? (
           <section {...stylex.props(digitalStyles.cover)} aria-label="Sampul undangan">
             <div {...stylex.props(digitalStyles.coverCard)} data-paq-reveal="true">
-              <p {...stylex.props(digitalStyles.coverKicker)}>
-                Undangan {eventTypeLabel(snapshot.eventType)}
-              </p>
+              {summary.headlineNames ===
+              `Undangan ${eventTypeLabel(snapshot.eventType)}` ? null : (
+                <p {...stylex.props(digitalStyles.coverKicker)}>
+                  Undangan {eventTypeLabel(snapshot.eventType)}
+                </p>
+              )}
               <h1 {...stylex.props(digitalStyles.coverNames)}>{summary.headlineNames}</h1>
               {summary.mainSession?.dateLabel ? (
                 <p {...stylex.props(digitalStyles.coverDate)}>{summary.mainSession.dateLabel}</p>
