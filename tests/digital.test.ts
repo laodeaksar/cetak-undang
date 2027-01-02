@@ -167,6 +167,17 @@ describe('acara, hitung mundur, dan simpan tanggal', () => {
     expect(summary.mainSession?.dateLabel).toContain('14 Februari 2027');
   });
 
+  it('judul ringkasan tidak ganda saat nama masih kosong', () => {
+    expect(summarizeEvent('pernikahan', defaultEventData('pernikahan')).title).toBe(
+      'Undangan Pernikahan',
+    );
+    expect(summarizeEvent('khitanan', defaultEventData('khitanan')).title).toBe(
+      'Undangan Khitanan',
+    );
+    expect(summarizeEvent('aqiqah', defaultEventData('aqiqah')).title).toBe('Undangan Aqiqah');
+    expect(summarizeEvent('pernikahan', weddingData()).title).toBe('Pernikahan Andi & Sari');
+  });
+
   it('hitung mundur sebelum dan sesudah acara', () => {
     const target = eventDateTime('2027-02-14', '11:00', 'WITA');
     expect(target?.toISOString()).toBe('2027-02-14T03:00:00.000Z');

@@ -245,7 +245,7 @@ export function summarizeEvent(eventType: EventType, rawData: EventData): EventS
       session('Resepsi', d.resepsiDate, d.resepsiTime, d.resepsiPlace, d.timeZone),
     ].filter((item) => item.date || item.place);
     return {
-      title: `Pernikahan ${names}`,
+      title: names === 'Undangan Pernikahan' ? names : `Pernikahan ${names}`,
       headlineNames: names,
       openingText: d.openingText,
       closingText: d.closingText,
@@ -264,7 +264,7 @@ export function summarizeEvent(eventType: EventType, rawData: EventData): EventS
       session('Tasyakuran Khitanan', d.eventDate, d.eventTime, d.eventPlace, d.timeZone),
     ].filter((item) => item.date || item.place);
     return {
-      title: `Khitanan ${names}`,
+      title: names === 'Undangan Khitanan' ? names : `Khitanan ${names}`,
       headlineNames: names,
       openingText: d.openingText,
       closingText: d.closingText,
@@ -281,7 +281,7 @@ export function summarizeEvent(eventType: EventType, rawData: EventData): EventS
     session('Tasyakuran Aqiqah', d.eventDate, d.eventTime, d.eventPlace, d.timeZone),
   ].filter((item) => item.date || item.place);
   return {
-    title: `Aqiqah ${names}`,
+    title: names === 'Undangan Aqiqah' ? names : `Aqiqah ${names}`,
     headlineNames: names,
     openingText: d.openingText,
     closingText: d.closingText,
