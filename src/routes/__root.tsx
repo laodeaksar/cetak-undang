@@ -37,6 +37,14 @@ import '@fontsource/instrument-sans/500.css';
 import '@fontsource/instrument-sans/600.css';
 import '@fontsource/source-code-pro/500.css';
 import '@fontsource/source-code-pro/600.css';
+// Font undangan digital burgundy (OFL, dibundel lokal).
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/700.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/plus-jakarta-sans/400.css';
+import '@fontsource/plus-jakarta-sans/500.css';
+import '@fontsource/plus-jakarta-sans/600.css';
 
 // Font script Google Fonts dimuat dengan tautan stylesheet (pola
 // preconnect + css2) untuk tampilan web; font yang sama disematkan ke

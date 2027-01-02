@@ -44,3 +44,44 @@ export const fonts = stylex.defineVars({
   body: 'var(--font-cu-body)',
   mono: 'var(--font-cu-mono)',
 });
+
+/** Palet tetap undangan digital burgundy/krem, lepas dari tema aplikasi. */
+export const invitationTheme = stylex.createTheme(colors, {
+  bg: '#f4e5dd',
+  surface: '#fff8f5',
+  surfaceLowest: '#ffffff',
+  surfaceSubtle: '#fff1e9',
+  surfaceHigh: '#faebe2',
+  surfaceHighest: '#f4e5dd',
+  surfaceGlass: 'rgba(255, 248, 245, 0.92)',
+  text: '#211a15',
+  muted: '#544245',
+  border: '#d9c1c4',
+  outline: '#7c5730',
+  accent: '#4e0922',
+  accentHover: '#6b2137',
+  accentSoft: '#f6dce0',
+  accentText: '#ffffff',
+  gold: '#c89b6e',
+  secondary: '#7c5730',
+  danger: '#b12b2f',
+  dangerBg: '#ffdad7',
+  dangerBorder: '#ee7d77',
+  dangerText: '#410005',
+  warningBg: '#fff1e9',
+  warningBorder: '#c89b6e',
+  warningText: '#6b2137',
+  successBg: '#dcfce7',
+  successBorder: '#86efac',
+  successText: '#003914',
+  infoBg: '#f6dce0',
+  infoBorder: '#d9c1c4',
+  infoText: '#4e0922',
+  backdrop: 'rgba(78, 9, 34, 0.45)',
+});
+
+export const invitationFonts = stylex.createTheme(fonts, {
+  headline: "'Cormorant Garamond', Georgia, serif",
+  body: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+  mono: "'Plus Jakarta Sans', system-ui, sans-serif",
+});

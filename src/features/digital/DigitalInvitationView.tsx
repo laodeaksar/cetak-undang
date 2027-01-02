@@ -22,6 +22,7 @@ import {
 import type { ElementProps } from '@/domain/template';
 import { PagePreview } from '@/features/templates/PagePreview';
 import { digitalStyles } from '@/styles/digital';
+import { invitationFonts, invitationTheme } from '@/styles/tokens.stylex';
 import { templateStyles } from '@/styles/templates';
 import { Music, Pause } from 'lucide-react';
 import { Alert, AnchorButton, Badge, Button, TextAreaField, TextField } from '@/components';
@@ -233,8 +234,8 @@ export function DigitalInvitationView({
       )}
       aria-label="Konfirmasi kehadiran"
     >
-      <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
-      <h2 {...stylex.props(digitalStyles.sectionTitle)}>Konfirmasi kehadiran</h2>
+      <p {...stylex.props(digitalStyles.eyebrow)}>Konfirmasi Kehadiran</p>
+      <h2 {...stylex.props(digitalStyles.sectionTitle)}>RSVP</h2>
       {mode === 'lokal' ? (
         <p data-paq-badge="true">
           <Badge variant="warning">Contoh pratinjau lokal — belum terkirim</Badge>
@@ -325,8 +326,8 @@ export function DigitalInvitationView({
       )}
       aria-label="Ucapan dan doa"
     >
-      <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
-      <h2 {...stylex.props(digitalStyles.sectionTitle)}>Ucapan &amp; doa</h2>
+      <p {...stylex.props(digitalStyles.eyebrow)}>Ucapan &amp; Doa</p>
+      <h2 {...stylex.props(digitalStyles.sectionTitle)}>Kirim Doa Terbaik</h2>
       {mode === 'lokal' ? (
         <p data-paq-badge="true">
           <Badge variant="warning">Contoh pratinjau lokal — belum terkirim</Badge>
@@ -392,7 +393,7 @@ export function DigitalInvitationView({
   ) : null;
 
   return (
-    <div data-invitation-theme="paq" {...stylex.props(digitalStyles.guestPage)}>
+    <div data-invitation-theme="burgundy" {...stylex.props(invitationTheme, invitationFonts, digitalStyles.guestPage)}>
       <div {...stylex.props(digitalStyles.guestColumn)}>
         {!opened ? (
           <section {...stylex.props(digitalStyles.cover)} aria-label="Sampul undangan">
@@ -405,8 +406,24 @@ export function DigitalInvitationView({
               )}
               <h1 {...stylex.props(digitalStyles.coverNames)}>{summary.headlineNames}</h1>
               {summary.mainSession?.dateLabel ? (
-                <p {...stylex.props(digitalStyles.coverDate)}>{summary.mainSession.dateLabel}</p>
+                <p {...stylex.props(digitalStyles.coverDate)}>
+                  {summary.mainSession.dateLabel}
+                  {summary.mainSession.place ? ` · ${summary.mainSession.place}` : ''}
+                </p>
               ) : null}
+              <div {...stylex.props(digitalStyles.archFrame)} aria-hidden={safeGalleryImages.length === 0}>
+                <div {...stylex.props(digitalStyles.archInner)}>
+                  {safeGalleryImages[0] ? (
+                    <img
+                      src={safeGalleryImages[0].url}
+                      alt={safeGalleryImages[0].alt}
+                      {...stylex.props(digitalStyles.archImage)}
+                    />
+                  ) : (
+                    <span {...stylex.props(digitalStyles.archOrnament)}>&amp;</span>
+                  )}
+                </div>
+              </div>
               <div {...stylex.props(digitalStyles.coverGuestBox)}>
                 <p {...stylex.props(digitalStyles.coverGuestLabel)}>
                   Kepada Yth. Bapak/Ibu/Saudara/i
@@ -425,7 +442,7 @@ export function DigitalInvitationView({
                 {...stylex.props(digitalStyles.openButton)}
                 onClick={handleOpen}
               >
-                Buka undangan
+                Buka Undangan
               </button>
             </div>
           </section>
@@ -433,8 +450,27 @@ export function DigitalInvitationView({
           <div ref={contentRef} {...stylex.props(digitalStyles.designPages)} data-paq-reveal="true">
             <section {...stylex.props(digitalStyles.section)}>
               <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
-              <h2 {...stylex.props(digitalStyles.sectionTitle)}>{summary.title}</h2>
+              <h2 {...stylex.props(digitalStyles.sectionTitle)}>
+                Assalamu’alaikum Warahmatullahi Wabarakatuh
+              </h2>
               <p {...stylex.props(digitalStyles.bodyText)}>{summary.openingText}</p>
+              {summary.people.map((person, index) => (
+                <div key={person.name}>
+                  {index > 0 ? (
+                    <div {...stylex.props(digitalStyles.ampDivider)} aria-hidden="true">
+                      <span {...stylex.props(digitalStyles.ampLine)} />
+                      <span {...stylex.props(digitalStyles.ampSymbol)}>&amp;</span>
+                      <span {...stylex.props(digitalStyles.ampLine)} />
+                    </div>
+                  ) : null}
+                  <article {...stylex.props(digitalStyles.peopleCard)}>
+                    <h3 {...stylex.props(digitalStyles.peopleName)}>{person.name}</h3>
+                    {person.detail ? (
+                      <p {...stylex.props(digitalStyles.peopleDetail)}>{person.detail}</p>
+                    ) : null}
+                  </article>
+                </div>
+              ))}
               {snapshot.pages.length > 0 ? (
                 <div {...stylex.props(digitalStyles.previewStack)}>
                   {snapshot.pages.map((page) => (
@@ -460,11 +496,11 @@ export function DigitalInvitationView({
               <div {...stylex.props(digitalStyles.sectionDivider)} aria-hidden="true" />
               <h2 {...stylex.props(digitalStyles.sectionTitle)}>Waktu &amp; tempat</h2>
               {mainDateTime ? (
-                <>
-                  <p {...stylex.props(digitalStyles.helperMeta)}>
+                <div {...stylex.props(digitalStyles.countdownCard)}>
+                  <p {...stylex.props(digitalStyles.countdownLabel)}>
                     {countdown.finished
                       ? 'Acara sudah dimulai atau telah berlangsung.'
-                      : 'Menuju hari bahagia:'}
+                      : 'Menuju Hari Bahagia'}
                   </p>
                   <div {...stylex.props(digitalStyles.countdownGrid)} aria-label="Hitung mundur acara">
                     {[
@@ -479,17 +515,19 @@ export function DigitalInvitationView({
                       </div>
                     ))}
                   </div>
-                </>
+                </div>
               ) : null}
               <div {...stylex.props(digitalStyles.sessionGrid)}>
                 {summary.sessions.map((item) => (
                   <div key={item.label} {...stylex.props(digitalStyles.sessionCard)}>
-                    <p {...stylex.props(digitalStyles.sessionLabel)}>{item.label}</p>
+                    <div {...stylex.props(digitalStyles.sessionHead)}>
+                      <p {...stylex.props(digitalStyles.sessionLabel)}>{item.label}</p>
+                      {item.timeLabel ? (
+                        <span {...stylex.props(digitalStyles.timePill)}>{item.timeLabel}</span>
+                      ) : null}
+                    </div>
                     {item.dateLabel ? (
                       <p {...stylex.props(digitalStyles.sessionDate)}>{item.dateLabel}</p>
-                    ) : null}
-                    {item.timeLabel ? (
-                      <p {...stylex.props(digitalStyles.sessionMeta)}>{item.timeLabel}</p>
                     ) : null}
                     {item.place ? (
                       <p {...stylex.props(digitalStyles.sessionMeta)}>{item.place}</p>
@@ -497,8 +535,15 @@ export function DigitalInvitationView({
                   </div>
                 ))}
               </div>
-              {summary.address ? (
-                <p {...stylex.props(digitalStyles.bodyText)}>{summary.address}</p>
+              {summary.address || summary.mainSession?.place ? (
+                <div {...stylex.props(digitalStyles.locationCard)}>
+                  {summary.mainSession?.place ? (
+                    <p {...stylex.props(digitalStyles.peopleName)}>{summary.mainSession.place}</p>
+                  ) : null}
+                  {summary.address ? (
+                    <p {...stylex.props(digitalStyles.bodyText)}>{summary.address}</p>
+                  ) : null}
+                </div>
               ) : null}
               {mapQr ? (
                 <img
@@ -517,7 +562,7 @@ export function DigitalInvitationView({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Buka peta lokasi
+                    Buka Petunjuk Arah
                   </AnchorButton>
                 ) : null}
                 {mainDateTime ? (

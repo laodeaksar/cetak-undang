@@ -120,10 +120,36 @@ html[data-theme='dark'] {
   --paq-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
 }
 
-/* Penyesuaian tampilan undangan digital tamu [data-invitation-theme='paq']. */
-[data-invitation-theme='paq'] input:not([type='radio']):not([type='checkbox']),
-[data-invitation-theme='paq'] textarea,
-[data-invitation-theme='paq'] select {
+/* Palet undangan digital burgundy/krem: tetap sama apa pun tema aplikasi,
+agar halaman tamu tidak ikut mode gelap pemilik. */
+[data-invitation-theme='burgundy'] {
+  color-scheme: light;
+  --font-cu-headline: 'Cormorant Garamond', Georgia, serif;
+  --font-cu-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --cu-bg: #f4e5dd;
+  --cu-surface: #fff8f5;
+  --cu-surface-lowest: #ffffff;
+  --cu-surface-subtle: #fff1e9;
+  --cu-surface-high: #faebe2;
+  --cu-surface-highest: #f4e5dd;
+  --cu-surface-glass: rgba(255, 248, 245, 0.92);
+  --cu-text: #211a15;
+  --cu-muted: #544245;
+  --cu-border: #d9c1c4;
+  --cu-outline: #7c5730;
+  --cu-accent: #4e0922;
+  --cu-accent-hover: #6b2137;
+  --cu-accent-soft: #f6dce0;
+  --cu-accent-text: #ffffff;
+  --cu-gold: #c89b6e;
+  --cu-secondary: #7c5730;
+  --paq-shadow: 0 10px 30px rgba(78, 9, 34, 0.12);
+}
+
+/* Penyesuaian tampilan undangan digital tamu. */
+[data-invitation-theme='burgundy'] input:not([type='radio']):not([type='checkbox']),
+[data-invitation-theme='burgundy'] textarea,
+[data-invitation-theme='burgundy'] select {
   border-radius: 12px;
   transition:
     border-color 100ms ease-out,
@@ -131,12 +157,12 @@ html[data-theme='dark'] {
     background-color 100ms ease-out;
 }
 
-[data-invitation-theme='paq'] input[type='radio'] {
+[data-invitation-theme='burgundy'] input[type='radio'] {
   accent-color: var(--cu-accent);
 }
 
-[data-invitation-theme='paq'] button,
-[data-invitation-theme='paq'] a[href] {
+[data-invitation-theme='burgundy'] button,
+[data-invitation-theme='burgundy'] a[href] {
   border-radius: 9999px;
   transition:
     background-color 100ms ease-out,
@@ -145,13 +171,13 @@ html[data-theme='dark'] {
     box-shadow 100ms ease-out;
 }
 
-[data-invitation-theme='paq'] [data-paq-badge='true'] span {
+[data-invitation-theme='burgundy'] [data-paq-badge='true'] span {
   border-radius: 9999px;
   padding-inline: 12px;
   padding-block: 4px;
 }
 
-[data-invitation-theme='paq'] [role='alert'] {
+[data-invitation-theme='burgundy'] [role='alert'] {
   border-radius: 16px;
 }
 
@@ -166,7 +192,7 @@ html[data-theme='dark'] {
   }
 }
 
-[data-invitation-theme='paq'] [data-paq-reveal='true'] {
+[data-invitation-theme='burgundy'] [data-paq-reveal='true'] {
   animation: paqReveal 240ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 

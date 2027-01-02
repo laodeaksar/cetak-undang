@@ -1293,7 +1293,7 @@ describe('komponen bersama', () => {
     expect(exportStyle).not.toContain('checkRow:');
   });
 
-  it('seluruh aplikasi dan undangan digital memakai sistem desain PAQ Logistics sambil menjaga kertas pratinjau tetap tajam 0px', () => {
+  it('seluruh aplikasi memakai PAQ Logistics dan undangan digital burgundy sambil menjaga kertas pratinjau tetap tajam 0px', () => {
     const rootDir = path.resolve(import.meta.dirname, '..');
     const inviteViewSrc = readFileSync(
       path.join(rootDir, 'src/features/digital/DigitalInvitationView.tsx'),
@@ -1315,7 +1315,7 @@ describe('komponen bersama', () => {
     const templateStyleSrc = readFileSync(path.join(rootDir, 'src/styles/templates.ts'), 'utf8');
     const exportStyleSrc = readFileSync(path.join(rootDir, 'src/styles/export.ts'), 'utf8');
 
-    expect(inviteViewSrc).toContain('data-invitation-theme="paq"');
+    expect(inviteViewSrc).toContain('data-invitation-theme="burgundy"');
     expect(inviteViewSrc).toContain('digitalStyles.coverCard');
     expect(inviteViewSrc).toContain('digitalStyles.sessionGrid');
     expect(inviteViewSrc).toContain('digitalStyles.envelopeGrid');
@@ -1324,13 +1324,13 @@ describe('komponen bersama', () => {
     expect(inviteViewSrc).not.toContain('style={{ color: themeColor');
 
     for (const label of [
-      'Buka undangan',
+      'Buka Undangan',
       'Waktu &amp; tempat',
       'Galeri foto',
       'Amplop digital',
-      'Konfirmasi kehadiran',
-      'Ucapan &amp; doa',
-      'Buka peta lokasi',
+      'Konfirmasi Kehadiran',
+      'Ucapan &amp; Doa',
+      'Buka Petunjuk Arah',
       'Simpan ke kalender',
       'Salin nomor',
       'Kirim konfirmasi',
@@ -1339,11 +1339,11 @@ describe('komponen bersama', () => {
       expect(inviteViewSrc).toContain(label);
     }
 
-    expect(publicPageSrc).toContain('data-invitation-theme="paq"');
+    expect(publicPageSrc).toContain('data-invitation-theme="burgundy"');
     expect(publicPageSrc).toContain('digitalStyles.guestPage');
 
-    expect(digitalStyleSrc).toContain('maxWidth: 960');
-    expect(digitalStyleSrc).toContain('borderRadius: 24');
+    expect(digitalStyleSrc).toContain('maxWidth: 448');
+    expect(digitalStyleSrc).toContain('borderRadius: 20');
     expect(digitalStyleSrc).toContain('borderRadius: 16');
     expect(digitalStyleSrc).toContain('borderRadius: 9999');
     expect(digitalStyleSrc).not.toContain('Great Vibes');
@@ -1500,7 +1500,7 @@ describe('komponen bersama', () => {
     }
   });
 
-  it('sampul undangan digital menampilkan sapaan tamu bergaris halus tanpa gaya stiker dan tanpa tulisan di tempat', () => {
+  it('sampul undangan digital menampilkan sapaan tamu dalam kotak krem dan tanpa tulisan di tempat', () => {
     const rootDir = path.resolve(import.meta.dirname, '..');
     const viewSource = readFileSync(
       path.join(rootDir, 'src/features/digital/DigitalInvitationView.tsx'),
@@ -1526,10 +1526,8 @@ describe('komponen bersama', () => {
     expect(viewSource).toMatch(/\{!opened\s*\?\s*\(\s*<section[^>]*aria-label="Sampul undangan"/);
     expect(styleSource).not.toContain('coverPlace');
     expect(styleSource).not.toContain('radioLabel');
-    expect(guestBoxBlock).toContain("backgroundColor: 'transparent'");
-    expect(guestBoxBlock).toContain('borderTopWidth: 1');
-    expect(guestBoxBlock).toContain('borderBottomWidth: 1');
-    expect(guestBoxBlock).not.toContain('borderRadius:');
+    expect(guestBoxBlock).toContain('backgroundColor: colors.surfaceSubtle');
+    expect(guestBoxBlock).toContain('borderRadius: 20');
     expect(guestBoxBlock).not.toContain('colors.surfaceLowest');
   });
 

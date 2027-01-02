@@ -14,6 +14,9 @@ importers:
       '@fontsource/allura':
         specifier: 6.0.2
         version: 6.0.2
+      '@fontsource/cormorant-garamond':
+        specifier: 6.0.3
+        version: 6.0.3
       '@fontsource/dancing-script':
         specifier: 6.0.2
         version: 6.0.2
@@ -39,6 +42,9 @@ importers:
         specifier: 6.0.2
         version: 6.0.2
       '@fontsource/playfair-display':
+        specifier: 6.0.2
+        version: 6.0.2
+      '@fontsource/plus-jakarta-sans':
         specifier: 6.0.2
         version: 6.0.2
       '@fontsource/source-code-pro':
@@ -478,6 +484,9 @@ packages:
   '@fontsource/allura@6.0.2':
     resolution: {integrity: sha512-VshmRiLYScLjRDgvOveom6UT0dJzgFVB+SC66/OgD1iNdECC/a8EwDJBjZoHj+G00pd+Y2m9fyrFGuy2iEtoMQ==}
 
+  '@fontsource/cormorant-garamond@6.0.3':
+    resolution: {integrity: sha512-EkutszW4B1X9ZxfeKWkld0WblkoMBZ5te8DFvS2yvMuPv6kaZOHaAFU1Jgm1AQHiTmwRFkIoxKiUy1z/vvc7EA==}
+
   '@fontsource/dancing-script@6.0.2':
     resolution: {integrity: sha512-SicSBzP73cWVMF7PEXRXxXMX3eqAiEZT/0DPaF3zUWI9UNfg9qdyRo1DPsS5YLeyYKCxYGRg4wZ3MkMawoCwqQ==}
 
@@ -504,6 +513,9 @@ packages:
 
   '@fontsource/playfair-display@6.0.2':
     resolution: {integrity: sha512-OFCgpdrBzd8ULeo39qC5/mvTqlfmiWdJ0ZRoJHAyrHDXI48IrqKRTCPdlRUMdwD/nJ9o1nG72LHq7gNip7x8Iw==}
+
+  '@fontsource/plus-jakarta-sans@6.0.2':
+    resolution: {integrity: sha512-jO57LNShMbPUIOdm1ztLCAm2Go98Pit6J6AvyBHEmdWvsiU1Um0t+HBdk7r3UbUPt7qcstbhlfGZKh52fvyHfw==}
 
   '@fontsource/source-code-pro@6.0.3':
     resolution: {integrity: sha512-2alhqfNbmG0I27xx/i5n5ktO6cchqPl5dqdj2WE5g17jaS5e+DqelkAjjwUJ++vvn+ZSERnruG5Ak9NicFOyJg==}
@@ -2489,6 +2501,8 @@ snapshots:
 
   '@fontsource/allura@6.0.2': {}
 
+  '@fontsource/cormorant-garamond@6.0.3': {}
+
   '@fontsource/dancing-script@6.0.2': {}
 
   '@fontsource/fraunces@6.0.4': {}
@@ -2506,6 +2520,8 @@ snapshots:
   '@fontsource/pinyon-script@6.0.2': {}
 
   '@fontsource/playfair-display@6.0.2': {}
+
+  '@fontsource/plus-jakarta-sans@6.0.2': {}
 
   '@fontsource/source-code-pro@6.0.3': {}
 

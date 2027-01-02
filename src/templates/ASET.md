@@ -35,6 +35,8 @@ License 1.1 (OFL)**, bebas dipakai komersial termasuk disematkan ke PDF:
 | Inter | `@fontsource/inter` | 6.0.2 | Sans modern kanvas & PDF (id `sans`) |
 | Wix Madefor Display | `@fontsource/wix-madefor-display` | 6.0.2 | Judul antarmuka Studio & Undangan Digital PAQ (600, 700) |
 | Instrument Sans | `@fontsource/instrument-sans` | 6.0.1 | Teks & kontrol antarmuka Studio & Undangan Digital PAQ (400, 500, 600) |
+| Cormorant Garamond | `@fontsource/cormorant-garamond` | 6.0.3 | Judul undangan digital burgundy (500, 600, 700, italic 500), OFL |
+| Plus Jakarta Sans | `@fontsource/plus-jakarta-sans` | 6.0.2 | Isi undangan digital burgundy (400, 500, 600), OFL |
 | Source Code Pro | `@fontsource/source-code-pro` | 6.0.3 | Angka, hitungan mundur, & spesifikasi cetak monospace PAQ (500, 600) |
 
 Sumber asal font adalah Google Fonts. Varian yang dipakai: Playfair
