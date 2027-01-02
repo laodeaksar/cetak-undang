@@ -19,11 +19,8 @@ import {
   safeMediaUrl,
   sanitizeDownloadFilename,
 } from '@/domain/safety';
-import type { ElementProps } from '@/domain/template';
-import { PagePreview } from '@/features/templates/PagePreview';
 import { digitalStyles } from '@/styles/digital';
 import { invitationFonts, invitationTheme } from '@/styles/tokens.stylex';
-import { templateStyles } from '@/styles/templates';
 import { Music, Pause } from 'lucide-react';
 import { Alert, AnchorButton, Badge, Button, TextAreaField, TextField } from '@/components';
 
@@ -92,7 +89,6 @@ export function DigitalInvitationView({
 }) {
   const [opened, setOpened] = useState(initiallyOpened);
   const [now, setNow] = useState(() => new Date());
-  const [pageWidth, setPageWidth] = useState(360);
   const [mapQr, setMapQr] = useState('');
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [copiedId, setCopiedId] = useState('');
@@ -144,22 +140,6 @@ export function DigitalInvitationView({
     ? eventDateTime(summary.mainSession.date, summary.mainSession.time, summary.timeZone)
     : null;
   const countdown = countdownParts(mainDateTime, now);
-  const assetsById = useMemo(() => {
-    const entries: [string, string][] = [];
-    for (const [id, url] of Object.entries(snapshot.assetUrls)) {
-      const safeUrl = safeMediaUrl(url, 'image');
-      if (safeUrl) entries.push([id, safeUrl]);
-    }
-    return new Map(entries);
-  }, [snapshot.assetUrls]);
-
-  useEffect(() => {
-    const update = () => setPageWidth(Math.max(220, Math.min(380, window.innerWidth - 88)));
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, []);
-
   useEffect(() => {
     if (!opened) return;
     const timer = setInterval(() => setNow(new Date()), 1000);
@@ -471,25 +451,6 @@ export function DigitalInvitationView({
                   </article>
                 </div>
               ))}
-              {snapshot.pages.length > 0 ? (
-                <div {...stylex.props(digitalStyles.previewStack)}>
-                  {snapshot.pages.map((page) => (
-                    <figure key={page.id} {...stylex.props(templateStyles.previewFigure)}>
-                      <PagePreview
-                        paperWidthMm={snapshot.paper.widthMm}
-                        paperHeightMm={snapshot.paper.heightMm}
-                        backgroundColor={page.backgroundColor}
-                        elements={page.elements.map((element) => ({
-                          ...element,
-                          props: element.props as ElementProps,
-                        }))}
-                        assetsById={assetsById}
-                        widthPx={pageWidth}
-                      />
-                    </figure>
-                  ))}
-                </div>
-              ) : null}
             </section>
 
             <section {...stylex.props(digitalStyles.section)} aria-label="Waktu dan tempat acara">

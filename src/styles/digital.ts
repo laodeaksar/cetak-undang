@@ -207,14 +207,6 @@ export const digitalStyles = stylex.create({
     alignItems: 'stretch',
     gap: 32,
   },
-  previewStack: {
-    width: '100%',
-    display: 'flex',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 20,
-    marginTop: 8,
-  },
   countdownGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
